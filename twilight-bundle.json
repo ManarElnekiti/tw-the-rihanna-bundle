@@ -1,7 +1,7 @@
 {
     "name": {
         "en": "The _Rihanna_Bundle",
-        "ar": "\u0631\u064a\u062d\u0627\u0646\u0640\u0640\u0640\u0640\u0640\u0629"
+        "ar": "ريحانـــــة"
     },
     "description": {
         "en": "",
@@ -10,5 +10,8 @@
     "author_email": "Manarelbashier@yahoo.com",
     "support_url": "https://manarstudio.com",
     "repository": "https://github.com/ManarElnekiti/tw-the-rihanna-bundle",
-    "components": []
+    "components": [],
+    "features": [
+        "landing-page-templates"
+    ]
 }
