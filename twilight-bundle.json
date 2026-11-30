@@ -13,5 +13,14 @@
     "components": [],
     "features": [
         "landing-page-templates"
+    ],
+    "settings": [
+        {
+            "id": "rihanna_page_color_probe",
+            "type": "string",
+            "format": "color",
+            "label": "اختبار ريحانة — لون الصفحة",
+            "value": "#73334b"
+        }
     ]
 }
