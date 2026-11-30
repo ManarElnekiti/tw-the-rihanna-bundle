@@ -11,7 +11,26 @@ export interface DesignSettings {
   page_light_background?: string;
 }
 
+export interface SectionColors {
+  section_color_overrides?: Choice;
+  section_text_color?: string | null;
+  section_button_color?: string | null;
+  section_light_background?: string | null;
+}
+
 type Mode = 'light' | 'dark';
+
+// The SDK preview has separate editor and content documents. Only the latter
+// owns a canvas. A missing or unknown storefront page slug stays section-scoped.
+function hasLandingCanvas(doc: Document) {
+  const view = doc.defaultView as (Window & {
+    Salla?: { config?: { get?: (key: string) => unknown } };
+    twilightDemoOptions?: { isPublicPreview?: boolean };
+  }) | null;
+  if (view?.Salla?.config?.get?.('page.slug') === 'landing-page') return true;
+  return typeof view?.twilightDemoOptions?.isPublicPreview === 'boolean'
+    && !!doc.getElementById('componentsGrid') && !!doc.querySelector('script[demo-mode]');
+}
 
 class PageDesign {
   readonly sections = new Set<LitElement>();
@@ -20,7 +39,7 @@ class PageDesign {
   private canvasStyle?: HTMLStyleElement;
 
   syncCanvas(doc: Document, dark: boolean) {
-    const background = dark ? undefined : lightBackground(this.settings);
+    const background = !dark && hasLandingCanvas(doc) ? lightBackground(this.settings) : undefined;
     if (!background) {
       this.canvasStyle?.remove();
       this.canvasStyle = undefined;
@@ -30,6 +49,10 @@ class PageDesign {
     this.canvasStyle ??= doc.createElement('style');
     if (this.canvasStyle.textContent !== css) this.canvasStyle.textContent = css;
     if (!this.canvasStyle.isConnected) doc.head.append(this.canvasStyle);
+  }
+
+  settingsFor(host: LitElement) {
+    return hasLandingCanvas(host.ownerDocument) ? this.settings : this.providers.get(host);
   }
 
   get settings() {
@@ -58,7 +81,7 @@ class PageDesign {
 
 // Salla can load the two entries separately. All Rihanna sections in this document
 // share one registry, including when the preview and storefront use different bundles.
-const pageKey = Symbol.for('manarstudio.rihanna.landing-page-design.v1');
+const pageKey = Symbol.for('manarstudio.rihanna.landing-page-design.v2');
 export function pageDesign(doc: Document): PageDesign {
   const page = doc as Document & { [pageKey]?: PageDesign };
   return page[pageKey] ??= new PageDesign();
@@ -67,7 +90,8 @@ export function pageDesign(doc: Document): PageDesign {
 type RGB = [number, number, number];
 const hex = (rgb: RGB) => '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
 
-function parseColor(input: string): RGB | undefined {
+function parseColor(input?: string | null): RGB | undefined {
+  if (typeof input !== 'string') return;
   const value = input.trim();
   const match = /^#([a-f\d]{3}|[a-f\d]{6})$/i.exec(value);
   if (match) {
@@ -80,7 +104,7 @@ function parseColor(input: string): RGB | undefined {
 
 function lightBackground(settings?: DesignSettings) {
   const enabled = settings?.custom_light_background;
-  return (enabled === true || enabled === 'true') ? parseColor(settings?.page_light_background ?? '') : undefined;
+  return (enabled === true || enabled === 'true') ? parseColor(settings?.page_light_background) : undefined;
 }
 
 function luminance(rgb: RGB) {
@@ -106,17 +130,25 @@ function readable(color: RGB, surface: RGB) {
   return [target, target, target] as RGB;
 }
 
-export function designTokens(host: HTMLElement, dark: boolean, settings?: DesignSettings) {
-  const style = getComputedStyle(host);
-  const hostColor = (name: string) => parseColor(style.getPropertyValue(name));
-  const custom = selected(settings?.page_color_mode) === 'custom';
-  const override = (input?: string) => custom && input ? parseColor(input) : undefined;
-  const surface: RGB = dark ? [35, 36, 42] : lightBackground(settings) ?? [255, 255, 255];
-  const primary = override(settings?.page_heading_color) ?? hostColor('--color-primary') ?? (dark ? [235, 229, 239] : [50, 43, 56]);
-  const secondary = override(settings?.page_subheading_color) ?? hostColor('--color-secondary') ?? (dark ? [203, 196, 210] : [93, 85, 101]);
-  const button = override(settings?.page_button_color) ?? hostColor('--color-primary') ?? primary;
+export function designTokens(host: HTMLElement, dark: boolean, settings?: DesignSettings, section?: SectionColors) {
+  const style = host.ownerDocument.defaultView?.getComputedStyle(host);
+  const hostColor = (name: string) => parseColor(style?.getPropertyValue(name));
+  const campaign = selected(settings?.page_color_mode) === 'custom' ? settings : undefined;
+  const choices = section?.section_color_overrides;
+  const overrides = (Array.isArray(choices) ? choices : [choices]).map(selected);
+  const localText = overrides.includes('text') ? parseColor(section?.section_text_color) : undefined;
+  const localButton = overrides.includes('button') ? parseColor(section?.section_button_color) : undefined;
+  const localBackground = overrides.includes('background') ? parseColor(section?.section_light_background) : undefined;
+  const customButton = localButton ?? parseColor(campaign?.page_button_color);
+  const surface: RGB = dark ? [35, 36, 42] : localBackground
+    ?? lightBackground(settings) ?? hostColor('--color-background') ?? [255, 255, 255];
+  const storePrimary = hostColor('--color-primary');
+  const defaultPrimary: RGB = dark ? [235, 229, 239] : [50, 43, 56];
+  const primary = localText ?? parseColor(campaign?.page_heading_color) ?? storePrimary ?? defaultPrimary;
+  const secondary = localText ?? parseColor(campaign?.page_subheading_color) ?? hostColor('--color-secondary') ?? (dark ? [203, 196, 210] : [93, 85, 101]);
+  const button = customButton ?? storePrimary ?? defaultPrimary;
   const black: RGB = [0, 0, 0], white: RGB = [255, 255, 255];
-  const reverse = custom ? undefined : hostColor('--color-primary-reverse');
+  const reverse = customButton ? undefined : hostColor('--color-primary-reverse');
   const onButton = reverse && contrast(reverse, button) >= 4.5 ? reverse : contrast(white, button) >= contrast(black, button) ? white : black;
   return {
     '--rb-surface': hex(surface),

@@ -1,11 +1,11 @@
 import { css, html, LitElement, nothing, type CSSResultGroup } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
-import { designTokens, pageDesign } from './page-design';
+import { designTokens, pageDesign, type SectionColors } from './page-design';
 import { selected, translated, actionUrl, type ActionSettings, type Language } from './settings';
 
 export abstract class RihannaSection<T extends ActionSettings> extends LitElement {
   static properties = { config: { type: Object } };
-  declare config?: T;
+  declare config?: T & SectionColors;
   private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
   private readonly refresh = () => this.requestUpdate();
   private readonly observer = new MutationObserver(records => {
@@ -50,11 +50,11 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   }
 
   protected frame(content: unknown, label: string, glass = false) {
-    const settings = this.page.settings;
+    const settings = this.page.settingsFor(this);
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
       aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${glass}
       ?data-outline=${selected(settings?.page_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, settings))}>
+      style=${styleMap(designTokens(this, this.dark, settings, this.config))}>
       <div class="inner">${content}</div>
     </section>`;
   }

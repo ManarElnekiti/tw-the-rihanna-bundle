@@ -51,7 +51,7 @@
             }
           ],
           "value": "auto",
-          "description": "تُطبّق هذه الألوان على جميع أقسام ريحانة في هذه الصفحة."
+          "description": "تستخدم أقسام ريحانة هذه الألوان في صفحة الهبوط. داخل المتجر تسري على بداية الصفحة فقط."
         },
         {
           "id": "page_heading_color",
@@ -139,7 +139,8 @@
           "label": "تخصيص خلفية الصفحة في الوضع الفاتح",
           "value": false,
           "selected": false,
-          "required": false
+          "required": false,
+          "description": "تشمل الخلفية المسافات بين الأقسام في صفحة الهبوط. داخل المتجر تتغير خلفية هذا القسم فقط."
         },
         {
           "id": "page_light_background",
@@ -309,6 +310,86 @@
               "value": "custom"
             }
           ]
+        },
+        {
+          "id": "section_color_overrides",
+          "type": "items",
+          "format": "checkbox-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "النص والأيقونات",
+              "value": "text",
+              "key": "rihanna-page-start-color-text"
+            },
+            {
+              "label": "الزر",
+              "value": "button",
+              "key": "rihanna-page-start-color-button"
+            },
+            {
+              "label": "الخلفية في الوضع الفاتح",
+              "value": "background",
+              "key": "rihanna-page-start-color-background"
+            }
+          ],
+          "selected": [],
+          "value": [],
+          "description": "اختر الألوان التي تريد تخصيصها لهذا القسم. ترث الألوان الأخرى إعدادات صفحة الهبوط أو المتجر.",
+          "multichoice": true
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص والأيقونات",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_overrides",
+              "operation": "=",
+              "value": "text"
+            }
+          ]
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "conditions": [
+            {
+              "id": "section_color_overrides",
+              "operation": "=",
+              "value": "button"
+            }
+          ]
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم في الوضع الفاتح",
+          "required": false,
+          "value": "#ffffff",
+          "conditions": [
+            {
+              "id": "section_color_overrides",
+              "operation": "=",
+              "value": "background"
+            }
+          ]
         }
       ],
       "image": "https://cdn.salla.network/images/themes/default/placeholder.jpg"
@@ -413,6 +494,86 @@
               "label": "رابط مخصص",
               "key": "custom",
               "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_color_overrides",
+          "type": "items",
+          "format": "checkbox-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "النص",
+              "value": "text",
+              "key": "rihanna-page-end-color-text"
+            },
+            {
+              "label": "الزر",
+              "value": "button",
+              "key": "rihanna-page-end-color-button"
+            },
+            {
+              "label": "الخلفية في الوضع الفاتح",
+              "value": "background",
+              "key": "rihanna-page-end-color-background"
+            }
+          ],
+          "selected": [],
+          "value": [],
+          "description": "اختر الألوان التي تريد تخصيصها لهذا القسم. ترث الألوان الأخرى إعدادات صفحة الهبوط أو المتجر.",
+          "multichoice": true
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_overrides",
+              "operation": "=",
+              "value": "text"
+            }
+          ]
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "conditions": [
+            {
+              "id": "section_color_overrides",
+              "operation": "=",
+              "value": "button"
+            }
+          ]
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم في الوضع الفاتح",
+          "required": false,
+          "value": "#ffffff",
+          "conditions": [
+            {
+              "id": "section_color_overrides",
+              "operation": "=",
+              "value": "background"
             }
           ]
         }

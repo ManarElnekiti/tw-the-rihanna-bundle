@@ -26,11 +26,19 @@ Use the same destination in the closing section when repeating a campaign action
 | بداية الصفحة · `rihanna-page-start` | Optional uploads for the regular and dark-mode logos, separate language and light/dark controls, full-width or glass surface, optional CTA and shared colors. An empty upload uses the store logo when available. |
 | نهاية الصفحة · `rihanna-page-end` | Bilingual closing message and an optional CTA. Clear both to omit the section. |
 
-The first opening section in document order supplies the Rihanna palette. Without
-one, each section uses the inherited store colors where available, then its own
-light or dark defaults. The visitor's mode choice applies to the Rihanna sections
-in the current document. Enable **تخصيص خلفية الصفحة في الوضع الفاتح** to set the
-light canvas, including the gaps between sections. The option also works with automatic brand colors.
+Under **ألوان القسم** in either section, select **النص** (or **النص والأيقونات**),
+**الزر**, or **الخلفية في الوضع الفاتح** to reveal that color picker. Clear a choice
+to inherit that color again. These settings apply to that instance alone.
+
+On a landing page, unselected colors come from the first **بداية الصفحة** in page
+order, then from the store colors, then from Rihanna's defaults. Its optional
+**تخصيص خلفية الصفحة في الوضع الفاتح** also colors the gaps between sections.
+The bundle recognizes the Salla SDK's `landing-page` page slug and the local or
+public bundle preview content document. On storefront pages with any other or
+unknown slug, each section works independently. The opening's saved page colors
+apply only to that opening, and the storefront controls the document background.
+Light background choices give way to Rihanna's charcoal surface in dark mode.
+The visitor's mode choice applies to the Rihanna sections in the current document.
 
 In the local editor, uploaded logos are kept under `rihanna-preview-media/` in this
 checkout. The native drawer displays the selected image. Re-upload an old logo if
