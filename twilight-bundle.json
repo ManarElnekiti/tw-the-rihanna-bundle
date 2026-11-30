@@ -1,17 +1,300 @@
 {
-    "name": {
-        "ar": "ريحانـــــة",
-        "en": "Rihanna Bundle"
+  "name": {
+    "ar": "ريحانـــــة",
+    "en": "Rihanna Bundle"
+  },
+  "description": {
+    "ar": null,
+    "en": null
+  },
+  "author_email": "Manarelbashier@yahoo.com",
+  "support_url": "https://manarstudio.com",
+  "repository": "https://github.com/ManarElnekiti/tw-the-rihanna-bundle",
+  "components": [
+    {
+      "title": "بداية الصفحة",
+      "name": "rihanna-page-start",
+      "icon": "sicon-store",
+      "key": "79e96c1b-fd9f-4322-9be6-95c034f1a118",
+      "fields": [
+        {
+          "id": "page_design_title",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "إعدادات عامة للصفحة"
+        },
+        {
+          "id": "page_color_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "ألوان الصفحة",
+          "required": false,
+          "options": [
+            {
+              "label": "تلقائي - لون الهوية",
+              "value": "auto",
+              "key": "page-color-mode-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "page-color-mode-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "تلقائي - لون الهوية",
+              "value": "auto",
+              "key": "page-color-mode-auto"
+            }
+          ],
+          "value": "auto",
+          "description": "تُطبّق هذه الألوان على جميع أقسام ريحانة في هذه الصفحة."
+        },
+        {
+          "id": "page_heading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "اللون الرئيسي",
+          "required": false,
+          "value": "#25252a",
+          "conditions": [
+            {
+              "id": "page_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "page_subheading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "اللون الفرعي",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "page_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "page_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الأزرار",
+          "required": false,
+          "value": "#73334b",
+          "conditions": [
+            {
+              "id": "page_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "page_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الأزرار",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "page-button-style-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "page-button-style-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "page-button-style-filled"
+            }
+          ],
+          "value": "filled"
+        },
+        {
+          "id": "section_settings",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "إعدادات بداية الصفحة"
+        },
+        {
+          "id": "show_brand",
+          "label": "إظهار هوية المتجر",
+          "description": "يمكن إخفاؤها إذا أظهرت سلة شعار المتجر أعلى الصفحة.",
+          "type": "boolean",
+          "format": "switch",
+          "selected": true,
+          "value": true,
+          "required": false
+        },
+        {
+          "id": "logo",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image-landscape",
+          "label": "صورة الشعار (اختياري)",
+          "required": false,
+          "value": null,
+          "description": "اترك الحقل فارغًا لاستخدام شعار المتجر. يظهر اسم المتجر عند تعذّر عرض الشعار.",
+          "conditions": [
+            {
+              "id": "show_brand",
+              "operation": "=",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "dark_logo",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image-landscape",
+          "label": "شعار الوضع الداكن (اختياري)",
+          "required": false,
+          "value": null,
+          "description": "يظهر في الوضع الداكن فقط. اترك الحقل فارغًا لاستخدام الشعار المعتاد.",
+          "conditions": [
+            {
+              "id": "show_brand",
+              "operation": "=",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "show_mode_toggle",
+          "type": "boolean",
+          "format": "switch",
+          "label": "إظهار زر تبديل الوضع",
+          "description": "يتيح للزائر تبديل مظهر أقسام ريحانة في هذه الصفحة.",
+          "required": false,
+          "value": true,
+          "selected": true
+        },
+        {
+          "id": "surface",
+          "icon": "sicon-list",
+          "type": "items",
+          "source": "Manual",
+          "format": "dropdown-list",
+          "label": "المظهر",
+          "required": true,
+          "options": [
+            {
+              "label": "كامل الصفحة",
+              "value": "solid",
+              "key": "solid"
+            },
+            {
+              "label": "حاوية زجاجية",
+              "value": "glass",
+              "key": "glass"
+            }
+          ],
+          "selected": [
+            {
+              "label": "كامل الصفحة",
+              "value": "solid",
+              "key": "solid"
+            }
+          ],
+          "value": "solid"
+        },
+        {
+          "id": "action_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الزر",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120
+        },
+        {
+          "id": "action_url",
+          "label": "رابط الزر",
+          "type": "string",
+          "format": "url",
+          "icon": "sicon-link",
+          "description": "يظهر الزر عند إدخال النص والرابط معًا.",
+          "required": false,
+          "value": ""
+        }
+      ],
+      "image": "https://cdn.salla.network/images/themes/default/placeholder.jpg"
     },
-    "description": {
-        "ar": null,
-        "en": null
-    },
-    "author_email": "Manarelbashier@yahoo.com",
-    "support_url": "https://manarstudio.com",
-    "repository": "https://github.com/ManarElnekiti/tw-the-rihanna-bundle",
-    "components": [],
-    "features": [
-        "landing-page-templates"
-    ]
+    {
+      "title": "نهاية الصفحة",
+      "name": "rihanna-page-end",
+      "icon": "sicon-text",
+      "key": "abceca10-4ed8-4042-8291-376e63e6885e",
+      "fields": [
+        {
+          "id": "message",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "النص الختامي",
+          "required": false,
+          "value": {
+            "ar": "شكرًا لزيارتكم",
+            "en": "Thank you for visiting"
+          },
+          "maxLength": 120
+        },
+        {
+          "id": "action_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الزر",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120
+        },
+        {
+          "id": "action_url",
+          "label": "رابط الزر",
+          "type": "string",
+          "format": "url",
+          "icon": "sicon-link",
+          "description": "يظهر الزر عند إدخال النص والرابط معًا.",
+          "required": false,
+          "value": ""
+        }
+      ],
+      "image": "https://cdn.salla.network/images/themes/default/placeholder.jpg"
+    }
+  ],
+  "features": [
+    "landing-page-templates"
+  ]
 }
