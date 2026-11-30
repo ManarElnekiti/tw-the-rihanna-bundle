@@ -80,10 +80,8 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
         backdrop-filter: blur(16px);
       }
     }
-    .brand, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .625rem; max-inline-size: 100%; }
-    .brand { font-weight: 650; color: var(--rb-heading); }
-    .brand img { max-inline-size: min(8rem, 50vw); block-size: 2.25rem; object-fit: contain; }
-    .actions { margin-inline-start: auto; }
+    .brand-logo { max-inline-size: min(8rem, 50vw); block-size: 2.25rem; object-fit: contain; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .625rem; max-inline-size: 100%; margin-inline-start: auto; }
     .action, .mode {
       display: inline-flex; align-items: center; justify-content: center;
       min-block-size: 2.75rem; max-inline-size: 100%; padding: .45rem 1.25rem;
@@ -92,8 +90,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       color: var(--rb-on-button); background: var(--rb-button);
     }
     .mode, [data-outline] .action { color: var(--rb-outline); background: var(--rb-surface); }
-    .language { inline-size: auto; padding-inline: .8rem; font-size: .9em; }
-    .mode:not(.language) { inline-size: 2.75rem; padding: 0; }
+    .mode { inline-size: 2.75rem; padding: 0; }
     .action:focus-visible, .mode:focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 3px; }
     @media (hover: hover) {
       .action:hover, .mode:hover { box-shadow: 0 2px 5px color-mix(in srgb, var(--rb-heading) 22%, transparent); }

@@ -23,7 +23,7 @@ Use the same destination in the closing section when repeating a campaign action
 
 | Section | Merchant settings |
 |---|---|
-| بداية الصفحة · `rihanna-page-start` | Store identity, optional logo replacements, separate language and light/dark controls, full-width or glass surface, optional CTA and shared colors. Switch off **إظهار هوية المتجر** when the page already shows the store logo. |
+| بداية الصفحة · `rihanna-page-start` | Optional uploads for the regular and dark-mode logos, separate language and light/dark controls, full-width or glass surface, optional CTA and shared colors. An empty upload uses the store logo when available. |
 | نهاية الصفحة · `rihanna-page-end` | Bilingual closing message and an optional CTA. Clear both to omit the section. |
 
 The first opening section in document order supplies the Rihanna palette. Without
@@ -38,7 +38,7 @@ the previous mock uploader saved Salla’s sample picture. A shared or published
 template needs a hosted media URL. The storefront and merchant editor continue
 to use hosted media.
 
-The local language button switches the Salla preview toolbar. On a storefront it
+The globe button in the local editor switches the Salla preview toolbar. On a storefront it
 uses the page’s alternate-language URL when provided, then Salla’s native
 localization dialog when available.
 

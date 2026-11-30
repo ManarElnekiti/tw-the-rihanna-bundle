@@ -7,7 +7,6 @@ import { selected, translated, logoUrl, storeIdentity, type LogoImage, type Acti
 
 type Switch = boolean | 'true' | 'false';
 interface StartSettings extends DesignSettings, ActionSettings {
-  show_brand?: Switch;
   logo?: LogoImage;
   dark_logo?: LogoImage;
   show_mode_toggle?: Switch;
@@ -18,6 +17,8 @@ interface StartSettings extends DesignSettings, ActionSettings {
 const enabled = (value?: Switch) => value !== false && value !== 'false';
 
 export default class PageStart extends RihannaSection<StartSettings> {
+  private readonly unavailableLogos = new Set<string>();
+
   connectedCallback() {
     super.connectedCallback();
     this.publishDesign();
@@ -25,7 +26,10 @@ export default class PageStart extends RihannaSection<StartSettings> {
   }
 
   protected willUpdate(changes: PropertyValues) {
-    if (changes.has('config') && this.isConnected) this.publishDesign();
+    if (changes.has('config')) {
+      this.unavailableLogos.clear();
+      if (this.isConnected) this.publishDesign();
+    }
   }
 
   protected updated() {
@@ -37,31 +41,31 @@ export default class PageStart extends RihannaSection<StartSettings> {
     this.page.refresh();
   }
 
-  private renderBrand() {
+  private renderLogo() {
     const store = storeIdentity();
-    const name = translated(store?.name, this.language) || (this.language === 'ar' ? 'المتجر' : 'Store');
-    const sources = [...new Set([this.dark ? this.config?.dark_logo : undefined, this.config?.logo, store?.logo]
-      .map(src => logoUrl(src, this.ownerDocument.baseURI)).filter(Boolean))];
-    return html`<div class="brand">
-      ${sources.length ? keyed(sources.join('|'), html`<img src=${sources[0]} alt="" decoding="async"
-        @error=${(event: Event) => {
-          const img = event.currentTarget as HTMLImageElement;
-          const next = sources[sources.indexOf(img.src) + 1];
-          if (next) img.src = next;
-          else img.hidden = true;
-        }}>`) : nothing}<span>${name}</span></div>`;
+    const src = [this.dark ? this.config?.dark_logo : undefined, this.config?.logo, store?.logo]
+      .map(image => logoUrl(image, this.ownerDocument.baseURI))
+      .find(url => url && !this.unavailableLogos.has(url));
+    if (!src) return nothing;
+
+    const alt = translated(store?.name, this.language) || (this.language === 'ar' ? 'شعار المتجر' : 'Store logo');
+    return keyed(src, html`<img class="brand-logo" src=${src} alt=${alt} decoding="async"
+      @error=${() => {
+        this.unavailableLogos.add(src);
+        this.requestUpdate();
+      }}>`);
   }
 
   protected render() {
     const ar = this.language === 'ar';
-    const brand = enabled(this.config?.show_brand);
+    const logo = this.renderLogo();
     const toggle = enabled(this.config?.show_mode_toggle);
     const language = enabled(this.config?.show_language_switch) ? languageAction(this.ownerDocument, this.language) : nothing;
     const action = this.action;
-    if (!brand && !toggle && language === nothing && action === nothing) return nothing;
+    if (logo === nothing && !toggle && language === nothing && action === nothing) return nothing;
     const modeLabel = ar ? 'الوضع الداكن' : 'Dark mode';
     return this.frame(html`
-      ${brand ? this.renderBrand() : nothing}
+      ${logo}
       ${toggle || language !== nothing || action !== nothing ? html`<div class="actions">${action}${language}
         ${toggle ? html`<button class="mode" type="button" aria-label=${modeLabel} aria-pressed=${String(this.dark)}
           @click=${() => { this.page.mode = this.dark ? 'light' : 'dark'; this.page.refresh(); }}>

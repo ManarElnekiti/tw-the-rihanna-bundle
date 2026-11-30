@@ -166,15 +166,6 @@
           "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>إعدادات بداية الصفحة</span></strong></span>"
         },
         {
-          "id": "show_brand",
-          "label": "إظهار هوية المتجر",
-          "type": "boolean",
-          "format": "switch",
-          "selected": true,
-          "value": true,
-          "required": false
-        },
-        {
           "id": "logo",
           "type": "string",
           "format": "image",
@@ -182,14 +173,7 @@
           "label": "صورة الشعار (اختياري)",
           "required": false,
           "value": null,
-          "description": "اترك الحقل فارغًا لاستخدام شعار المتجر. يظهر اسم المتجر عند تعذّر عرض الشعار.",
-          "conditions": [
-            {
-              "id": "show_brand",
-              "operation": "=",
-              "value": true
-            }
-          ]
+          "description": "اترك الحقل فارغًا لاستخدام شعار المتجر."
         },
         {
           "id": "dark_logo",
@@ -199,14 +183,7 @@
           "label": "شعار الوضع الداكن (اختياري)",
           "required": false,
           "value": null,
-          "description": "يظهر في الوضع الداكن فقط. اترك الحقل فارغًا لاستخدام الشعار المعتاد.",
-          "conditions": [
-            {
-              "id": "show_brand",
-              "operation": "=",
-              "value": true
-            }
-          ]
+          "description": "يظهر في الوضع الداكن فقط. اترك الحقل فارغًا لاستخدام الشعار المعتاد."
         },
         {
           "id": "show_language_switch",

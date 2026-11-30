@@ -32,7 +32,14 @@ export function restoreEditorFields(name, definitions, storage) {
   });
   const ids = new Set(definitions.map(field => field.id));
   // Preserve the SDK's own hidden identity field.
-  fields.push(...saved.filter(field => !ids.has(field.id)));
+  for (const field of saved) {
+    if (ids.has(field.id)) continue;
+    if (field.id === 'twilight-bundles-component-name') fields.push(field);
+    else {
+      delete data[field.id];
+      delete data[field.id + '__type'];
+    }
+  }
   const schema = JSON.stringify(fields);
   if (schema !== cached) storage.setItem(schemaKey, schema);
   const values = JSON.stringify(data);

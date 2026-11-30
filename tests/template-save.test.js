@@ -40,7 +40,10 @@ test('an old URL and saved merchant content survive an updated editor schema', a
   const fields = [
     { id: 'group', type: 'static', value: 'Old title' },
     { id: 'action_url', type: 'string', format: 'url', value: 'https://example.com/offer' },
-    { id: 'show_brand', value: false, selected: false, description: 'Removed hint' },
+    { id: 'show_mode_toggle', value: false, selected: false, description: 'Removed hint' },
+    { id: 'show_brand', value: false, selected: false },
+    { id: 'logo', value: '/saved-logo.png', conditions: [{ id: 'show_brand', value: true }] },
+    { id: 'twilight-bundles-component-name', format: 'hidden', value: 'start' },
   ];
   const records = new Map([
     ['form-builder::start', JSON.stringify(fields)],
@@ -51,8 +54,9 @@ test('an old URL and saved merchant content survive an updated editor schema', a
   const definitions = [
     { id: 'group', type: 'static', value: 'New title' },
     { id: 'action_url', format: 'variable-list', sources: options, source: 'custom' },
-    { id: 'show_brand', format: 'switch', value: true, selected: true },
+    { id: 'show_mode_toggle', format: 'switch', value: true, selected: true },
     { id: 'show_language_switch', format: 'switch', value: true },
+    { id: 'logo', format: 'image', value: null },
   ];
   restoreEditorFields('start', definitions, storage);
   const upgraded = JSON.parse(storage.getItem('form-builder::start'));
@@ -61,6 +65,10 @@ test('an old URL and saved merchant content survive an updated editor schema', a
   assert.equal(upgraded[2].selected, false);
   assert.equal(upgraded[2].description, undefined);
   assert.equal(upgraded[3].value, true);
+  assert.deepEqual(upgraded[4], { id: 'logo', format: 'image', value: '/saved-logo.png' });
+  assert.equal(upgraded[5].id, 'twilight-bundles-component-name');
+  assert.ok(!upgraded.some(f => f.id === 'show_brand'));
+  assert.ok(!('show_brand' in JSON.parse(storage.getItem('form-builder::data_start'))));
 
   const item = [{ label: 'Chosen product', value: 25 }];
   upgraded[1] = { ...upgraded[1], source: 'products', selected: item, value: item };
