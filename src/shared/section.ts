@@ -1,4 +1,4 @@
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing, type CSSResultGroup } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { designTokens, pageDesign } from './page-design';
 import { selected, translated, actionUrl, type ActionSettings, type Language } from './settings';
@@ -59,7 +59,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     </section>`;
   }
 
-  static styles = css`
+  static styles: CSSResultGroup = css`
     :host { display: block; font: inherit; }
     *, *::before, *::after { box-sizing: border-box; }
     section { color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(0.875rem, 4vw, 3rem); }
@@ -80,24 +80,22 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
         backdrop-filter: blur(16px);
       }
     }
-    .brand-logo { max-inline-size: min(8rem, 50vw); block-size: 2.25rem; object-fit: contain; }
-    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .625rem; max-inline-size: 100%; margin-inline-start: auto; }
-    .action, .mode {
+    .actions { display: flex; align-items: center; flex-wrap: wrap; max-inline-size: 100%; margin-inline-start: auto; }
+    .action {
       display: inline-flex; align-items: center; justify-content: center;
       min-block-size: 2.75rem; max-inline-size: 100%; padding: .45rem 1.25rem;
       border-radius: 999px; border: 1px solid var(--rb-outline); font: inherit;
       font-weight: 600; cursor: pointer; text-decoration: none; text-align: center;
       color: var(--rb-on-button); background: var(--rb-button);
     }
-    .mode, [data-outline] .action { color: var(--rb-outline); background: var(--rb-surface); }
-    .mode { inline-size: 2.75rem; padding: 0; }
-    .action:focus-visible, .mode:focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 3px; }
+    [data-outline] .action { color: var(--rb-outline); background: var(--rb-surface); }
+    :is(a, button):focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 3px; }
     @media (hover: hover) {
-      .action:hover, .mode:hover { box-shadow: 0 2px 5px color-mix(in srgb, var(--rb-heading) 22%, transparent); }
+      .action:hover { box-shadow: 0 2px 5px color-mix(in srgb, var(--rb-heading) 22%, transparent); }
       @media (prefers-reduced-motion: no-preference) {
-        .action, .mode { transition: transform .16s ease, box-shadow .16s ease; }
-        .action:hover, .mode:hover { transform: translateY(-2px); }
-        .action:active, .mode:active { transform: none; }
+        .action { transition: transform .16s ease, box-shadow .16s ease; }
+        .action:hover { transform: translateY(-2px); }
+        .action:active { transform: none; }
       }
     }
     p { margin: 0; line-height: 1.55; }

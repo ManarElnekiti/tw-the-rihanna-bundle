@@ -1,4 +1,4 @@
-import { html, nothing, svg, type PropertyValues } from 'lit';
+import { css, html, nothing, svg, type PropertyValues } from 'lit';
 import { languageAction, watchNativeLanguageControl } from '../../shared/language';
 import { keyed } from 'lit/directives/keyed.js';
 import { RihannaSection } from '../../shared/section';
@@ -17,6 +17,25 @@ interface StartSettings extends DesignSettings, ActionSettings {
 const enabled = (value?: Switch) => value !== false && value !== 'false';
 
 export default class PageStart extends RihannaSection<StartSettings> {
+  static styles = [RihannaSection.styles, css`
+    .inner { column-gap: clamp(.375rem, 1.5vw, 1.25rem); }
+    [data-glass] .inner { padding-inline: clamp(.5rem, 2.5vw, 2rem); }
+    .brand-logo {
+      display: block; inline-size: auto; block-size: clamp(52px, 6vw, 64px);
+      max-inline-size: min(30%, 160px); object-fit: contain;
+    }
+    .actions { gap: .25rem; }
+    .action { padding-inline: clamp(.5rem, 2.5vw, 1.25rem); }
+    .mode {
+      display: inline-grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px;
+      padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--rb-copy); cursor: pointer;
+    }
+    .mode svg { inline-size: 18px; block-size: 18px; }
+    @media (hover: hover) {
+      .mode:hover { color: var(--rb-heading); background: color-mix(in srgb, var(--rb-heading) 8%, transparent); }
+    }
+  `];
+
   private readonly unavailableLogos = new Set<string>();
 
   connectedCallback() {
@@ -69,7 +88,7 @@ export default class PageStart extends RihannaSection<StartSettings> {
       ${toggle || language !== nothing || action !== nothing ? html`<div class="actions">${action}${language}
         ${toggle ? html`<button class="mode" type="button" aria-label=${modeLabel} aria-pressed=${String(this.dark)}
           @click=${() => { this.page.mode = this.dark ? 'light' : 'dark'; this.page.refresh(); }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             ${this.dark ? svg`<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>`
               : svg`<path d="M20.5 14A8.75 8.75 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>`}

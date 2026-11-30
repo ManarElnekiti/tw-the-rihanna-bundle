@@ -2,7 +2,7 @@ import { html, nothing, type LitElement } from 'lit';
 import { webUrl, type Language } from './settings';
 
 const modalTag = 'salla-localization-modal';
-const globe = html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+const globe = html`<svg viewBox="0 0 24 24" fill="none"
   stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
   <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
 </svg>`;
