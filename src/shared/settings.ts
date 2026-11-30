@@ -29,8 +29,25 @@ export function webUrl(input: unknown, base: string) {
   }
 }
 
+// A named template can be rendered using only field.value. Store-relative Salla
+// destinations follow the current merchant and locale when a template is reused.
+export function actionUrl(value: unknown, base: string) {
+  if (typeof value === 'string' && /^(?:redirect\/[a-z_]+\/[a-zA-Z0-9_-]+|offers|brands|blog)$/.test(value)) {
+    const host = window as Window & { Salla?: { url?: { get: (path: string) => string } } };
+    return webUrl(host.Salla?.url?.get(value) || '/' + value, base);
+  }
+  return webUrl(value, base);
+}
+
+export type LogoImage = string | { url?: string; original?: string };
+
+export function logoUrl(input: LogoImage | undefined, base: string) {
+  const src = typeof input === 'string' ? input : input?.url || input?.original;
+  return src && !src.trim().startsWith('#') ? webUrl(src, base) : '';
+}
+
 export function storeIdentity() {
-  type Store = { name?: Translation; logo?: string };
+  type Store = { name?: Translation; logo?: LogoImage };
   type SallaHost = { Salla?: { config?: { get?: (key: string) => Store | undefined } } };
   return (window as Window & SallaHost).Salla?.config?.get?.('store');
 }

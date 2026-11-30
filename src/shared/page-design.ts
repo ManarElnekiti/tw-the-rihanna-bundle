@@ -7,6 +7,8 @@ export interface DesignSettings {
   page_subheading_color?: string;
   page_button_color?: string;
   page_button_style?: Choice;
+  custom_light_background?: boolean | 'true' | 'false';
+  page_light_background?: string;
 }
 
 type Mode = 'light' | 'dark';
@@ -15,6 +17,20 @@ class PageDesign {
   readonly sections = new Set<LitElement>();
   readonly providers = new Map<LitElement, DesignSettings>();
   mode?: Mode;
+  private canvasStyle?: HTMLStyleElement;
+
+  syncCanvas(doc: Document, dark: boolean) {
+    const background = dark ? undefined : lightBackground(this.settings);
+    if (!background) {
+      this.canvasStyle?.remove();
+      this.canvasStyle = undefined;
+      return;
+    }
+    const css = `:root, :root body { background-color: ${hex(background)}; }`;
+    this.canvasStyle ??= doc.createElement('style');
+    if (this.canvasStyle.textContent !== css) this.canvasStyle.textContent = css;
+    if (!this.canvasStyle.isConnected) doc.head.append(this.canvasStyle);
+  }
 
   get settings() {
     let first: LitElement | undefined;
@@ -31,7 +47,10 @@ class PageDesign {
   remove(host: LitElement) {
     this.sections.delete(host);
     if (this.providers.delete(host)) {
-      if (!this.providers.size) this.mode = undefined;
+      if (!this.providers.size) {
+        this.mode = undefined;
+        this.syncCanvas(host.ownerDocument, false);
+      }
       this.refresh();
     }
   }
@@ -57,6 +76,11 @@ function parseColor(input: string): RGB | undefined {
   }
   const channels = /^rgb\(\s*(\d{1,3})[,\s]+(\d{1,3})[,\s]+(\d{1,3})\s*\)$/i.exec(value);
   if (channels && channels.slice(1).every(v => Number(v) <= 255)) return channels.slice(1).map(Number) as RGB;
+}
+
+function lightBackground(settings?: DesignSettings) {
+  const enabled = settings?.custom_light_background;
+  return (enabled === true || enabled === 'true') ? parseColor(settings?.page_light_background ?? '') : undefined;
 }
 
 function luminance(rgb: RGB) {
@@ -87,7 +111,7 @@ export function designTokens(host: HTMLElement, dark: boolean, settings?: Design
   const hostColor = (name: string) => parseColor(style.getPropertyValue(name));
   const custom = selected(settings?.page_color_mode) === 'custom';
   const override = (input?: string) => custom && input ? parseColor(input) : undefined;
-  const surface: RGB = dark ? [35, 36, 42] : [255, 255, 255];
+  const surface: RGB = dark ? [35, 36, 42] : lightBackground(settings) ?? [255, 255, 255];
   const primary = override(settings?.page_heading_color) ?? hostColor('--color-primary') ?? (dark ? [235, 229, 239] : [50, 43, 56]);
   const secondary = override(settings?.page_subheading_color) ?? hostColor('--color-secondary') ?? (dark ? [203, 196, 210] : [93, 85, 101]);
   const button = override(settings?.page_button_color) ?? hostColor('--color-primary') ?? primary;

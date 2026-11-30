@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { designTokens, pageDesign } from './page-design';
-import { selected, translated, webUrl, type ActionSettings, type Language } from './settings';
+import { selected, translated, actionUrl, type ActionSettings, type Language } from './settings';
 
 export abstract class RihannaSection<T extends ActionSettings> extends LitElement {
   static properties = { config: { type: Object } };
@@ -45,7 +45,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
 
   protected get action() {
     const label = translated(this.config?.action_label, this.language);
-    const href = webUrl(this.config?.action_url, this.ownerDocument.baseURI);
+    const href = actionUrl(this.config?.action_url, this.ownerDocument.baseURI);
     return label && href ? html`<a class="action" href=${href}>${label}</a>` : nothing;
   }
 
@@ -92,7 +92,8 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       color: var(--rb-on-button); background: var(--rb-button);
     }
     .mode, [data-outline] .action { color: var(--rb-outline); background: var(--rb-surface); }
-    .mode { inline-size: 2.75rem; padding: 0; }
+    .language { inline-size: auto; padding-inline: .8rem; font-size: .9em; }
+    .mode:not(.language) { inline-size: 2.75rem; padding: 0; }
     .action:focus-visible, .mode:focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 3px; }
     @media (hover: hover) {
       .action:hover, .mode:hover { box-shadow: 0 2px 5px color-mix(in srgb, var(--rb-heading) 22%, transparent); }

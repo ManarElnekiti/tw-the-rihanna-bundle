@@ -1,15 +1,17 @@
 import { html, nothing, svg, type PropertyValues } from 'lit';
+import { languageAction, watchNativeLanguageControl } from '../../shared/language';
 import { keyed } from 'lit/directives/keyed.js';
 import { RihannaSection } from '../../shared/section';
 import type { DesignSettings } from '../../shared/page-design';
-import { selected, translated, webUrl, storeIdentity, type ActionSettings, type Choice } from '../../shared/settings';
+import { selected, translated, logoUrl, storeIdentity, type LogoImage, type ActionSettings, type Choice } from '../../shared/settings';
 
 type Switch = boolean | 'true' | 'false';
 interface StartSettings extends DesignSettings, ActionSettings {
   show_brand?: Switch;
-  logo?: string;
-  dark_logo?: string;
+  logo?: LogoImage;
+  dark_logo?: LogoImage;
   show_mode_toggle?: Switch;
+  show_language_switch?: Switch;
   surface?: Choice;
 }
 
@@ -19,10 +21,15 @@ export default class PageStart extends RihannaSection<StartSettings> {
   connectedCallback() {
     super.connectedCallback();
     this.publishDesign();
+    watchNativeLanguageControl(this);
   }
 
   protected willUpdate(changes: PropertyValues) {
     if (changes.has('config') && this.isConnected) this.publishDesign();
+  }
+
+  protected updated() {
+    if (this.isConnected) this.page.syncCanvas(this.ownerDocument, this.dark);
   }
 
   private publishDesign() {
@@ -33,8 +40,8 @@ export default class PageStart extends RihannaSection<StartSettings> {
   private renderBrand() {
     const store = storeIdentity();
     const name = translated(store?.name, this.language) || (this.language === 'ar' ? 'المتجر' : 'Store');
-    const sources = [...new Set([this.dark && this.config?.dark_logo, this.config?.logo, store?.logo]
-      .map(src => webUrl(src, this.ownerDocument.baseURI)).filter(Boolean))];
+    const sources = [...new Set([this.dark ? this.config?.dark_logo : undefined, this.config?.logo, store?.logo]
+      .map(src => logoUrl(src, this.ownerDocument.baseURI)).filter(Boolean))];
     return html`<div class="brand">
       ${sources.length ? keyed(sources.join('|'), html`<img src=${sources[0]} alt="" decoding="async"
         @error=${(event: Event) => {
@@ -49,12 +56,13 @@ export default class PageStart extends RihannaSection<StartSettings> {
     const ar = this.language === 'ar';
     const brand = enabled(this.config?.show_brand);
     const toggle = enabled(this.config?.show_mode_toggle);
+    const language = enabled(this.config?.show_language_switch) ? languageAction(this.ownerDocument, this.language) : nothing;
     const action = this.action;
-    if (!brand && !toggle && action === nothing) return nothing;
+    if (!brand && !toggle && language === nothing && action === nothing) return nothing;
     const modeLabel = ar ? 'الوضع الداكن' : 'Dark mode';
     return this.frame(html`
       ${brand ? this.renderBrand() : nothing}
-      ${toggle || action !== nothing ? html`<div class="actions">${action}
+      ${toggle || language !== nothing || action !== nothing ? html`<div class="actions">${action}${language}
         ${toggle ? html`<button class="mode" type="button" aria-label=${modeLabel} aria-pressed=${String(this.dark)}
           @click=${() => { this.page.mode = this.dark ? 'light' : 'dark'; this.page.refresh(); }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"

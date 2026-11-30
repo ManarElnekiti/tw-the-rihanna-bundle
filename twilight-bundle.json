@@ -22,7 +22,7 @@
           "type": "static",
           "format": "title",
           "variant": "h3",
-          "value": "إعدادات عامة للصفحة"
+          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>إعدادات عامة للصفحة</span></strong></span>"
         },
         {
           "id": "page_color_mode",
@@ -133,16 +133,41 @@
           "value": "filled"
         },
         {
+          "id": "custom_light_background",
+          "type": "boolean",
+          "format": "switch",
+          "label": "تخصيص خلفية الصفحة في الوضع الفاتح",
+          "value": false,
+          "selected": false,
+          "required": false
+        },
+        {
+          "id": "page_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون خلفية الصفحة",
+          "value": "#ffffff",
+          "required": false,
+          "conditions": [
+            {
+              "id": "custom_light_background",
+              "operation": "=",
+              "value": true
+            }
+          ]
+        },
+        {
           "id": "section_settings",
           "type": "static",
           "format": "title",
           "variant": "h3",
-          "value": "إعدادات بداية الصفحة"
+          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>إعدادات بداية الصفحة</span></strong></span>"
         },
         {
           "id": "show_brand",
           "label": "إظهار هوية المتجر",
-          "description": "يمكن إخفاؤها إذا أظهرت سلة شعار المتجر أعلى الصفحة.",
           "type": "boolean",
           "format": "switch",
           "selected": true,
@@ -182,6 +207,15 @@
               "value": true
             }
           ]
+        },
+        {
+          "id": "show_language_switch",
+          "type": "boolean",
+          "format": "switch",
+          "label": "إظهار زر اللغة",
+          "value": true,
+          "selected": true,
+          "required": false
         },
         {
           "id": "show_mode_toggle",
@@ -237,13 +271,67 @@
         },
         {
           "id": "action_url",
-          "label": "رابط الزر",
-          "type": "string",
-          "format": "url",
+          "type": "items",
+          "format": "variable-list",
           "icon": "sicon-link",
-          "description": "يظهر الزر عند إدخال النص والرابط معًا.",
+          "label": "رابط الزر",
           "required": false,
-          "value": ""
+          "value": null,
+          "description": "اختر وجهة من المتجر أو رابطًا مخصصًا. يظهر الزر عند إضافة نصه ووجهته.",
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ]
         }
       ],
       "image": "https://cdn.salla.network/images/themes/default/placeholder.jpg"
@@ -254,6 +342,13 @@
       "icon": "sicon-text",
       "key": "abceca10-4ed8-4042-8291-376e63e6885e",
       "fields": [
+        {
+          "id": "end_settings_title",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>إعدادات نهاية الصفحة</span></strong></span>"
+        },
         {
           "id": "message",
           "type": "string",
@@ -282,13 +377,67 @@
         },
         {
           "id": "action_url",
-          "label": "رابط الزر",
-          "type": "string",
-          "format": "url",
+          "type": "items",
+          "format": "variable-list",
           "icon": "sicon-link",
-          "description": "يظهر الزر عند إدخال النص والرابط معًا.",
+          "label": "رابط الزر",
           "required": false,
-          "value": ""
+          "value": null,
+          "description": "اختر وجهة من المتجر أو رابطًا مخصصًا. يظهر الزر عند إضافة نصه ووجهته.",
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ]
         }
       ],
       "image": "https://cdn.salla.network/images/themes/default/placeholder.jpg"

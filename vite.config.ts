@@ -1,3 +1,4 @@
+import { previewLogoUploads } from './preview/logo-uploads.js';
 import { defineConfig } from 'vite';
 import {
   sallaBuildPlugin,
@@ -6,7 +7,9 @@ import {
 } from '@salla.sa/twilight-bundles/vite-plugins';
 
 export default defineConfig({
+  optimizeDeps: { include: ['lit', 'lit/directives/keyed.js', 'lit/directives/style-map.js'] },
   plugins: [
+    previewLogoUploads(),
     sallaTransformPlugin(),
     sallaBuildPlugin(),
     sallaDemoPlugin({
@@ -16,12 +19,16 @@ export default defineConfig({
           url.replace(/^([/]@fs)([A-Za-z]:)/, '$1/$2')
         );
       }
-      if (document.querySelector('salla-demo-layout') && !window.twilightDemoOptions?.isPublicPreview) {
+      if (!window.twilightDemoOptions?.isPublicPreview && document.querySelector('salla-demo-layout')) {
         import('/preview/template-save.js').then(module => module.installTemplateSaveCompatibility(window));
       }
       // The SDK toolbar changes language and mode in the outer editor document.
       if (window.frameElement?.id === 'previewFrame') {
         const root = document.documentElement;
+        root.setAttribute('data-rihanna-language-preview', '');
+        document.addEventListener('rihanna-preview-language', () => {
+          window.parent.document.getElementById('toggleLang')?.click();
+        });
         const sync = () => {
           root.lang = localStorage.getItem('salla_demo_lang') || 'ar';
           root.dir = root.lang === 'ar' ? 'rtl' : 'ltr';
