@@ -33,7 +33,12 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 Both sections offer **المظهر**. **كامل الصفحة** colors the full section.
 **حاوية زجاجية** applies the surface to the inner container.
 
-In **نهاية الصفحة**, set **عدد الروابط المهمة (٠–٣)**. Each visible link
+In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
+logo upload. Dark mode falls back to the store logo if the upload is empty or
+fails to load. The displayed logo links to the homepage URL supplied by the
+store.
+
+Set **عدد الروابط المهمة (٠–٣)**. Each visible link
 has a translated label and a Salla destination picker. **وسيلة التواصل** uses
 the selected WhatsApp, email or phone contact from the store. Missing content
 collapses automatically. A WhatsApp campaign button takes precedence over a

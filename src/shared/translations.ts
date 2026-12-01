@@ -17,11 +17,11 @@ export const openingLabels = {
 
 export const closingLabels = {
   ar: {
-    section: 'نهاية الصفحة', links: 'روابط مهمة',
+    section: 'نهاية الصفحة', home: 'الصفحة الرئيسية للمتجر', links: 'روابط مهمة',
     whatsapp: 'تواصل عبر واتساب', email: 'راسلنا بالبريد الإلكتروني', phone: 'اتصل بنا',
   },
   en: {
-    section: 'Page closing', links: 'Important links',
+    section: 'Page closing', home: 'Store homepage', links: 'Important links',
     whatsapp: 'Chat on WhatsApp', email: 'Email us', phone: 'Call us',
   },
 } as const;

@@ -53,6 +53,7 @@ export function logoUrl(input: LogoImage | undefined, base: string) {
 }
 
 export interface Store {
+  url?: string;
   name?: Translation;
   logo?: LogoImage;
   contacts?: Partial<Record<'whatsapp' | 'phone' | 'mobile' | 'email', string>>;

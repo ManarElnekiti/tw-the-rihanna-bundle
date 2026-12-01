@@ -360,6 +360,23 @@
           "selected": true
         },
         {
+          "id": "dark_logo",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image-landscape",
+          "label": "شعار الوضع الداكن (اختياري)",
+          "required": false,
+          "value": null,
+          "description": "يظهر في الوضع الداكن فقط. اترك الحقل فارغًا لاستخدام الشعار المعتاد.",
+          "conditions": [
+            {
+              "id": "show_logo",
+              "operation": "=",
+              "value": true
+            }
+          ]
+        },
+        {
           "id": "message",
           "type": "string",
           "format": "text",
