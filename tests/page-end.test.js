@@ -42,3 +42,10 @@ test('WhatsApp accepts a configured recipient or business link and suppresses a 
   assert.equal(contactLink('whatsapp', { contacts: { whatsapp: canonical + '/more' } }), undefined);
   assert.equal(contactLink('whatsapp', { contacts: { whatsapp: 'https://wa.me.example.com/' + number } }), undefined);
 });
+
+test('phone and WhatsApp links recognize Arabic-Indic numerals used by merchants', () => {
+  const store = { contacts: { mobile: '٠٠٩٦٦ (٥٥) ١٢٣-٤٥٦٧', whatsapp: '+۹۶۶ ۵۵ ۱۲۳۴۵۶۷' } };
+  assert.equal(contactLink('phone', store).href, 'tel:+966551234567');
+  assert.equal(contactLink('whatsapp', store).href, 'https://wa.me/966551234567');
+  assert.equal(contactLink('whatsapp', store, 'https://wa.me/966551234567'), undefined);
+});

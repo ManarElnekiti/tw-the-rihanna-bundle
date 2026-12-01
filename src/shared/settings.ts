@@ -2,6 +2,12 @@ export type Language = 'ar' | 'en';
 export type Translation = string | Partial<Record<Language, string>>;
 export type Choice = string | { value: string } | Array<string | { value: string }>;
 
+export type Switch = boolean | 'true' | 'false';
+
+export function enabled(value?: Switch) {
+  return value !== false && value !== 'false';
+}
+
 export function selected(input?: Choice) {
   const value = Array.isArray(input) ? input[0] : input;
   return typeof value === 'string' ? value : value?.value;

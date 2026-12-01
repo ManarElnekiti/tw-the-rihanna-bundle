@@ -19,17 +19,22 @@ export function importantLinks(config: LinkSettings | undefined, lang: Language,
 
 function phoneNumber(input?: string) {
   if (typeof input !== 'string') return '';
-  const number = input.trim().replace(/[\s().-]/g, '').replace(/^00/, '+');
+  const number = input.trim()
+    .replace(/[٠-٩۰-۹]/g, digit => {
+      const zero = digit >= '۰' ? '۰' : '٠';
+      return String(digit.charCodeAt(0) - zero.charCodeAt(0));
+    })
+    .replace(/[\s().-]/g, '').replace(/^00/, '+');
   return /^\+?\d{6,15}$/.test(number) ? number : '';
 }
 
 // The contact and campaign CTA may use different WhatsApp URLs for the same recipient.
 function whatsappHref(input?: string) {
   if (typeof input !== 'string') return '';
-  let phone = input;
-  if (/^https?:\/\//i.test(input)) {
+  let phone = input.trim();
+  if (/^https?:\/\//i.test(phone)) {
     let url: URL;
-    try { url = new URL(input); } catch { return ''; }
+    try { url = new URL(phone); } catch { return ''; }
     if (url.hostname === 'wa.me') {
       const shortLink = /^\/message\/([a-zA-Z0-9]+)\/?$/.exec(url.pathname);
       if (shortLink) return 'https://wa.me/message/' + shortLink[1];

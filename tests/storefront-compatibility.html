@@ -8,7 +8,10 @@
     import { RihannaSection } from '../src/shared/section.ts';
 
     class TestSection extends RihannaSection {
-      render() { return this.frame(this.renderAction(), 'Test section'); }
+      render() {
+        const logo = this.renderStoreLogo({ logo: this.config?.logo }, 'lazy');
+        return this.frame([logo, this.renderAction()], 'Test section');
+      }
     }
     customElements.define('rb-test-section', TestSection);
     const host = document.createElement('rb-test-section');
@@ -36,6 +39,13 @@
       }
       document.documentElement.style.setProperty('--color-primary', 'invalid-color');
       equal((await renderedSection()).style.getPropertyValue('--rb-button'), '#322b38', 'Invalid color fallback');
+      host.config = { ...host.config, logo: '/assets/previews/rihanna-page-end.webp' };
+      const firstLogo = (await renderedSection()).querySelector('img');
+      firstLogo.dispatchEvent(new Event('error'));
+      equal((await renderedSection()).querySelector('img'), null, 'Failed store logo collapses');
+      host.config = { ...host.config };
+      const retriedLogo = (await renderedSection()).querySelector('img');
+      equal(retriedLogo?.getAttribute('src'), firstLogo.getAttribute('src'), 'Saving settings retries the store logo');
       result.textContent = 'Passed';
     } catch (error) {
       result.textContent = error.message;
