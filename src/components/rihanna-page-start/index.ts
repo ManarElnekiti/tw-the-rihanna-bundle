@@ -8,6 +8,8 @@ type Switch = boolean | 'true' | 'false';
 interface StartSettings extends ActionSettings {
   logo?: LogoImage;
   dark_logo?: LogoImage;
+  logo_position?: Choice;
+  show_button?: Switch;
   show_mode_toggle?: Switch;
   show_language_switch?: Switch;
   surface?: Choice;
@@ -18,12 +20,21 @@ const enabled = (value?: Switch) => value !== false && value !== 'false';
 export default class PageStart extends RihannaSection<StartSettings> {
   static styles = [RihannaSection.styles, css`
     .inner { column-gap: clamp(.375rem, 1.5vw, 1.25rem); }
-    [data-glass] .inner { padding-inline: clamp(.5rem, 2.5vw, 2rem); }
+    [data-glass] { background: transparent; }
+    [data-glass] .inner { padding-inline: clamp(.5rem, 2.5vw, 2rem); background-color: var(--rb-surface); }
     .brand-logo {
       display: block; inline-size: auto; block-size: clamp(52px, 6vw, 64px);
       max-inline-size: min(30%, 160px); object-fit: contain;
     }
-    .actions { gap: .25rem; }
+    .actions, .utilities { gap: .25rem; }
+    .utilities { display: flex; align-items: center; flex-wrap: wrap; }
+    .centered {
+      display: grid; inline-size: 100%; align-items: center; column-gap: inherit;
+      grid-template-columns: minmax(0, 1fr) min(25%, 160px) minmax(0, 1fr);
+    }
+    .centered > .brand-logo { grid-area: 1 / 2; justify-self: center; max-inline-size: 100%; }
+    .centered > .action { grid-area: 1 / 1; justify-self: start; min-inline-size: 0; }
+    .centered > .utilities { grid-area: 1 / 3; justify-content: flex-end; }
     .action { padding-inline: clamp(.5rem, 2.5vw, 1.25rem); }
     .mode {
       display: inline-grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px;
@@ -68,24 +79,35 @@ export default class PageStart extends RihannaSection<StartSettings> {
       }}>`);
   }
 
-  protected render() {
-    const ar = this.language === 'ar';
-    const logo = this.renderLogo();
-    const toggle = enabled(this.config?.show_mode_toggle);
+  private renderUtilities() {
     const language = enabled(this.config?.show_language_switch) ? languageAction(this.ownerDocument, this.language) : nothing;
-    const action = this.action;
-    if (logo === nothing && !toggle && language === nothing && action === nothing) return nothing;
-    const modeLabel = ar ? 'الوضع الداكن' : 'Dark mode';
-    return this.frame(html`
-      ${logo}
-      ${toggle || language !== nothing || action !== nothing ? html`<div class="actions">${action}${language}
-        ${toggle ? html`<button class="mode" type="button" aria-label=${modeLabel} aria-pressed=${String(this.dark)}
-          @click=${() => this.setMode(this.dark ? 'light' : 'dark')}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            ${this.dark ? svg`<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>`
-              : svg`<path d="M20.5 14A8.75 8.75 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>`}
-          </svg></button>` : nothing}</div>` : nothing}
-      `, ar ? 'بداية الصفحة' : 'Page introduction', selected(this.config?.surface) === 'glass');
+    const toggle = enabled(this.config?.show_mode_toggle);
+    if (!toggle && language === nothing) return nothing;
+
+    const modeLabel = this.language === 'ar' ? 'الوضع الداكن' : 'Dark mode';
+    return html`<div class="utilities">${language}
+      ${toggle ? html`<button class="mode" type="button" aria-label=${modeLabel} aria-pressed=${String(this.dark)}
+        @click=${() => this.setMode(this.dark ? 'light' : 'dark')}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          ${this.dark ? svg`<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>`
+            : svg`<path d="M20.5 14A8.75 8.75 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>`}
+        </svg></button>` : nothing}
+    </div>`;
+  }
+
+  protected render() {
+    const logo = this.renderLogo();
+    const action = enabled(this.config?.show_button) ? this.action : nothing;
+    const utilities = this.renderUtilities();
+    const hasActions = action !== nothing || utilities !== nothing;
+    if (logo === nothing && !hasActions) return nothing;
+
+    const centered = logo !== nothing && selected(this.config?.logo_position) === 'center';
+    const content = centered
+      ? html`<div class="centered">${action}${logo}${utilities}</div>`
+      : html`${logo}${hasActions ? html`<div class="actions">${action}${utilities}</div>` : nothing}`;
+    return this.frame(content, this.language === 'ar' ? 'بداية الصفحة' : 'Page introduction',
+      selected(this.config?.surface) === 'glass');
   }
 }

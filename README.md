@@ -23,7 +23,7 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 
 | Section | Merchant settings |
 |---|---|
-| بداية الصفحة · `rihanna-page-start` | Regular and dark logos, optional language and appearance controls, solid or glass surface, CTA and section colors. An empty logo upload falls back to the store logo. |
+| بداية الصفحة · `rihanna-page-start` | Regular and dark logos at the start or center, optional CTA, language and appearance controls, and section colors. The full-width layout colors the section. The glass layout colors the inner container. An empty logo upload falls back to the store logo. |
 | نهاية الصفحة · `rihanna-page-end` | Bilingual closing message, CTA and section colors. Clear both the message and CTA to omit the section. |
 
 Rihanna supplies readable fallback colors when store colors are unavailable. Each
