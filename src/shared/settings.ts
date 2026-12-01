@@ -2,6 +2,12 @@ export type Language = 'ar' | 'en';
 export type Translation = string | Partial<Record<Language, string>>;
 export type Choice = string | { value: string } | Array<string | { value: string }>;
 
+export type Switch = boolean | 'true' | 'false';
+
+export function enabled(value?: Switch) {
+  return value !== false && value !== 'false';
+}
+
 export function selected(input?: Choice) {
   const value = Array.isArray(input) ? input[0] : input;
   return typeof value === 'string' ? value : value?.value;
@@ -46,8 +52,15 @@ export function logoUrl(input: LogoImage | undefined, base: string) {
   return src && !src.trim().startsWith('#') ? webUrl(src, base) : '';
 }
 
-export function storeIdentity() {
-  type Store = { name?: Translation; logo?: LogoImage };
+export interface Store {
+  url?: string;
+  name?: Translation;
+  logo?: LogoImage;
+  contacts?: Partial<Record<'whatsapp' | 'phone' | 'mobile' | 'email', string>>;
+  social?: { whatsapp?: string };
+}
+
+export function storeConfig() {
   type SallaHost = { Salla?: { config?: { get?: (key: string) => Store | undefined } } };
   return (window as Window & SallaHost).Salla?.config?.get?.('store');
 }

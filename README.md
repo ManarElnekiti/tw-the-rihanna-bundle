@@ -27,12 +27,27 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 
 | Section | Merchant settings |
 |---|---|
-| بداية الصفحة · `rihanna-page-start` | Regular and dark logos at the start or center, optional CTA, language and appearance controls, and section colors. The full-width layout colors the section. The glass layout colors the inner container. An empty logo upload falls back to the store logo. |
-| نهاية الصفحة · `rihanna-page-end` | Bilingual closing message, CTA and section colors. Clear both the message and CTA to omit the section. |
+| بداية الصفحة · `rihanna-page-start` | Regular and dark logos at the start or center, optional CTA, language and appearance controls, and section colors. An empty logo upload falls back to the store logo. |
+| نهاية الصفحة · `rihanna-page-end` | Optional store logo, short bilingual message, one campaign button, up to three important links and one store contact. Each instance has its own colors. |
+
+Both sections offer **المظهر**. **كامل الصفحة** colors the full section.
+**حاوية زجاجية** applies the surface to the inner container.
+
+In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
+logo upload. Dark mode falls back to the store logo if the upload is empty or
+fails to load. The displayed logo links to the homepage URL supplied by the
+store.
+
+Set **عدد الروابط المهمة (٠–٣)**. Each visible link
+has a translated label and a Salla destination picker. **وسيلة التواصل** uses
+the selected WhatsApp, email or phone contact from the store. Missing content
+collapses automatically. A WhatsApp campaign button takes precedence over a
+support link to the same recipient. The default message is empty. Existing
+templates keep their saved text.
 
 Rihanna supplies readable fallback colors when store colors are unavailable. Each
 section styles its own content. In dark mode, the landing page and its gaps use
-Rihanna charcoal, and the contained opening has a deeper inset surface. This
+Rihanna charcoal, and glass containers have a deeper inset surface. This
 page background applies in the Salla bundle preview and when the SDK identifies
 a `landing-page`. On other storefront pages the host controls the page background.
 The visitor's optional mode switch updates all

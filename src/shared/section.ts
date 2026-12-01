@@ -1,8 +1,10 @@
-import { css, html, LitElement, nothing, type CSSResultGroup } from 'lit';
+import { css, html, LitElement, nothing, type CSSResultGroup, type PropertyValues } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
+import { storeLogoLabel } from './translations';
 import { styleMap } from 'lit/directives/style-map.js';
 import { designTokens, type SectionDesign } from './section-design';
 import { DarkLandingCanvas } from './landing-canvas';
-import { selected, translated, actionUrl, type ActionSettings, type Language } from './settings';
+import { selected, translated, actionUrl, logoUrl, type ActionSettings, type Language, type LogoImage, type Store } from './settings';
 
 // The visitor switch is shared across separately loaded sections in this document.
 type Mode = 'light' | 'dark';
@@ -13,6 +15,7 @@ type Appearance = { mode?: Mode; openings: Set<HTMLElement>; canvas?: DarkLandin
 export abstract class RihannaSection<T extends ActionSettings> extends LitElement {
   static properties = { config: { type: Object } };
   declare config?: T & SectionDesign;
+  private readonly unavailableLogos = new Set<string>();
   private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
   private readonly refresh = () => this.requestUpdate();
   private readonly observer = new MutationObserver(records => {
@@ -72,15 +75,34 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     this.appearance.canvas?.setSection(this, dark);
   }
 
-  protected get action() {
-    const label = translated(this.config?.action_label, this.language);
-    const href = actionUrl(this.config?.action_url, this.ownerDocument.baseURI);
-    return label && href ? html`<a class="action" href=${href}>${label}</a>` : nothing;
+  protected willUpdate(changes: PropertyValues) {
+    if (changes.has('config')) this.unavailableLogos.clear();
   }
 
-  protected frame(content: unknown, label: string, glass = false) {
+  protected renderStoreLogo(store: Store | undefined, loading: 'eager' | 'lazy', overrides: (LogoImage | undefined)[] = []) {
+    const src = [...overrides, store?.logo]
+      .map(image => logoUrl(image, this.ownerDocument.baseURI))
+      .find(url => url && !this.unavailableLogos.has(url));
+    if (!src) return nothing;
+
+    const alt = translated(store?.name, this.language) || storeLogoLabel[this.language];
+    return keyed(src, html`<img class="brand-logo" src=${src} alt=${alt} loading=${loading} decoding="async"
+      @error=${() => { this.unavailableLogos.add(src); this.requestUpdate(); }}>`);
+  }
+
+  protected get primaryLink() {
+    const label = translated(this.config?.action_label, this.language);
+    const href = actionUrl(this.config?.action_url, this.ownerDocument.baseURI);
+    return label && href ? { label, href } : undefined;
+  }
+
+  protected renderAction(link = this.primaryLink) {
+    return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
+  }
+
+  protected frame(content: unknown, label: string) {
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
-      aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${glass}
+      aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${selected(this.config?.surface) === 'glass'}
       ?data-outline=${selected(this.config?.section_button_style) === 'outlined'}
       style=${styleMap(designTokens(this, this.dark, this.config))}>
       <div class="inner">${content}</div>
@@ -96,7 +118,25 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;
       overflow-wrap: anywhere;
     }
-    .actions { display: flex; align-items: center; flex-wrap: wrap; max-inline-size: 100%; margin-inline-start: auto; }
+    [data-glass] { padding-block: .5rem; }
+    [data-glass][data-mode="light"] { background: transparent; }
+    [data-glass] .inner {
+      border: 1px solid currentColor; border-radius: 1.25rem; padding-inline: clamp(.5rem, 2.5vw, 2rem);
+    }
+    [data-glass][data-mode="light"] .inner {
+      border-color: color-mix(in srgb, var(--rb-heading) 18%, var(--rb-surface));
+      background-color: var(--rb-surface);
+    }
+    @supports (backdrop-filter: blur(16px)) {
+      [data-glass][data-mode="light"] .inner {
+        background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-heading) 4%, transparent), transparent);
+        backdrop-filter: blur(16px);
+      }
+    }
+    [data-glass][data-mode="dark"] .inner {
+      background: #1b1c21; border-color: rgb(0 0 0 / .28);
+      box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
+    }
     .action {
       display: inline-flex; align-items: center; justify-content: center;
       min-block-size: 2.75rem; max-inline-size: 100%; padding: .45rem 1.25rem;

@@ -101,3 +101,37 @@ test('a named product link stores its picker selection and a portable storefront
   assert.equal(field.source, 'products');
   assert.deepEqual(field.selected, item);
 });
+
+test('closing links retain independent destinations and bilingual labels across a template save and reopen', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { restoreEditorFields } = await import('../preview/editor-fields.js');
+  const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
+  const { name, fields } = manifest.components.find(c => c.name === 'rihanna-page-end');
+  const key = 'form-builder::' + name, dataKey = 'form-builder::data_' + name;
+  const data = { links_count: 2, link_1_label: { ar: 'الشحن', en: 'Shipping' }, link_1_url: [{ value: 42, label: 'Delivery' }],
+    link_1_url__type: [{ value: 'pages' }], link_2_label: { ar: 'المساعدة', en: 'Help' }, link_2_url: 'https://example.org/help',
+    link_2_url__type: [{ value: 'custom' }] };
+  const root = 'https://example.com/ar/store/';
+  const records = new Map([[dataKey, JSON.stringify(data)]]);
+  const storage = { getItem: id => records.get(id), setItem: (id, value) => records.set(id, value) };
+  const editor = { localStorage: storage, fetch: async (_, init) => JSON.parse(init.body),
+    getComponentData: () => JSON.stringify({ link_1_url: root + 'redirect/pages/42', link_2_url: data.link_2_url }),
+    Salla: { url: { get: () => root } }, document: { createElement: () => ({ set innerHTML(value) { this.value = value; } }) } };
+  installTemplateSaveCompatibility(editor);
+  const configured = fields.map(field => ({ ...field, value: data[field.id] ?? field.value }));
+  const template = await editor.fetch('/__salla_demo/templates', { method: 'POST',
+    body: JSON.stringify({ components: [{ name, fields: configured }] }) });
+  const saved = template.components[0].fields;
+  const values = Object.fromEntries(saved.map(field => [field.id, field.value]));
+  assert.equal(values.link_1_url, 'redirect/pages/42');
+  assert.equal(values.link_2_url, data.link_2_url);
+  storage.setItem(key, JSON.stringify(saved));
+  storage.setItem(dataKey, JSON.stringify(values));
+  restoreEditorFields(name, fields, storage);
+  const reopened = JSON.parse(storage.getItem(dataKey));
+  assert.equal(reopened.links_count, 2);
+  assert.deepEqual(reopened.link_1_label, data.link_1_label);
+  assert.deepEqual(reopened.link_1_url, data.link_1_url);
+  assert.equal(reopened.link_1_url__type[0].value, 'pages');
+  assert.equal(reopened.link_2_url__type[0].value, 'custom');
+});
