@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Rihanna storefront compatibility tests</title>
+<body>
+  <output id="result">Running tests…</output>
+  <script type="module">
+    import { RihannaSection } from '../src/shared/section.ts';
+
+    class TestSection extends RihannaSection {
+      render() { return this.frame(this.action, 'Test section'); }
+    }
+    customElements.define('rb-test-section', TestSection);
+    const host = document.createElement('rb-test-section');
+    host.config = { action_label: 'Test action', action_url: '#offer' };
+    document.body.append(host);
+
+    function equal(actual, expected, message) {
+      if (actual !== expected) throw new Error(`${message}: expected ${expected}, received ${actual}`);
+    }
+    async function renderedSection() {
+      await Promise.resolve(); // Let the host attribute observer schedule the Lit update.
+      await host.updateComplete;
+      return host.shadowRoot.querySelector('section');
+    }
+    const result = document.getElementById('result');
+    try {
+      for (const mode of ['dark', 'light']) {
+        document.body.className = 'color-mode-' + mode;
+        equal((await renderedSection()).dataset.mode, mode, 'Salla body mode');
+      }
+      for (const primary of ['#008000', 'rgb(0, 128, 0)', 'hsl(120 100% 25%)', 'green']) {
+        document.documentElement.style.setProperty('--color-primary', primary);
+        const section = await renderedSection();
+        equal(getComputedStyle(section.querySelector('.action')).backgroundColor, 'rgb(0, 128, 0)', primary);
+      }
+      document.documentElement.style.setProperty('--color-primary', 'invalid-color');
+      equal((await renderedSection()).style.getPropertyValue('--rb-button'), '#322b38', 'Invalid color fallback');
+      result.textContent = 'Passed';
+    } catch (error) {
+      result.textContent = error.message;
+      throw error;
+    } finally {
+      host.remove();
+    }
+  </script>
+</body>
+</html>

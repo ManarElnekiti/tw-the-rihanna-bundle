@@ -1,17 +1,557 @@
 {
-    "name": {
-        "ar": "ريحانـــــة",
-        "en": "Rihanna Bundle"
+  "name": {
+    "ar": "ريحانـــــة",
+    "en": "Rihanna Bundle"
+  },
+  "description": {
+    "ar": null,
+    "en": null
+  },
+  "author_email": "Manarelbashier@yahoo.com",
+  "support_url": "https://manarstudio.com",
+  "repository": "https://github.com/ManarElnekiti/tw-the-rihanna-bundle",
+  "components": [
+    {
+      "title": "بداية الصفحة",
+      "name": "rihanna-page-start",
+      "icon": "sicon-store",
+      "key": "79e96c1b-fd9f-4322-9be6-95c034f1a118",
+      "fields": [
+        {
+          "id": "section_settings",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<style>form:has(.rb-page-start-title):has(input[name=show_button]:not(:checked)) .form-row:has(input[name=section_button_color]){display:none}</style><span class='rb-page-start-title' dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>بدايــة الصفحة</span></strong></span>"
+        },
+        {
+          "id": "logo",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image-landscape",
+          "label": "صورة الشعار (اختياري)",
+          "required": false,
+          "value": null,
+          "description": "اترك الحقل فارغًا لاستخدام شعار المتجر."
+        },
+        {
+          "id": "dark_logo",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image-landscape",
+          "label": "شعار الوضع الداكن (اختياري)",
+          "required": false,
+          "value": null,
+          "description": "يظهر في الوضع الداكن فقط. اترك الحقل فارغًا لاستخدام الشعار المعتاد."
+        },
+        {
+          "id": "logo_position",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "موضع الشعار",
+          "required": false,
+          "options": [
+            {
+              "label": "في البداية",
+              "value": "start",
+              "key": "rihanna-page-start-logo-start"
+            },
+            {
+              "label": "في الوسط",
+              "value": "center",
+              "key": "rihanna-page-start-logo-center"
+            }
+          ],
+          "selected": [
+            {
+              "label": "في البداية",
+              "value": "start",
+              "key": "rihanna-page-start-logo-start"
+            }
+          ],
+          "value": "start"
+        },
+        {
+          "id": "surface",
+          "icon": "sicon-list",
+          "type": "items",
+          "source": "Manual",
+          "format": "dropdown-list",
+          "label": "المظهر",
+          "required": true,
+          "options": [
+            {
+              "label": "كامل الصفحة",
+              "value": "solid",
+              "key": "solid"
+            },
+            {
+              "label": "حاوية زجاجية",
+              "value": "glass",
+              "key": "glass"
+            }
+          ],
+          "selected": [
+            {
+              "label": "كامل الصفحة",
+              "value": "solid",
+              "key": "solid"
+            }
+          ],
+          "value": "solid"
+        },
+        {
+          "id": "show_language_switch",
+          "type": "boolean",
+          "format": "switch",
+          "label": "إظهار زر اللغة",
+          "value": true,
+          "selected": true,
+          "required": false
+        },
+        {
+          "id": "show_mode_toggle",
+          "type": "boolean",
+          "format": "switch",
+          "label": "إظهار زر تبديل الوضع",
+          "description": "يتيح للزائر تبديل مظهر أقسام ريحانة في هذه الصفحة.",
+          "required": false,
+          "value": true,
+          "selected": true
+        },
+        {
+          "id": "show_button",
+          "type": "boolean",
+          "format": "switch",
+          "label": "إظهار الزر",
+          "required": false,
+          "value": true,
+          "selected": true
+        },
+        {
+          "id": "action_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الزر",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120,
+          "conditions": [
+            {
+              "id": "show_button",
+              "operation": "=",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "action_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "رابط الزر",
+          "required": false,
+          "value": null,
+          "description": "اختر وجهة من المتجر أو رابطًا مخصصًا. يظهر الزر عند إضافة نصه ووجهته.",
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ],
+          "conditions": [
+            {
+              "id": "show_button",
+              "operation": "=",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-start-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-page-start-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-start-button-filled"
+            }
+          ],
+          "value": "filled",
+          "conditions": [
+            {
+              "id": "show_button",
+              "operation": "=",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-start-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-page-start-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-start-palette-auto"
+            }
+          ],
+          "value": "auto"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص والأيقونات",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم في الوضع الفاتح",
+          "required": false,
+          "value": "#ffffff",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        }
+      ],
+      "image": "https://raw.githubusercontent.com/ManarElnekiti/tw-the-rihanna-bundle/6804392df9e96d869b10ceb4e9cc6b705dd2a374/assets/previews/rihanna-page-start.webp"
     },
-    "description": {
-        "ar": null,
-        "en": null
-    },
-    "author_email": "Manarelbashier@yahoo.com",
-    "support_url": "https://manarstudio.com",
-    "repository": "https://github.com/ManarElnekiti/tw-the-rihanna-bundle",
-    "components": [],
-    "features": [
-        "landing-page-templates"
-    ]
+    {
+      "title": "نهاية الصفحة",
+      "name": "rihanna-page-end",
+      "icon": "sicon-text",
+      "key": "abceca10-4ed8-4042-8291-376e63e6885e",
+      "fields": [
+        {
+          "id": "end_settings_title",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>إعدادات نهاية الصفحة</span></strong></span>"
+        },
+        {
+          "id": "message",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "النص الختامي",
+          "required": false,
+          "value": {
+            "ar": "شكرًا لزيارتكم",
+            "en": "Thank you for visiting"
+          },
+          "maxLength": 120
+        },
+        {
+          "id": "action_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الزر",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120
+        },
+        {
+          "id": "action_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "رابط الزر",
+          "required": false,
+          "value": null,
+          "description": "اختر وجهة من المتجر أو رابطًا مخصصًا. يظهر الزر عند إضافة نصه ووجهته.",
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-end-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-page-end-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-end-button-filled"
+            }
+          ],
+          "value": "filled"
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-end-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-page-end-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-end-palette-auto"
+            }
+          ],
+          "value": "auto"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم في الوضع الفاتح",
+          "required": false,
+          "value": "#ffffff",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        }
+      ],
+      "image": "https://cdn.salla.network/images/themes/default/placeholder.jpg"
+    }
+  ],
+  "features": [
+    "landing-page-templates"
+  ]
 }

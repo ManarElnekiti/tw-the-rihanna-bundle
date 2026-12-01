@@ -1,220 +1,68 @@
-# The _Rihanna_Bundle
+# Rihanna Bundle
 
+Independent Salla landing-page sections for product and service campaigns.
 
+## Local preview
 
-This starter kit provides a foundation for building custom Twilight components for Salla's e-commerce platform. It includes a pre-configured build setup and development environment to help you get started quickly.
+Use pnpm 9.15.9, as pinned in `package.json`. From a checkout of the development branch, run:
 
-## Getting Started
-
-1. Clone this repository
-2. Remove the example components in `src/components/` using:
-   ```
-   tw-delete-component
-   ```
-3. Create your own components using the component generator:
-   ```
-   tw-create-component <component-name>
-   ```
-4. Run `pnpm install` to install dependencies
-5. Run `pnpm run dev` to start the development server
-6. Run `pnpm run build` to build your components for production
-
-## Project Structure
-
-```
-src/
-  components/
-    your-component-name/
-      index.ts        # Main component file
-      styles.ts       # Component styles (optional)
-      types.ts        # Component types (optional)
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-## Built-in Plugins
+Vite opens the Salla local editor. If it does not open automatically, append
+`/node_modules/.salla-temp/index.html` to the local URL printed by Vite.
+The editor also loads Salla-hosted preview and form assets.
 
-This starter kit includes three Vite plugins that handle the build process:
+Open the settings gear beside **بداية الصفحة** or **نهاية الصفحة**. In **ألوان القسم**,
+**ألوان المتجر** uses the store primary color for accents and the CTA. **ألوان مخصصة**
+reveals the text (including opening icons), button, and light section background pickers.
+Each instance also has its own **نمط الزر** for a filled or outlined CTA.
+In the opening section, turning off **إظهار الزر** also hides its color picker
+and preserves the selected color. The palette condition is native. A CSS rule
+scoped to the opening’s settings form handles the switch because the current
+form builder evaluates conditions from separate fields independently.
+Save with **حفظ التغييرات**. A CTA needs both a label and a destination.
 
-### 1. Transform Plugin (`sallaTransformPlugin`)
-- Transforms component files to ensure proper naming and registration
-- Matches components in `src/components/*/index.ts`
-- To disable: Remove from `vite.config.ts` plugins array
+| Section | Merchant settings |
+|---|---|
+| بداية الصفحة · `rihanna-page-start` | Regular and dark logos at the start or center, optional CTA, language and appearance controls, and section colors. The full-width layout colors the section. The glass layout colors the inner container. An empty logo upload falls back to the store logo. |
+| نهاية الصفحة · `rihanna-page-end` | Bilingual closing message, CTA and section colors. Clear both the message and CTA to omit the section. |
 
-### 2. Build Plugin (`sallaBuildPlugin`)
-- Handles component bundling and output
-- Creates individual files for each component in `dist/`
-- Configures external dependencies (lit libraries)
-- To customize: Remove from plugins array and configure your own build settings:
-  ```typescript
-  {
-    build: {
-      lib: {
-        entry: {/* your entries */},
-        formats: ['es'],
-        fileName: (format, entryName) => `${entryName}.js`
-      },
-      rollupOptions: {
-        external: [/^lit/],
-        output: {/* your output config */}
-      }
-    }
-  }
-  ```
+Rihanna supplies readable fallback colors when store colors are unavailable. Each
+section styles its own content. In dark mode, the landing page and its gaps use
+Rihanna charcoal, and the contained opening has a deeper inset surface. This
+page background applies in the Salla bundle preview and when the SDK identifies
+a `landing-page`. On other storefront pages the host controls the page background.
+The visitor's optional mode switch updates all
+Rihanna sections in the current document. Older templates open in store colors
+until a merchant chooses a custom palette for an instance.
 
-### 3. Demo Plugin (`sallaDemoPlugin`)
-- Provides a development environment for testing components
-- Creates a demo page with your components
-- Configures hot module reloading
-- To disable: Remove from plugins array and set up your own dev server
+In the local editor, uploaded logos are kept under `rihanna-preview-media/` in this
+checkout. The native drawer displays the selected image. Re-upload an old logo if
+the previous mock uploader saved Salla’s sample picture. A shared or published
+template needs a hosted media URL. The storefront and merchant editor continue
+to use hosted media.
 
-### Demo Plugin Options
-
-The `sallaDemoPlugin` accepts the following configuration options:
-
-```typescript
-{
-  // Optional: Show only specific components
-  components?: string[];
-
-  // Optional: Customize the demo grid layout
-  grid?: {
-    // CSS grid-template-columns value
-    columns?: string;     // default: 'repeat(auto-fill, minmax(300px, 1fr))'
-    
-    // Gap between components
-    gap?: string;        // default: '1rem'
-    
-    // Responsive breakpoint
-    minWidth?: string;   // default: '300px'
-  };
-
-  // Optional: Add custom CSS
-  css?: string;
-
-  // Optional: Add custom JavaScript
-  js?: string;
-}
-```
-
-#### Example Configuration
-
-```typescript
-// vite.config.ts
-export default defineConfig({
-  plugins: [
-    // ... other plugins
-    sallaDemoPlugin({
-      // Show only specific components
-      components: ['product-card', 'scroll-top'],
-      
-      // Customize grid layout
-      grid: {
-        columns: 'repeat(3, 1fr)',
-        gap: '1.5rem',
-        minWidth: '768px'
-      },
-
-      // Add custom styles
-      css: `
-        .component-card {
-          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-          transition: transform 0.2s;
-        }
-        .component-card:hover {
-          transform: translateY(-2px);
-        }
-      `,
-
-      // Add custom JavaScript
-      js: `
-        console.log('Demo page loaded!');
-        // Add your custom JavaScript here
-      `
-    })
-  ]
-});
-```
-
-## Component Management
-
-### Creating New Components
-
-This starter kit includes a component generator to help you create new components quickly. To use it, run:
-
-```bash
-pnpm tw-create-component <component-name>
-```
-
-Or run without arguments for interactive mode:
-
-```bash
-pnpm tw-create-component
-```
-
-The generator will:
-1. Prompt you for a component name (in kebab-case format)
-2. Validate that the name is in kebab-case and doesn't already exist
-3. Create a new component folder with an `index.ts` file
-4. Add the component definition to `twilight-bundle.json`
-
-### Deleting Components
-
-To remove a component, use:
-
-```bash
-pnpm tw-delete-component <component-name>
-```
-
-Or run without arguments to see a list of available components:
-
-```bash
-pnpm tw-delete-component
-```
-
-This will:
-1. Show a list of available components to select from
-2. Ask for confirmation before deletion
-3. Remove the component folder from `src/components/`
-4. Remove the component definition from `twilight-bundle.json`
-
-## Component Requirements
-
-Each component should:
-1. Be a class that extends `LitElement`
-2. Export the class as default
-3. Be placed in its own directory under `src/components/`
-4. Have an `index.ts` as the entry point
-
-Example:
-```typescript
-import { css, html, LitElement } from 'lit';
-import { property } from 'lit/decorators.js';
-
-export default class MyComponent extends LitElement {
-  @property({ type: Object })
-  config?: {
-    name: string;
-    //... other properties
-  };
-
-  static styles = css`/* your styles */`;
-
-  render() {
-    return html`<div>Hello ${this.config?.name || 'World'}!</div>`;
-  }
-}
-```
-
-## Building for Production
-
-Run `pnpm run build` to create production-ready bundles in the `dist/` directory. Each component will have its own file named after the component (e.g., `my-component.js`).
+The globe button in the local editor switches the Salla preview toolbar. On a storefront it
+uses the page’s alternate-language URL when provided, then Salla’s native
+localization dialog when available.
 
 ## Development
 
-Run `pnpm run dev` to start the development server. This will:
-1. Create a demo page with all your components
-2. Enable hot module reloading
-3. Provide a development environment for testing
+Each entry in `src/components/<name>/index.ts` has a matching declaration in
+`twilight-bundle.json`. Shared presentation and section color rules live under
+`src/shared/`. Salla's Vite plugins handle registration, preview and production builds.
 
-## License
+```sh
+pnpm check
+pnpm test
+pnpm build
+```
 
-MIT
+The build produces the component entries and their shared module in `dist/`.
+With the local preview running, open `/tests/storefront-compatibility.html`
+to check host light/dark classes and hex, RGB, HSL, and named store colors in a browser.
+Keep these files together when testing a production build. Review changes on a
+feature branch targeting `dev`.
