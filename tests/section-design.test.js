@@ -44,3 +44,30 @@ test('custom colors are scoped to the instance and readable in dark mode', () =>
   assert.equal(designTokens(host, false)['--rb-button'], '#226655');
   assert.equal(designTokens(host, false, { ...settings, section_button_color: 'invalid' })['--rb-button'], '#226655');
 });
+
+test('the dark landing canvas follows navigation and the last visible section', async () => {
+  const { DarkLandingCanvas } = await server.ssrLoadModule('/src/shared/landing-canvas.ts');
+  const events = new Map();
+  const style = { isConnected: false, remove() { this.isConnected = false; } };
+  const canvas = new DarkLandingCanvas({
+    defaultView: { Salla: { config: { get: () => 'landing-page' }, event: {
+      on: (name, listener) => events.set(name, listener),
+      off(name, listener) { assert.equal(events.get(name), listener); events.delete(name); },
+    } } },
+    createElement: () => style,
+    head: { append(node) { node.isConnected = true; } },
+  });
+  const opening = {}, closing = {};
+  canvas.setSection(opening, true);
+  canvas.setSection(closing, true);
+  assert.equal(style.isConnected, true);
+  const navigate = events.get('page::view');
+  navigate({ slug: 'product.single' });
+  assert.equal(style.isConnected, false);
+  navigate({ slug: 'landing-page' });
+  canvas.setSection(opening, false);
+  assert.equal(style.isConnected, true);
+  canvas.setSection(closing, false);
+  assert.equal(style.isConnected, false);
+  assert.equal(events.size, 0);
+});

@@ -1,13 +1,14 @@
 import { css, html, LitElement, nothing, type CSSResultGroup } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { designTokens, type SectionDesign } from './section-design';
+import { DarkLandingCanvas } from './landing-canvas';
 import { selected, translated, actionUrl, type ActionSettings, type Language } from './settings';
 
 // The visitor switch is shared across separately loaded sections in this document.
 type Mode = 'light' | 'dark';
 const appearanceKey = Symbol.for('manarstudio.rihanna.visitor-appearance');
 const modeChanged = 'rihanna-mode-changed';
-type Appearance = { mode?: Mode; openings: Set<HTMLElement> };
+type Appearance = { mode?: Mode; openings: Set<HTMLElement>; canvas?: DarkLandingCanvas };
 
 export abstract class RihannaSection<T extends ActionSettings> extends LitElement {
   static properties = { config: { type: Object } };
@@ -53,10 +54,17 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   }
 
   disconnectedCallback() {
+    this.appearance.canvas?.setSection(this, false);
     this.ownerDocument.removeEventListener(modeChanged, this.refresh);
     this.observer.disconnect();
     this.media.removeEventListener('change', this.refresh);
     super.disconnectedCallback();
+  }
+
+  protected updated() {
+    const dark = this.isConnected && this.dark && !!this.renderRoot.querySelector('section');
+    if (dark) this.appearance.canvas ??= new DarkLandingCanvas(this.ownerDocument);
+    this.appearance.canvas?.setSection(this, dark);
   }
 
   protected get action() {

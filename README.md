@@ -27,8 +27,11 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | نهاية الصفحة · `rihanna-page-end` | Bilingual closing message, CTA and section colors. Clear both the message and CTA to omit the section. |
 
 Rihanna supplies readable fallback colors when store colors are unavailable. Each
-section styles its own content. The host controls the page background and the gaps.
-Dark mode uses Rihanna charcoal. The visitor's optional mode switch updates all
+section styles its own content. In dark mode, the landing page and its gaps use
+Rihanna charcoal, and the contained opening has a deeper inset surface. This
+page background applies in the Salla bundle preview and when the SDK identifies
+a `landing-page`. On other storefront pages the host controls the page background.
+The visitor's optional mode switch updates all
 Rihanna sections in the current document. Older templates open in store colors
 until a merchant chooses a custom palette for an instance.
 

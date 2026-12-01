@@ -73,25 +73,6 @@
           "value": "start"
         },
         {
-          "id": "show_language_switch",
-          "type": "boolean",
-          "format": "switch",
-          "label": "إظهار زر اللغة",
-          "value": true,
-          "selected": true,
-          "required": false
-        },
-        {
-          "id": "show_mode_toggle",
-          "type": "boolean",
-          "format": "switch",
-          "label": "إظهار زر تبديل الوضع",
-          "description": "يتيح للزائر تبديل مظهر أقسام ريحانة في هذه الصفحة.",
-          "required": false,
-          "value": true,
-          "selected": true
-        },
-        {
           "id": "surface",
           "icon": "sicon-list",
           "type": "items",
@@ -119,6 +100,25 @@
             }
           ],
           "value": "solid"
+        },
+        {
+          "id": "show_language_switch",
+          "type": "boolean",
+          "format": "switch",
+          "label": "إظهار زر اللغة",
+          "value": true,
+          "selected": true,
+          "required": false
+        },
+        {
+          "id": "show_mode_toggle",
+          "type": "boolean",
+          "format": "switch",
+          "label": "إظهار زر تبديل الوضع",
+          "description": "يتيح للزائر تبديل مظهر أقسام ريحانة في هذه الصفحة.",
+          "required": false,
+          "value": true,
+          "selected": true
         },
         {
           "id": "show_button",

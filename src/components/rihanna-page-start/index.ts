@@ -20,8 +20,12 @@ const enabled = (value?: Switch) => value !== false && value !== 'false';
 export default class PageStart extends RihannaSection<StartSettings> {
   static styles = [RihannaSection.styles, css`
     .inner { column-gap: clamp(.375rem, 1.5vw, 1.25rem); }
-    [data-glass] { background: transparent; }
+    [data-glass][data-mode="light"] { background: transparent; }
     [data-glass] .inner { padding-inline: clamp(.5rem, 2.5vw, 2rem); background-color: var(--rb-surface); }
+    [data-glass][data-mode="dark"] .inner {
+      background: #1b1c21; border-color: rgb(0 0 0 / .28); backdrop-filter: none;
+      box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
+    }
     .brand-logo {
       display: block; inline-size: auto; block-size: clamp(52px, 6vw, 64px);
       max-inline-size: min(30%, 160px); object-fit: contain;

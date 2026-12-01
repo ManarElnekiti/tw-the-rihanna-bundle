@@ -10,6 +10,8 @@ export interface SectionDesign {
 
 type RGB = [number, number, number];
 const hex = (rgb: RGB) => '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
+const charcoal: RGB = [35, 36, 42];
+export const darkPageBackground = hex(charcoal);
 
 function parseColor(input?: string | null): RGB | undefined {
   if (typeof input !== 'string') return;
@@ -52,7 +54,7 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   const custom = selected(section?.section_color_mode) === 'custom' ? section : undefined;
   const customText = parseColor(custom?.section_text_color);
   const customButton = parseColor(custom?.section_button_color);
-  const surface: RGB = dark ? [35, 36, 42] : parseColor(custom?.section_light_background)
+  const surface: RGB = dark ? charcoal : parseColor(custom?.section_light_background)
     ?? hostColor('--color-background') ?? [255, 255, 255];
   const storePrimary = hostColor('--color-primary');
   const defaultPrimary: RGB = dark ? [235, 229, 239] : [50, 43, 56];
