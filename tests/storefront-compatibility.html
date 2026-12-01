@@ -8,7 +8,7 @@
     import { RihannaSection } from '../src/shared/section.ts';
 
     class TestSection extends RihannaSection {
-      render() { return this.frame(this.action, 'Test section'); }
+      render() { return this.frame(this.renderAction(), 'Test section'); }
     }
     customElements.define('rb-test-section', TestSection);
     const host = document.createElement('rb-test-section');

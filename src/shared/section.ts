@@ -72,10 +72,14 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     this.appearance.canvas?.setSection(this, dark);
   }
 
-  protected get action() {
+  protected get primaryLink() {
     const label = translated(this.config?.action_label, this.language);
     const href = actionUrl(this.config?.action_url, this.ownerDocument.baseURI);
-    return label && href ? html`<a class="action" href=${href}>${label}</a>` : nothing;
+    return label && href ? { label, href } : undefined;
+  }
+
+  protected renderAction(link = this.primaryLink) {
+    return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
   }
 
   protected frame(content: unknown, label: string, glass = false) {

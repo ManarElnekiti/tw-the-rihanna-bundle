@@ -28,7 +28,14 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | Section | Merchant settings |
 |---|---|
 | بداية الصفحة · `rihanna-page-start` | Regular and dark logos at the start or center, optional CTA, language and appearance controls, and section colors. The full-width layout colors the section. The glass layout colors the inner container. An empty logo upload falls back to the store logo. |
-| نهاية الصفحة · `rihanna-page-end` | Bilingual closing message, CTA and section colors. Clear both the message and CTA to omit the section. |
+| نهاية الصفحة · `rihanna-page-end` | Optional store logo, short bilingual message, one campaign button, up to three important links and one store contact. Each instance has its own colors. |
+
+In **نهاية الصفحة**, set **عدد الروابط المهمة (٠–٣)**. Each visible link
+has a translated label and a Salla destination picker. **وسيلة التواصل** uses
+the selected WhatsApp, email or phone contact from the store. Missing content
+collapses automatically. A WhatsApp campaign button takes precedence over a
+support link to the same recipient. The default message is empty. Existing
+templates keep their saved text.
 
 Rihanna supplies readable fallback colors when store colors are unavailable. Each
 section styles its own content. In dark mode, the landing page and its gaps use

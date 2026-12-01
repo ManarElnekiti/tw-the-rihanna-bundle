@@ -14,3 +14,14 @@ export const openingLabels = {
     chooseLanguage: 'Choose language',
   },
 } as const;
+
+export const closingLabels = {
+  ar: {
+    section: 'نهاية الصفحة', storeLogo: openingLabels.ar.storeLogo, links: 'روابط مهمة',
+    whatsapp: 'تواصل عبر واتساب', email: 'راسلنا بالبريد الإلكتروني', phone: 'اتصل بنا',
+  },
+  en: {
+    section: 'Page closing', storeLogo: openingLabels.en.storeLogo, links: 'Important links',
+    whatsapp: 'Chat on WhatsApp', email: 'Email us', phone: 'Call us',
+  },
+} as const;

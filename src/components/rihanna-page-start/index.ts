@@ -3,7 +3,7 @@ import { languageAction, watchNativeLanguageControl } from '../../shared/languag
 import { keyed } from 'lit/directives/keyed.js';
 import { RihannaSection } from '../../shared/section';
 import { openingLabels } from '../../shared/translations';
-import { selected, translated, logoUrl, storeIdentity, type LogoImage, type ActionSettings, type Choice } from '../../shared/settings';
+import { selected, translated, logoUrl, storeConfig, type LogoImage, type ActionSettings, type Choice } from '../../shared/settings';
 
 type Switch = boolean | 'true' | 'false';
 interface StartSettings extends ActionSettings {
@@ -83,7 +83,7 @@ export default class PageStart extends RihannaSection<StartSettings> {
   }
 
   private renderLogo() {
-    const store = storeIdentity();
+    const store = storeConfig();
     const src = [this.dark ? this.config?.dark_logo : undefined, this.config?.logo, store?.logo]
       .map(image => logoUrl(image, this.ownerDocument.baseURI))
       .find(url => url && !this.unavailableLogos.has(url));
@@ -115,7 +115,7 @@ export default class PageStart extends RihannaSection<StartSettings> {
 
   protected render() {
     const logo = this.renderLogo();
-    const action = enabled(this.config?.show_button) ? this.action : nothing;
+    const action = enabled(this.config?.show_button) ? this.renderAction() : nothing;
     const utilities = this.renderUtilities();
     const hasActions = action !== nothing || utilities !== nothing;
     if (logo === nothing && !hasActions) return nothing;

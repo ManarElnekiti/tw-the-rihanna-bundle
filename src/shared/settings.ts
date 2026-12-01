@@ -46,8 +46,14 @@ export function logoUrl(input: LogoImage | undefined, base: string) {
   return src && !src.trim().startsWith('#') ? webUrl(src, base) : '';
 }
 
-export function storeIdentity() {
-  type Store = { name?: Translation; logo?: LogoImage };
+export interface Store {
+  name?: Translation;
+  logo?: LogoImage;
+  contacts?: Partial<Record<'whatsapp' | 'phone' | 'mobile' | 'email', string>>;
+  social?: { whatsapp?: string };
+}
+
+export function storeConfig() {
   type SallaHost = { Salla?: { config?: { get?: (key: string) => Store | undefined } } };
   return (window as Window & SallaHost).Salla?.config?.get?.('store');
 }
