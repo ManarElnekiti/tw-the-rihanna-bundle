@@ -2,6 +2,7 @@ import { css, html, nothing, svg, type PropertyValues } from 'lit';
 import { languageAction, watchNativeLanguageControl } from '../../shared/language';
 import { keyed } from 'lit/directives/keyed.js';
 import { RihannaSection } from '../../shared/section';
+import { openingLabels } from '../../shared/translations';
 import { selected, translated, logoUrl, storeIdentity, type LogoImage, type ActionSettings, type Choice } from '../../shared/settings';
 
 type Switch = boolean | 'true' | 'false';
@@ -20,10 +21,23 @@ const enabled = (value?: Switch) => value !== false && value !== 'false';
 export default class PageStart extends RihannaSection<StartSettings> {
   static styles = [RihannaSection.styles, css`
     .inner { column-gap: clamp(.375rem, 1.5vw, 1.25rem); }
+    [data-glass] { padding-block: .5rem; }
     [data-glass][data-mode="light"] { background: transparent; }
-    [data-glass] .inner { padding-inline: clamp(.5rem, 2.5vw, 2rem); background-color: var(--rb-surface); }
+    [data-glass] .inner {
+      border: 1px solid currentColor; border-radius: 1.25rem; padding-inline: clamp(.5rem, 2.5vw, 2rem);
+    }
+    [data-glass][data-mode="light"] .inner {
+      border-color: color-mix(in srgb, var(--rb-heading) 18%, var(--rb-surface));
+      background-color: var(--rb-surface);
+    }
+    @supports (backdrop-filter: blur(16px)) {
+      [data-glass][data-mode="light"] .inner {
+        background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-heading) 4%, transparent), transparent);
+        backdrop-filter: blur(16px);
+      }
+    }
     [data-glass][data-mode="dark"] .inner {
-      background: #1b1c21; border-color: rgb(0 0 0 / .28); backdrop-filter: none;
+      background: #1b1c21; border-color: rgb(0 0 0 / .28);
       box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
     }
     .brand-logo {
@@ -75,7 +89,7 @@ export default class PageStart extends RihannaSection<StartSettings> {
       .find(url => url && !this.unavailableLogos.has(url));
     if (!src) return nothing;
 
-    const alt = translated(store?.name, this.language) || (this.language === 'ar' ? 'شعار المتجر' : 'Store logo');
+    const alt = translated(store?.name, this.language) || openingLabels[this.language].storeLogo;
     return keyed(src, html`<img class="brand-logo" src=${src} alt=${alt} decoding="async"
       @error=${() => {
         this.unavailableLogos.add(src);
@@ -88,9 +102,8 @@ export default class PageStart extends RihannaSection<StartSettings> {
     const toggle = enabled(this.config?.show_mode_toggle);
     if (!toggle && language === nothing) return nothing;
 
-    const modeLabel = this.language === 'ar' ? 'الوضع الداكن' : 'Dark mode';
     return html`<div class="utilities">${language}
-      ${toggle ? html`<button class="mode" type="button" aria-label=${modeLabel} aria-pressed=${String(this.dark)}
+      ${toggle ? html`<button class="mode" type="button" aria-label=${openingLabels[this.language].darkMode} aria-pressed=${String(this.dark)}
         @click=${() => this.setMode(this.dark ? 'light' : 'dark')}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -111,7 +124,7 @@ export default class PageStart extends RihannaSection<StartSettings> {
     const content = centered
       ? html`<div class="centered">${action}${logo}${utilities}</div>`
       : html`${logo}${hasActions ? html`<div class="actions">${action}${utilities}</div>` : nothing}`;
-    return this.frame(content, this.language === 'ar' ? 'بداية الصفحة' : 'Page introduction',
+    return this.frame(content, openingLabels[this.language].section,
       selected(this.config?.surface) === 'glass');
   }
 }

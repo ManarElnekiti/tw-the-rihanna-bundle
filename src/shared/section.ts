@@ -40,14 +40,19 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     return lang.toLowerCase().startsWith('ar') ? 'ar' : 'en';
   }
   protected get dark() {
-    const mode = this.appearance.mode ?? this.ownerDocument.documentElement.dataset.theme;
-    return mode === 'dark' || (mode !== 'light' && this.media.matches);
+    const { documentElement, body } = this.ownerDocument;
+    const mode = this.appearance.mode ?? documentElement.dataset.theme;
+    if (mode === 'dark' || mode === 'light') return mode === 'dark';
+    if (body?.classList.contains('color-mode-dark')) return true;
+    if (body?.classList.contains('color-mode-light')) return false;
+    return this.media.matches;
   }
 
   connectedCallback() {
     super.connectedCallback();
     this.ownerDocument.addEventListener(modeChanged, this.refresh);
     this.observer.observe(this.ownerDocument.documentElement, { attributeFilter: ['lang', 'dir', 'data-theme', 'style', 'class'], attributeOldValue: true });
+    if (this.ownerDocument.body) this.observer.observe(this.ownerDocument.body, { attributeFilter: ['class', 'style'] });
     this.observer.observe(this, { attributeFilter: ['lang', 'dir', 'style'] });
     this.media.addEventListener('change', this.refresh);
     this.refresh();
@@ -90,18 +95,6 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       max-inline-size: 72rem; margin-inline: auto; padding-block: .75rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;
       overflow-wrap: anywhere;
-    }
-    [data-glass] { padding-block: .5rem; }
-    [data-glass] .inner {
-      border: 1px solid currentColor; border-color: color-mix(in srgb, var(--rb-heading) 18%, var(--rb-surface));
-      border-radius: 1.25rem; padding-inline: clamp(1rem, 3vw, 2rem); background: var(--rb-surface);
-    }
-    @supports (backdrop-filter: blur(16px)) {
-      [data-glass] .inner {
-        background: linear-gradient(110deg, color-mix(in srgb, var(--rb-heading) 4%, transparent), transparent),
-          color-mix(in srgb, var(--rb-surface) 72%, transparent);
-        backdrop-filter: blur(16px);
-      }
     }
     .actions { display: flex; align-items: center; flex-wrap: wrap; max-inline-size: 100%; margin-inline-start: auto; }
     .action {

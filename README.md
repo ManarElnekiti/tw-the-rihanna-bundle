@@ -19,6 +19,10 @@ Open the settings gear beside **بداية الصفحة** or **نهاية الص
 **ألوان المتجر** uses the store primary color for accents and the CTA. **ألوان مخصصة**
 reveals the text (including opening icons), button, and light section background pickers.
 Each instance also has its own **نمط الزر** for a filled or outlined CTA.
+In the opening section, turning off **إظهار الزر** also hides its color picker
+and preserves the selected color. The palette condition is native. A CSS rule
+scoped to the opening’s settings form handles the switch because the current
+form builder evaluates conditions from separate fields independently.
 Save with **حفظ التغييرات**. A CTA needs both a label and a destination.
 
 | Section | Merchant settings |
@@ -58,5 +62,7 @@ pnpm build
 ```
 
 The build produces the component entries and their shared module in `dist/`.
+With the local preview running, open `/tests/storefront-compatibility.html`
+to check host light/dark classes and hex, RGB, HSL, and named store colors in a browser.
 Keep these files together when testing a production build. Review changes on a
 feature branch targeting `dev`.

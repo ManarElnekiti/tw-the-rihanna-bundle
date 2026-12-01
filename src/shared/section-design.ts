@@ -12,6 +12,7 @@ type RGB = [number, number, number];
 const hex = (rgb: RGB) => '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
 const charcoal: RGB = [35, 36, 42];
 export const darkPageBackground = hex(charcoal);
+const colorContexts = new WeakMap<Document, CanvasRenderingContext2D>();
 
 function parseColor(input?: string | null): RGB | undefined {
   if (typeof input !== 'string') return;
@@ -23,6 +24,33 @@ function parseColor(input?: string | null): RGB | undefined {
   }
   const channels = /^rgb\(\s*(\d{1,3})[,\s]+(\d{1,3})[,\s]+(\d{1,3})\s*\)$/i.exec(value);
   if (channels && channels.slice(1).every(v => Number(v) <= 255)) return channels.slice(1).map(Number) as RGB;
+}
+
+// Resolve other CSS color spaces to opaque sRGB before calculating contrast.
+// Ordinary hex and integer RGB tokens never allocate a canvas.
+function resolveHostColor(doc: Document, input: string | undefined): RGB | undefined {
+  const value = input?.trim();
+  if (!value) return;
+  const rgb = parseColor(value);
+  if (rgb) return rgb;
+
+  let context = colorContexts.get(doc);
+  if (!context) {
+    const canvas = doc.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    context = canvas.getContext('2d', { willReadFrequently: true }) ?? undefined;
+    if (!context) return;
+    colorContexts.set(doc, context);
+  }
+  // Invalid assignments leave fillStyle unchanged. Reset to a transparent sentinel.
+  context.fillStyle = 'transparent';
+  context.fillStyle = value;
+  const normalized = parseColor(context.fillStyle);
+  if (normalized) return normalized;
+  context.clearRect(0, 0, 1, 1);
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data;
+  return alpha === 255 ? [r, g, b] : undefined;
 }
 
 function luminance(rgb: RGB) {
@@ -50,7 +78,10 @@ function readable(color: RGB, surface: RGB) {
 
 export function designTokens(host: HTMLElement, dark: boolean, section?: SectionDesign) {
   const style = host.ownerDocument.defaultView?.getComputedStyle(host);
-  const hostColor = (name: string) => parseColor(style?.getPropertyValue(name));
+  const hostColor = (name: string) => {
+    const value = style?.getPropertyValue(name).trim();
+    return resolveHostColor(host.ownerDocument, value?.toLowerCase() === 'currentcolor' ? style?.color : value);
+  };
   const custom = selected(section?.section_color_mode) === 'custom' ? section : undefined;
   const customText = parseColor(custom?.section_text_color);
   const customButton = parseColor(custom?.section_button_color);

@@ -1,5 +1,6 @@
 import { html, nothing, type LitElement } from 'lit';
 import { webUrl, type Language } from './settings';
+import { openingLabels } from './translations';
 
 const modalTag = 'salla-localization-modal';
 const globe = html`<svg viewBox="0 0 24 24" fill="none"
@@ -16,13 +17,13 @@ export function watchNativeLanguageControl(host: LitElement) {
 
 export function languageAction(doc: Document, current: Language) {
   const next = current === 'ar' ? 'en' : 'ar';
-  const switchLabel = current === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic';
+  const labels = openingLabels[current];
   const preview = doc.documentElement.hasAttribute('data-rihanna-language-preview');
   const alternate = Array.from(doc.head.querySelectorAll<HTMLLinkElement>('link[rel~="alternate"][hreflang]'))
     .find(link => link.hreflang.toLowerCase().split('-')[0] === next);
   const href = alternate && webUrl(alternate.href, doc.baseURI);
   if (!preview && href) return html`<a class="mode language" hreflang=${next} href=${href}
-    aria-label=${switchLabel} title=${switchLabel}>${globe}</a>`;
+    aria-label=${labels.switchLanguage} title=${labels.switchLanguage}>${globe}</a>`;
 
   if (!preview && !customElements.get(modalTag)) return nothing;
   const open = () => {
@@ -38,7 +39,7 @@ export function languageAction(doc: Document, current: Language) {
     void modal.open?.();
   };
   // The native dialog may support more than the two bundle languages.
-  const label = preview ? switchLabel : (current === 'ar' ? 'اختيار اللغة' : 'Choose language');
+  const label = preview ? labels.switchLanguage : labels.chooseLanguage;
   return html`<button type="button" class="mode language" aria-label=${label} title=${label}
     @click=${open}>${globe}</button>`;
 }
