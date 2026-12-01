@@ -100,11 +100,11 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
   }
 
-  protected frame(content: unknown, label: string) {
+  protected frame(content: unknown, label: string, design: SectionDesign | undefined = this.config) {
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
-      aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${selected(this.config?.surface) === 'glass'}
-      ?data-outline=${selected(this.config?.section_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, this.config))}>
+      aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${selected(design?.surface) === 'glass'}
+      ?data-outline=${selected(design?.section_button_style) === 'outlined'}
+      style=${styleMap(designTokens(this, this.dark, design))}>
       <div class="inner">${content}</div>
     </section>`;
   }
@@ -120,20 +120,19 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     }
     [data-glass] { padding-block: .5rem; }
     [data-glass][data-mode="light"] { background: transparent; }
-    [data-glass] .inner {
-      border: 1px solid currentColor; border-radius: 1.25rem; padding-inline: clamp(.5rem, 2.5vw, 2rem);
-    }
-    [data-glass][data-mode="light"] .inner {
+    [data-glass] .inner { padding-inline: clamp(.5rem, 2.5vw, 2rem); }
+    [data-glass] .inner, .glass-panel { border: 1px solid currentColor; border-radius: 1.25rem; }
+    [data-glass][data-mode="light"] .inner, [data-mode="light"] .glass-panel {
       border-color: color-mix(in srgb, var(--rb-heading) 18%, var(--rb-surface));
       background-color: var(--rb-surface);
     }
     @supports (backdrop-filter: blur(16px)) {
-      [data-glass][data-mode="light"] .inner {
+      [data-glass][data-mode="light"] .inner, [data-mode="light"] .glass-panel {
         background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-heading) 4%, transparent), transparent);
         backdrop-filter: blur(16px);
       }
     }
-    [data-glass][data-mode="dark"] .inner {
+    [data-glass][data-mode="dark"] .inner, [data-mode="dark"] .glass-panel {
       background: #1b1c21; border-color: rgb(0 0 0 / .28);
       box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
     }
