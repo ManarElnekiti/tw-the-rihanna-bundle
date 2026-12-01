@@ -82,9 +82,9 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
   }
 
-  protected frame(content: unknown, label: string, glass = false) {
+  protected frame(content: unknown, label: string) {
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
-      aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${glass}
+      aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${selected(this.config?.surface) === 'glass'}
       ?data-outline=${selected(this.config?.section_button_style) === 'outlined'}
       style=${styleMap(designTokens(this, this.dark, this.config))}>
       <div class="inner">${content}</div>
@@ -99,6 +99,25 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       max-inline-size: 72rem; margin-inline: auto; padding-block: .75rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;
       overflow-wrap: anywhere;
+    }
+    [data-glass] { padding-block: .5rem; }
+    [data-glass][data-mode="light"] { background: transparent; }
+    [data-glass] .inner {
+      border: 1px solid currentColor; border-radius: 1.25rem; padding-inline: clamp(.5rem, 2.5vw, 2rem);
+    }
+    [data-glass][data-mode="light"] .inner {
+      border-color: color-mix(in srgb, var(--rb-heading) 18%, var(--rb-surface));
+      background-color: var(--rb-surface);
+    }
+    @supports (backdrop-filter: blur(16px)) {
+      [data-glass][data-mode="light"] .inner {
+        background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-heading) 4%, transparent), transparent);
+        backdrop-filter: blur(16px);
+      }
+    }
+    [data-glass][data-mode="dark"] .inner {
+      background: #1b1c21; border-color: rgb(0 0 0 / .28);
+      box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
     }
     .actions { display: flex; align-items: center; flex-wrap: wrap; max-inline-size: 100%; margin-inline-start: auto; }
     .action {

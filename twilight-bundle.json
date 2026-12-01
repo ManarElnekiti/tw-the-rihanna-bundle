@@ -770,6 +770,35 @@
           ]
         },
         {
+          "id": "surface",
+          "icon": "sicon-list",
+          "type": "items",
+          "source": "Manual",
+          "format": "dropdown-list",
+          "label": "المظهر",
+          "required": true,
+          "options": [
+            {
+              "label": "كامل الصفحة",
+              "value": "solid",
+              "key": "solid"
+            },
+            {
+              "label": "حاوية زجاجية",
+              "value": "glass",
+              "key": "glass"
+            }
+          ],
+          "selected": [
+            {
+              "label": "كامل الصفحة",
+              "value": "solid",
+              "key": "solid"
+            }
+          ],
+          "value": "solid"
+        },
+        {
           "id": "section_button_style",
           "type": "items",
           "format": "dropdown-list",

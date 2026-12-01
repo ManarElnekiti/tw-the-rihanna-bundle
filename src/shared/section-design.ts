@@ -1,6 +1,7 @@
 import { selected, type Choice } from './settings';
 
 export interface SectionDesign {
+  surface?: Choice;
   section_color_mode?: Choice;
   section_text_color?: string;
   section_button_color?: string;

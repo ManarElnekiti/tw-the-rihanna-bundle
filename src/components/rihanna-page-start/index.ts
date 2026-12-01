@@ -13,7 +13,6 @@ interface StartSettings extends ActionSettings {
   show_button?: Switch;
   show_mode_toggle?: Switch;
   show_language_switch?: Switch;
-  surface?: Choice;
 }
 
 const enabled = (value?: Switch) => value !== false && value !== 'false';
@@ -21,25 +20,6 @@ const enabled = (value?: Switch) => value !== false && value !== 'false';
 export default class PageStart extends RihannaSection<StartSettings> {
   static styles = [RihannaSection.styles, css`
     .inner { column-gap: clamp(.375rem, 1.5vw, 1.25rem); }
-    [data-glass] { padding-block: .5rem; }
-    [data-glass][data-mode="light"] { background: transparent; }
-    [data-glass] .inner {
-      border: 1px solid currentColor; border-radius: 1.25rem; padding-inline: clamp(.5rem, 2.5vw, 2rem);
-    }
-    [data-glass][data-mode="light"] .inner {
-      border-color: color-mix(in srgb, var(--rb-heading) 18%, var(--rb-surface));
-      background-color: var(--rb-surface);
-    }
-    @supports (backdrop-filter: blur(16px)) {
-      [data-glass][data-mode="light"] .inner {
-        background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-heading) 4%, transparent), transparent);
-        backdrop-filter: blur(16px);
-      }
-    }
-    [data-glass][data-mode="dark"] .inner {
-      background: #1b1c21; border-color: rgb(0 0 0 / .28);
-      box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
-    }
     .brand-logo {
       display: block; inline-size: auto; block-size: clamp(52px, 6vw, 64px);
       max-inline-size: min(30%, 160px); object-fit: contain;
@@ -124,7 +104,6 @@ export default class PageStart extends RihannaSection<StartSettings> {
     const content = centered
       ? html`<div class="centered">${action}${logo}${utilities}</div>`
       : html`${logo}${hasActions ? html`<div class="actions">${action}${utilities}</div>` : nothing}`;
-    return this.frame(content, openingLabels[this.language].section,
-      selected(this.config?.surface) === 'glass');
+    return this.frame(content, openingLabels[this.language].section);
   }
 }
