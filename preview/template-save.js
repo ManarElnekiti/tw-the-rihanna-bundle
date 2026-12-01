@@ -7,11 +7,6 @@ function synchronizeSelection(field) {
     return { ...field, value: field.selected };
   }
 
-  if (field.format === 'checkbox-list' && field.multichoice && field.source === 'Manual' && Array.isArray(field.selected)) {
-    const values = field.selected.map(option => typeof option === 'string' ? option : option?.value);
-    return { ...field, value: values.filter(value => field.options?.some(option => option.value === value)) };
-  }
-
   if (field.format !== 'dropdown-list' || field.source !== 'Manual' || field.multichoice
       || !Array.isArray(field.selected) || field.selected.length !== 1) return field;
   const choice = field.selected[0];

@@ -101,18 +101,3 @@ test('a named product link stores its picker selection and a portable storefront
   assert.equal(field.source, 'products');
   assert.deepEqual(field.selected, item);
 });
-
-test('section color selections and cleared choices survive a named template save', async () => {
-  const editor = { fetch: async (_, init) => JSON.parse(init.body) };
-  installTemplateSaveCompatibility(editor);
-  const options = ['text', 'button', 'background'].map(value => ({ value, label: value }));
-  const field = { id: 'section_color_overrides', format: 'checkbox-list', source: 'Manual',
-    multichoice: true, options, value: ['text'] };
-  for (const selected of [[options[1], options[2]], []]) {
-    const result = await editor.fetch('/__salla_demo/templates', {
-      method: 'POST', body: JSON.stringify({ components: [{ fields: [{ ...field, selected }] }] }),
-    });
-    assert.deepEqual(result.components[0].fields[0].value, selected.map(option => option.value));
-    assert.deepEqual(result.components[0].fields[0].selected, selected);
-  }
-});
