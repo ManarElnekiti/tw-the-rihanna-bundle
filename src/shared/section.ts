@@ -1,10 +1,10 @@
 import { css, html, LitElement, nothing, type CSSResultGroup, type PropertyValues } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
-import { storeLogoLabel } from './translations';
+import { storeHomeLabel, storeLogoLabel } from './translations';
 import { styleMap } from 'lit/directives/style-map.js';
 import { designTokens, type SectionDesign } from './section-design';
 import { DarkLandingCanvas } from './landing-canvas';
-import { selected, translated, actionUrl, logoUrl, type ActionSettings, type Language, type LogoImage, type Store } from './settings';
+import { selected, translated, actionUrl, logoUrl, webUrl, type ActionSettings, type Language, type LogoImage, type Store } from './settings';
 
 // The visitor switch is shared across separately loaded sections in this document.
 type Mode = 'light' | 'dark';
@@ -86,8 +86,13 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     if (!src) return nothing;
 
     const alt = translated(store?.name, this.language) || storeLogoLabel[this.language];
-    return keyed(src, html`<img class="brand-logo" src=${src} alt=${alt} loading=${loading} decoding="async"
+    const logo = keyed(src, html`<img class="brand-logo" src=${src} alt=${alt} loading=${loading} decoding="async"
       @error=${() => { this.unavailableLogos.add(src); this.requestUpdate(); }}>`);
+
+    const url = store?.url;
+    const home = typeof url === 'string' && /^https?:\/\//i.test(url.trim())
+      ? webUrl(url, this.ownerDocument.baseURI) : '';
+    return home ? html`<a class="brand-link" href=${home} aria-label=${storeHomeLabel[this.language]}>${logo}</a>` : logo;
   }
 
   protected get primaryLink() {
@@ -137,6 +142,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       background: #1b1c21; border-color: rgb(0 0 0 / .28);
       box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
     }
+    .brand-link { display: inline-grid; place-items: center; grid-template-columns: minmax(0, 1fr); min-inline-size: 44px; max-inline-size: 100%; }
     .action {
       display: inline-flex; align-items: center; justify-content: center;
       min-block-size: 2.75rem; max-inline-size: 100%; padding: .45rem 1.25rem;

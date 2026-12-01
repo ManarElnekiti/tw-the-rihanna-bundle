@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { RihannaSection } from '../../shared/section';
-import { enabled, selected, storeConfig, translated, webUrl, type ActionSettings, type Choice, type LogoImage, type Store, type Switch, type Translation } from '../../shared/settings';
+import { enabled, selected, storeConfig, translated, type ActionSettings, type Choice, type LogoImage, type Switch, type Translation } from '../../shared/settings';
 import { closingLabels } from '../../shared/translations';
 import { contactLink, importantLinks, type LinkSettings } from './links';
 
@@ -32,7 +32,6 @@ export default class PageEnd extends RihannaSection<EndSettings> {
     .inner { display: grid; justify-content: stretch; gap: .75rem; padding-block: clamp(1rem, 3vw, 2rem); }
     .closing, .details { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 2rem; }
     .brand { display: grid; gap: .625rem; justify-items: start; max-inline-size: min(100%, 56ch); }
-    .brand a { display: inline-grid; place-items: center; min-inline-size: 44px; max-inline-size: 100%; }
     .brand img { display: block; inline-size: auto; block-size: 3.5rem; max-inline-size: min(100%, 10rem); object-fit: contain; }
     .closing .action, .contact { margin-inline-start: auto; }
     .closing + .details { border-block-start: 1px solid color-mix(in srgb, var(--rb-copy) 24%, transparent); padding-block-start: .5rem; }
@@ -49,24 +48,14 @@ export default class PageEnd extends RihannaSection<EndSettings> {
     section { container-type: inline-size; }
   `];
 
-  private renderLogo(store?: Store) {
-    if (!enabled(this.config?.show_logo)) return nothing;
-    const logo = this.renderStoreLogo(store, 'lazy', this.dark ? [this.config?.dark_logo] : []);
-    if (logo === nothing) return nothing;
-
-    const url = store?.url;
-    const home = typeof url === 'string' && /^https?:\/\//i.test(url.trim())
-      ? webUrl(url, this.ownerDocument.baseURI) : '';
-    return home ? html`<a href=${home} aria-label=${closingLabels[this.language].home}>${logo}</a>` : logo;
-  }
-
   protected render() {
     const config = this.config;
     const store = storeConfig();
     const base = this.ownerDocument.baseURI;
     const lang = this.language;
     const labels = closingLabels[lang];
-    const logo = this.renderLogo(store);
+    const logo = enabled(config?.show_logo)
+      ? this.renderStoreLogo(store, 'lazy', this.dark ? [config?.dark_logo] : []) : nothing;
     const message = translated(config?.message, lang);
     const primary = this.primaryLink;
     const links = importantLinks(config, lang, base);
