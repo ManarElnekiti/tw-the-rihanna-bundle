@@ -18,147 +18,6 @@
       "key": "79e96c1b-fd9f-4322-9be6-95c034f1a118",
       "fields": [
         {
-          "id": "page_design_title",
-          "type": "static",
-          "format": "title",
-          "variant": "h3",
-          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>إعدادات عامة للصفحة</span></strong></span>"
-        },
-        {
-          "id": "page_color_mode",
-          "type": "items",
-          "format": "dropdown-list",
-          "source": "Manual",
-          "label": "ألوان الصفحة",
-          "required": false,
-          "options": [
-            {
-              "label": "تلقائي - لون الهوية",
-              "value": "auto",
-              "key": "page-color-mode-auto"
-            },
-            {
-              "label": "ألوان مخصصة",
-              "value": "custom",
-              "key": "page-color-mode-custom"
-            }
-          ],
-          "selected": [
-            {
-              "label": "تلقائي - لون الهوية",
-              "value": "auto",
-              "key": "page-color-mode-auto"
-            }
-          ],
-          "value": "auto",
-          "description": "تُطبّق هذه الألوان على جميع أقسام ريحانة في هذه الصفحة."
-        },
-        {
-          "id": "page_heading_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "اللون الرئيسي",
-          "required": false,
-          "value": "#25252a",
-          "conditions": [
-            {
-              "id": "page_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "page_subheading_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "اللون الفرعي",
-          "required": false,
-          "value": "#585961",
-          "conditions": [
-            {
-              "id": "page_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "page_button_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون الأزرار",
-          "required": false,
-          "value": "#73334b",
-          "conditions": [
-            {
-              "id": "page_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "page_button_style",
-          "type": "items",
-          "format": "dropdown-list",
-          "source": "Manual",
-          "label": "نمط الأزرار",
-          "required": false,
-          "options": [
-            {
-              "label": "ممتلئ",
-              "value": "filled",
-              "key": "page-button-style-filled"
-            },
-            {
-              "label": "بإطار",
-              "value": "outlined",
-              "key": "page-button-style-outlined"
-            }
-          ],
-          "selected": [
-            {
-              "label": "ممتلئ",
-              "value": "filled",
-              "key": "page-button-style-filled"
-            }
-          ],
-          "value": "filled"
-        },
-        {
-          "id": "custom_light_background",
-          "type": "boolean",
-          "format": "switch",
-          "label": "تخصيص خلفية الصفحة في الوضع الفاتح",
-          "value": false,
-          "selected": false,
-          "required": false
-        },
-        {
-          "id": "page_light_background",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون خلفية الصفحة",
-          "value": "#ffffff",
-          "required": false,
-          "conditions": [
-            {
-              "id": "custom_light_background",
-              "operation": "=",
-              "value": true
-            }
-          ]
-        },
-        {
           "id": "section_settings",
           "type": "static",
           "format": "title",
@@ -309,6 +168,113 @@
               "value": "custom"
             }
           ]
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-start-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-page-start-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-start-button-filled"
+            }
+          ],
+          "value": "filled"
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-start-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-page-start-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-start-palette-auto"
+            }
+          ],
+          "value": "auto"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص والأيقونات",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم في الوضع الفاتح",
+          "required": false,
+          "value": "#ffffff",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
         }
       ],
       "image": "https://cdn.salla.network/images/themes/default/placeholder.jpg"
@@ -412,6 +378,113 @@
             {
               "label": "رابط مخصص",
               "key": "custom",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-end-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-page-end-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-end-button-filled"
+            }
+          ],
+          "value": "filled"
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-end-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-page-end-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-end-palette-auto"
+            }
+          ],
+          "value": "auto"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم في الوضع الفاتح",
+          "required": false,
+          "value": "#ffffff",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
               "value": "custom"
             }
           ]

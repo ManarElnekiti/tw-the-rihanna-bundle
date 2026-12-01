@@ -1,35 +1,51 @@
 import { css, html, LitElement, nothing, type CSSResultGroup } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
-import { designTokens, pageDesign } from './page-design';
+import { designTokens, type SectionDesign } from './section-design';
 import { selected, translated, actionUrl, type ActionSettings, type Language } from './settings';
+
+// The visitor switch is shared across separately loaded sections in this document.
+type Mode = 'light' | 'dark';
+const appearanceKey = Symbol.for('manarstudio.rihanna.visitor-appearance');
+const modeChanged = 'rihanna-mode-changed';
+type Appearance = { mode?: Mode; openings: Set<HTMLElement> };
 
 export abstract class RihannaSection<T extends ActionSettings> extends LitElement {
   static properties = { config: { type: Object } };
-  declare config?: T;
+  declare config?: T & SectionDesign;
   private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
   private readonly refresh = () => this.requestUpdate();
   private readonly observer = new MutationObserver(records => {
     const root = this.ownerDocument.documentElement;
     if (records.some(r => r.target === root && r.attributeName === 'data-theme' && r.oldValue !== root.dataset.theme)) {
-      this.page.mode = undefined;
+      this.setMode(undefined);
     }
     this.refresh();
   });
 
-  protected get page() { return pageDesign(this.ownerDocument); }
+  protected get appearance(): Appearance {
+    const doc = this.ownerDocument as Document & { [appearanceKey]?: Appearance };
+    return doc[appearanceKey] ??= { openings: new Set() };
+  }
+
+  protected setMode(mode: Mode | undefined) {
+    if (this.appearance.mode === mode) return;
+    this.appearance.mode = mode;
+    this.ownerDocument.dispatchEvent(new Event(modeChanged));
+  }
+
   protected get language(): Language {
     const root = this.ownerDocument.documentElement;
     const lang = this.lang || root.lang || (root.dir === 'ltr' ? 'en' : 'ar');
     return lang.toLowerCase().startsWith('ar') ? 'ar' : 'en';
   }
   protected get dark() {
-    const mode = this.page.mode ?? this.ownerDocument.documentElement.dataset.theme;
+    const mode = this.appearance.mode ?? this.ownerDocument.documentElement.dataset.theme;
     return mode === 'dark' || (mode !== 'light' && this.media.matches);
   }
 
   connectedCallback() {
     super.connectedCallback();
-    this.page.sections.add(this);
+    this.ownerDocument.addEventListener(modeChanged, this.refresh);
     this.observer.observe(this.ownerDocument.documentElement, { attributeFilter: ['lang', 'dir', 'data-theme', 'style', 'class'], attributeOldValue: true });
     this.observer.observe(this, { attributeFilter: ['lang', 'dir', 'style'] });
     this.media.addEventListener('change', this.refresh);
@@ -37,7 +53,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   }
 
   disconnectedCallback() {
-    this.page.remove(this);
+    this.ownerDocument.removeEventListener(modeChanged, this.refresh);
     this.observer.disconnect();
     this.media.removeEventListener('change', this.refresh);
     super.disconnectedCallback();
@@ -50,11 +66,10 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   }
 
   protected frame(content: unknown, label: string, glass = false) {
-    const settings = this.page.settings;
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
       aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${glass}
-      ?data-outline=${selected(settings?.page_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, settings))}>
+      ?data-outline=${selected(this.config?.section_button_style) === 'outlined'}
+      style=${styleMap(designTokens(this, this.dark, this.config))}>
       <div class="inner">${content}</div>
     </section>`;
   }

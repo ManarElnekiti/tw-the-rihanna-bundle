@@ -11,9 +11,9 @@ test('a named template reopens with the chosen colors, outline style and hidden 
     value: initial, selected: [option(chosen)],
   });
   const fields = [
-    dropdown('page_color_mode', 'auto', 'custom'),
-    dropdown('page_button_style', 'filled', 'outlined'),
-    { id: 'page_button_color', format: 'color', value: '#8a214f' },
+    dropdown('section_color_mode', 'auto', 'custom'),
+    dropdown('section_button_style', 'filled', 'outlined'),
+    { id: 'section_button_color', format: 'color', value: '#8a214f' },
     { id: 'show_mode_toggle', format: 'switch', value: true, selected: false },
   ];
   const saved = await editor.fetch('/__salla_demo/templates', {
@@ -22,7 +22,7 @@ test('a named template reopens with the chosen colors, outline style and hidden 
   // The Salla editor restores each field from its value when a template is selected.
   const restored = Object.fromEntries(saved.components[0].fields.map(f => [f.id, f.value]));
   assert.deepEqual(restored, {
-    page_color_mode: 'custom', page_button_style: 'outlined', page_button_color: '#8a214f', show_mode_toggle: false,
+    section_color_mode: 'custom', section_button_style: 'outlined', section_button_color: '#8a214f', show_mode_toggle: false,
   });
 });
 

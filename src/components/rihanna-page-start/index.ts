@@ -2,11 +2,10 @@ import { css, html, nothing, svg, type PropertyValues } from 'lit';
 import { languageAction, watchNativeLanguageControl } from '../../shared/language';
 import { keyed } from 'lit/directives/keyed.js';
 import { RihannaSection } from '../../shared/section';
-import type { DesignSettings } from '../../shared/page-design';
 import { selected, translated, logoUrl, storeIdentity, type LogoImage, type ActionSettings, type Choice } from '../../shared/settings';
 
 type Switch = boolean | 'true' | 'false';
-interface StartSettings extends DesignSettings, ActionSettings {
+interface StartSettings extends ActionSettings {
   logo?: LogoImage;
   dark_logo?: LogoImage;
   show_mode_toggle?: Switch;
@@ -40,24 +39,18 @@ export default class PageStart extends RihannaSection<StartSettings> {
 
   connectedCallback() {
     super.connectedCallback();
-    this.publishDesign();
+    this.appearance.openings.add(this);
     watchNativeLanguageControl(this);
   }
 
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.appearance.openings.delete(this);
+    if (!this.appearance.openings.size) this.setMode(undefined);
+  }
+
   protected willUpdate(changes: PropertyValues) {
-    if (changes.has('config')) {
-      this.unavailableLogos.clear();
-      if (this.isConnected) this.publishDesign();
-    }
-  }
-
-  protected updated() {
-    if (this.isConnected) this.page.syncCanvas(this.ownerDocument, this.dark);
-  }
-
-  private publishDesign() {
-    this.page.providers.set(this, this.config ?? {});
-    this.page.refresh();
+    if (changes.has('config')) this.unavailableLogos.clear();
   }
 
   private renderLogo() {
@@ -87,7 +80,7 @@ export default class PageStart extends RihannaSection<StartSettings> {
       ${logo}
       ${toggle || language !== nothing || action !== nothing ? html`<div class="actions">${action}${language}
         ${toggle ? html`<button class="mode" type="button" aria-label=${modeLabel} aria-pressed=${String(this.dark)}
-          @click=${() => { this.page.mode = this.dark ? 'light' : 'dark'; this.page.refresh(); }}>
+          @click=${() => this.setMode(this.dark ? 'light' : 'dark')}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             ${this.dark ? svg`<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>`

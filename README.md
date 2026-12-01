@@ -15,22 +15,22 @@ Vite opens the Salla local editor. If it does not open automatically, append
 `/node_modules/.salla-temp/index.html` to the local URL printed by Vite.
 The editor also loads Salla-hosted preview and form assets.
 
-Open the settings gear beside `rihanna-page-start` (**بداية الصفحة**). Under
-**إعدادات عامة للصفحة → ألوان الصفحة**, choose **ألوان مخصصة** for the primary,
-secondary and button colors. Button style applies in either palette mode.
-Save each section with **حفظ التغييرات**. To see a CTA, enter its text and select a store destination or **رابط مخصص**.
-Use the same destination in the closing section when repeating a campaign action.
+Open the settings gear beside **بداية الصفحة** or **نهاية الصفحة**. In **ألوان القسم**,
+**ألوان المتجر** uses the store primary color for accents and the CTA. **ألوان مخصصة**
+reveals the text (including opening icons), button, and light section background pickers.
+Each instance also has its own **نمط الزر** for a filled or outlined CTA.
+Save with **حفظ التغييرات**. A CTA needs both a label and a destination.
 
 | Section | Merchant settings |
 |---|---|
-| بداية الصفحة · `rihanna-page-start` | Optional uploads for the regular and dark-mode logos, separate language and light/dark controls, full-width or glass surface, optional CTA and shared colors. An empty upload uses the store logo when available. |
-| نهاية الصفحة · `rihanna-page-end` | Bilingual closing message and an optional CTA. Clear both to omit the section. |
+| بداية الصفحة · `rihanna-page-start` | Regular and dark logos, optional language and appearance controls, solid or glass surface, CTA and section colors. An empty logo upload falls back to the store logo. |
+| نهاية الصفحة · `rihanna-page-end` | Bilingual closing message, CTA and section colors. Clear both the message and CTA to omit the section. |
 
-The first opening section in document order supplies the Rihanna palette. Without
-one, each section uses the inherited store colors where available, then its own
-light or dark defaults. The visitor's mode choice applies to the Rihanna sections
-in the current document. Enable **تخصيص خلفية الصفحة في الوضع الفاتح** to set the
-light canvas, including the gaps between sections. The option also works with automatic brand colors.
+Rihanna supplies readable fallback colors when store colors are unavailable. Each
+section styles its own content. The host controls the page background and the gaps.
+Dark mode uses Rihanna charcoal. The visitor's optional mode switch updates all
+Rihanna sections in the current document. Older templates open in store colors
+until a merchant chooses a custom palette for an instance.
 
 In the local editor, uploaded logos are kept under `rihanna-preview-media/` in this
 checkout. The native drawer displays the selected image. Re-upload an old logo if
@@ -45,7 +45,7 @@ localization dialog when available.
 ## Development
 
 Each entry in `src/components/<name>/index.ts` has a matching declaration in
-`twilight-bundle.json`. Shared presentation and page settings live under
+`twilight-bundle.json`. Shared presentation and section color rules live under
 `src/shared/`. Salla's Vite plugins handle registration, preview and production builds.
 
 ```sh
