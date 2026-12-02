@@ -143,6 +143,33 @@ test('a saved template with a scalar preset uses it in both the drawer and the n
   assert.deepEqual(saved.components[0].fields[0], reopened);
 });
 
+test('each card picker reopens from its own submitted source and value, including cleared links', () => {
+  const { name, fields } = definition;
+  const collection = fields.find(field => field.id === 'links');
+  const key = 'form-builder::' + name, dataKey = 'form-builder::data_' + name;
+  const rows = [
+    { 'links.title': 'About', 'links.url__type': [{ value: 'pages' }], 'links.url': [{ value: 19, label: 'About us' }] },
+    { 'links.title': 'Booking', 'links.url__type': [{ value: 'custom' }], 'links.url': 'https://example.org/book' },
+    { 'links.title': 'Offers', 'links.url__type': 'offers_link', 'links.url': 0 },
+    { 'links.title': 'Cleared', 'links.url__type': [{ value: 'products' }], 'links.url': [] },
+  ];
+  const stale = [{ 'links.url__type': 'custom', 'links.url': 'https://example.org/old' }];
+  const records = new Map([[key, JSON.stringify([{ ...collection, value: stale }])],
+    [dataKey, JSON.stringify({ links: rows })]]);
+  const storage = { getItem: k => records.get(k), setItem: (k, v) => records.set(k, v) };
+  const reopen = () => {
+    restoreEditorFields(name, fields, storage);
+    return JSON.parse(records.get(key)).find(f => f.id === 'links').value;
+  };
+  const expected = rows.map((row, i) => ({ ...row, 'links.url__type': ['pages', 'custom', 'offers_link', 'products'][i] }));
+  assert.deepEqual(reopen(), expected);
+  records.delete(dataKey);
+  records.set(key, JSON.stringify([{ ...collection, value: rows }]));
+  assert.deepEqual(reopen(), expected); // Older saved schemas can be the only copy.
+  records.set(dataKey, JSON.stringify({ links: [] }));
+  assert.deepEqual(reopen(), []);
+});
+
 test('saving and reopening a named template retains reordered card media, translations, destinations and colors', async t => {
   const fields = definition.fields;
   const image = { url: '/rihanna-preview-media/upload.webp', alt: { ar: 'صورة', en: 'Photo' } };
@@ -166,7 +193,8 @@ test('saving and reopening a named template retains reordered card media, transl
   storage.setItem('form-builder::data_' + name, JSON.stringify(Object.fromEntries(saved.map(f => [f.id, f.value]))));
   restoreEditorFields(name, fields, storage);
   const reopened = JSON.parse(storage.getItem('form-builder::data_' + name));
-  assert.deepEqual(reopened.links, rows);
+  assert.deepEqual(reopened.links, [{ ...rows[0], 'links.url__type': 'products' }, rows[1]]);
+  assert.deepEqual(JSON.parse(storage.getItem('form-builder::' + name)).find(f => f.id === 'links').value, reopened.links);
   assert.equal(reopened.display_mode, 'rail');
   assert.equal(reopened.section_heading_color, '#654321');
   const previousWindow = globalThis.window;

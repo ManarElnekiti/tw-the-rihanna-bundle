@@ -6,6 +6,25 @@ export function manualOption(field, selection) {
   return field.options?.find(option => option.value === (item?.value ?? item));
 }
 
+// The native form submits each row's link source as a selection, but reads a
+// source ID when it mounts. Keep the destination (including its label) on that row.
+export function collectionForEditor(field, submitted) {
+  const links = field.fields?.filter(child => child.format === 'variable-list');
+  const rows = Array.isArray(submitted) ? submitted : field.value;
+  if (!links?.length || !Array.isArray(rows)) return field;
+  return { ...field, value: rows.map(row => {
+    const values = { ...row };
+    for (const link of links) {
+      const key = link.id + '__type';
+      if (!(key in values)) continue;
+      const choice = Array.isArray(values[key]) ? values[key][0] : values[key];
+      const source = choice?.value ?? choice;
+      values[key] = link.sources.some(option => option.value === source) ? source : link.source;
+    }
+    return values;
+  }) };
+}
+
 // The SDK caches the entire form. Reapply the current definitions while retaining
 // merchant input, including false switches, cleared links and translations.
 export function restoreEditorFields(name, definitions, storage) {
@@ -36,8 +55,9 @@ export function restoreEditorFields(name, definitions, storage) {
     const field = { ...definition };
     if ('value' in old) field.value = old.value;
     if ('selected' in old) field.selected = old.selected;
-    // Saved pickers carry a copy of the old label and option key.
     const submitted = data[id];
+    if (field.type === 'collection') return collectionForEditor(field, submitted);
+    // Saved pickers carry a copy of the old label and option key.
     const option = manualOption(definition, submitted ?? old.selected ?? old.value);
     if (option) {
       field.value = option.value;
