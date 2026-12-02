@@ -27,6 +27,8 @@ separate heading (**لون عنوان القسم**), question (**لون الأس
 and disclosure icon pickers. An untouched heading or question picker uses the store
 primary. The native color input can display a black swatch while its saved value
 is empty. The CTA and background have their own controls.
+In dark mode, dark custom paragraph and answer colors become pale tints of the selected color.
+Headings, questions, links and icons also lighten when needed. Switching back restores the light palette.
 Each instance also has its own **نمط الزر** for a filled or outlined CTA.
 Turning off the CTA in Page Start or FAQ also hides its color picker and preserves its saved color.
 Save with **حفظ التغييرات**. A CTA needs both a label and a destination.

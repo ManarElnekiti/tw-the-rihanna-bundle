@@ -31,6 +31,9 @@ export default class PageStart extends RihannaSection<StartSettings> {
     .centered > .action { grid-area: 1 / 1; justify-self: start; min-inline-size: 0; }
     .centered > .utilities { grid-area: 1 / 3; justify-content: flex-end; }
     .action { padding-inline: clamp(.5rem, 2.5vw, 1.25rem); }
+    @media (max-width: 40rem) {
+      .action { font-size: .875rem; }
+    }
     .mode {
       display: inline-grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px;
       padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--rb-icon); cursor: pointer;

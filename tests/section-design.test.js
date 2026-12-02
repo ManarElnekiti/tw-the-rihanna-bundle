@@ -45,6 +45,30 @@ test('custom colors are scoped to the instance and readable in dark mode', () =>
   assert.equal(designTokens(host, false, { ...settings, section_button_color: 'invalid' })['--rb-button'], '#226655');
 });
 
+test('saved charcoal-gray copy becomes off-white in dark mode and restores on returning to light', () => {
+  const host = hostWith();
+  const settings = { section_color_mode: 'custom', section_text_color: '#585961', section_button_color: '#a14f36' };
+  const light = designTokens(host, false, settings);
+  const dark = designTokens(host, true, settings);
+  assert.equal(light['--rb-copy'], '#585961');
+  assert.equal(dark['--rb-copy'], '#dededf');
+  assert.equal(dark['--rb-button'], light['--rb-button']);
+  assert.deepEqual(designTokens(host, false, settings), light);
+});
+
+test('custom colors already bright enough for their role retain their hue in dark mode', () => {
+  const host = hostWith();
+  const settings = { section_color_mode: 'custom', section_heading_color: '#a5a5a5',
+    section_question_color: '#aa5555', section_link_color: '#c9b8ff', section_icon_color: '#765133',
+    section_text_color: '#fff0ee' };
+  const dark = designTokens(host, true, settings);
+  assert.equal(dark['--rb-copy'], settings.section_text_color);
+  assert.equal(dark['--rb-link'], settings.section_link_color);
+  assert.notEqual(dark['--rb-question'], settings.section_question_color);
+  assert.notEqual(dark['--rb-icon'], settings.section_icon_color);
+  assert.notEqual(dark['--rb-heading'], settings.section_heading_color);
+});
+
 test('the dark landing canvas follows navigation and the last visible section', async () => {
   const { DarkLandingCanvas } = await server.ssrLoadModule('/src/shared/landing-canvas.ts');
   const events = new Map();

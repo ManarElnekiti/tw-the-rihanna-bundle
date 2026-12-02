@@ -71,12 +71,12 @@ function contrast(a: RGB, b: RGB) {
   return Math.max(x, y) / Math.min(x, y);
 }
 
-function readable(color: RGB, surface: RGB) {
-  if (contrast(color, surface) >= 4.5) return color;
+function readable(color: RGB, surface: RGB, minimumContrast = 4.5) {
+  if (contrast(color, surface) >= minimumContrast) return color;
   const target = luminance(surface) > 0.179 ? 0 : 255;
   for (let step = 1; step <= 10; step++) {
     const mixed = color.map(c => Math.round(c + (target - c) * step / 10)) as RGB;
-    if (contrast(mixed, surface) >= 4.5) return mixed;
+    if (contrast(mixed, surface) >= minimumContrast) return mixed;
   }
   return [target, target, target] as RGB;
 }
@@ -94,27 +94,24 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   const storePrimary = hostColor('--color-primary');
   const defaultPrimary: RGB = dark ? [235, 229, 239] : [50, 43, 56];
   const primary = storePrimary ?? defaultPrimary;
-  const accent = hex(readable(primary, surface));
-  const textOrAccent = (value?: string | null) => {
+  const foreground = (value: string | null | undefined, fallback: RGB, darkContrast = 7) => {
     const color = parseColor(value);
-    return color ? hex(readable(color, surface)) : accent;
+    return hex(readable(color ?? fallback, surface, dark && color ? darkContrast : 4.5));
   };
-  const copy: RGB = parseColor(custom?.section_text_color) ?? (dark ? [226, 225, 229] : [88, 89, 97]);
   const secondary = hostColor('--color-secondary') ?? primary;
-  const link = parseColor(custom?.section_link_color) ?? hostColor('--color-link') ?? secondary;
-  const icon = parseColor(custom?.section_icon_color) ?? secondary;
   const button = customButton ?? primary;
   const black: RGB = [0, 0, 0], white: RGB = [255, 255, 255];
   const reverse = customButton ? undefined : hostColor('--color-primary-reverse');
   const onButton = reverse && contrast(reverse, button) >= 4.5 ? reverse : contrast(white, button) >= contrast(black, button) ? white : black;
   return {
     '--rb-surface': hex(surface),
-    '--rb-accent': accent,
-    '--rb-heading': textOrAccent(custom?.section_heading_color),
-    '--rb-question': textOrAccent(custom?.section_question_color),
-    '--rb-copy': hex(readable(copy, surface)),
-    '--rb-link': hex(readable(link, surface)),
-    '--rb-icon': hex(readable(icon, surface)),
+    '--rb-accent': hex(readable(primary, surface)),
+    '--rb-heading': foreground(custom?.section_heading_color, primary),
+    '--rb-question': foreground(custom?.section_question_color, primary),
+    // Longer passages get a lighter reading color than short labels on charcoal.
+    '--rb-copy': foreground(custom?.section_text_color, dark ? [226, 225, 229] : [88, 89, 97], 11),
+    '--rb-link': foreground(custom?.section_link_color, hostColor('--color-link') ?? secondary),
+    '--rb-icon': foreground(custom?.section_icon_color, secondary),
     '--rb-button': hex(button),
     '--rb-on-button': hex(onButton),
     '--rb-outline': hex(readable(button, surface)),
