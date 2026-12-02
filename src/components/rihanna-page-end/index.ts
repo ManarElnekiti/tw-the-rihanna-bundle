@@ -39,7 +39,7 @@ export default class PageEnd extends RihannaSection<EndSettings> {
     .details a { display: inline-flex; align-items: center; gap: .45rem; min-block-size: 44px; max-inline-size: 100%;
       color: var(--rb-link); text-decoration: none; }
     .details svg { color: var(--rb-icon); flex: none; inline-size: 1.125rem; block-size: 1.125rem; }
-    .details a:hover { color: var(--rb-heading); }
+    .details a:hover { color: var(--rb-accent); }
     @container (max-width: 36rem) {
       .closing, .details { flex-direction: column; align-items: flex-start; }
       .closing .action, .contact { margin-inline-start: 0; }

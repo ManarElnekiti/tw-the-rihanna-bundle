@@ -17,7 +17,6 @@ interface FaqSettings extends ActionSettings {
 export default class RihannaFaq extends RihannaSection<FaqSettings> {
   static styles = [RihannaSection.styles, css`
     :host { container-type: inline-size; }
-    [data-mode="light"][data-glass] { background-color: #fff; }
     [data-mode="light"][data-glass] .inner { background-image: none; }
     .inner { display: block; padding-block: clamp(1.25rem, 4cqi, 3rem); }
     .faq, .questions, .column, header, .copy { display: grid; align-content: start; min-inline-size: 0; }
@@ -35,7 +34,7 @@ export default class RihannaFaq extends RihannaSection<FaqSettings> {
     }
     summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer;
       list-style: none; min-block-size: 3.5rem; padding: .8rem 1.2rem; border-radius: inherit;
-      color: var(--rb-heading); font-weight: 600; line-height: 1.5; }
+      color: var(--rb-question); font-weight: 600; line-height: 1.5; }
     summary::-webkit-details-marker { display: none; }
     summary:focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 2px; }
     .indicator { position: relative; flex: 0 0 1rem; block-size: 1rem; color: var(--rb-icon); }

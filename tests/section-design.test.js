@@ -108,3 +108,24 @@ test('custom paragraph, link and icon choices are independent of the heading and
     }
   }
 });
+
+test('FAQ heading and question colors can each override the primary independently', () => {
+  const store = hostWith({ '--color-primary': '#235739' });
+  const heading = { section_heading_color: '#743254' };
+  const question = { section_question_color: '#3e4978' };
+  for (const dark of [false, true]) {
+    const defaults = designTokens(store, dark);
+    const palette = settings => designTokens(store, dark, { section_color_mode: 'custom', ...settings });
+    assert.deepEqual(designTokens(store, dark, { section_color_mode: 'auto', ...heading, ...question }), defaults);
+    assert.deepEqual(palette({ section_heading_color: null, section_question_color: '' }), defaults);
+    assert.deepEqual(palette({ ...heading, ...question }), {
+      ...defaults, '--rb-heading': palette(heading)['--rb-heading'], '--rb-question': palette(question)['--rb-question'],
+    });
+    assert.equal(palette(heading)['--rb-question'], defaults['--rb-accent']);
+    assert.equal(palette(question)['--rb-heading'], defaults['--rb-accent']);
+    if (!dark) {
+      assert.equal(palette(heading)['--rb-heading'], heading.section_heading_color);
+      assert.equal(palette(question)['--rb-question'], question.section_question_color);
+    }
+  }
+});

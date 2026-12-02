@@ -15,7 +15,7 @@ Vite opens the Salla local editor. If it does not open automatically, append
 `/node_modules/.salla-temp/index.html` to the local URL printed by Vite.
 The editor also loads Salla-hosted preview and form assets.
 
-Open the settings gear beside **بداية الصفحة**, **نهاية الصفحة**, or **الأسئلة الشائعة**. In **ألوان القسم**, headings and FAQ questions follow the store primary color.
+Open the settings gear beside **بداية الصفحة**, **نهاية الصفحة**, or **الأسئلة الشائعة**. Under **ألوان القسم → ألوان المتجر**, the FAQ heading and questions follow the store primary color.
 **ألوان المتجر** gives paragraphs and FAQ answers neutral gray in light mode and
 off-white in dark mode. Footer links follow the host link color and icons follow
 the store secondary color. Without a host link color, footer links use the secondary
@@ -23,8 +23,10 @@ color too. The primary color provides the fallback for stores with a single acce
 
 **ألوان مخصصة** shows only the color roles each section uses. Page Start has
 an icon picker, Page End has paragraph, link and icon pickers, and FAQ has
-paragraph/answer and disclosure icon pickers. The CTA and background have
-their own controls.
+separate heading (**لون عنوان القسم**), question (**لون الأسئلة**), paragraph/answer,
+and disclosure icon pickers. An untouched heading or question picker uses the store
+primary. The native color input can display a black swatch while its saved value
+is empty. The CTA and background have their own controls.
 Each instance also has its own **نمط الزر** for a filled or outlined CTA.
 Turning off the CTA in Page Start or FAQ also hides its color picker and preserves its saved color.
 Save with **حفظ التغييرات**. A CTA needs both a label and a destination.
@@ -36,13 +38,11 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | الأسئلة الشائعة · `rihanna-faq` | Three to twelve bilingual questions, split/stack/two-column layouts, first-answer and heading alignment switches, and an optional contact button. |
 
 The FAQ stays hidden until at least one complete question and answer is available.
-Add your questions in **الأسئلة**. In light mode, **حاوية زجاجية** sits on a white
-section. A custom light background colors the FAQ container in this layout, or
-the entire section in **كامل الصفحة**. Question rows have a flat fill and a fine
-border. In dark mode their charcoal fill sits above the darker inset container.
+Add your questions in **الأسئلة**. Question rows have a flat fill and a fine border. In dark mode their charcoal fill sits above the darker inset container.
 
 All three sections offer **المظهر**. **كامل الصفحة** colors the full section.
-**حاوية زجاجية** applies the surface to the inner container.
+In light mode, **حاوية زجاجية** gives Page Start, Page End and FAQ a white outer
+background. The custom light surface color applies to the inner container.
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
 logo upload. Dark mode falls back to the store logo if the upload is empty or

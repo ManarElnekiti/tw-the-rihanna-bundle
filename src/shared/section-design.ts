@@ -3,6 +3,8 @@ import { selected, type Choice } from './settings';
 export interface SectionDesign {
   surface?: Choice;
   section_color_mode?: Choice;
+  section_heading_color?: string | null;
+  section_question_color?: string | null;
   section_text_color?: string;
   section_link_color?: string;
   section_icon_color?: string;
@@ -92,6 +94,11 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   const storePrimary = hostColor('--color-primary');
   const defaultPrimary: RGB = dark ? [235, 229, 239] : [50, 43, 56];
   const primary = storePrimary ?? defaultPrimary;
+  const accent = hex(readable(primary, surface));
+  const textOrAccent = (value?: string | null) => {
+    const color = parseColor(value);
+    return color ? hex(readable(color, surface)) : accent;
+  };
   const copy: RGB = parseColor(custom?.section_text_color) ?? (dark ? [226, 225, 229] : [88, 89, 97]);
   const secondary = hostColor('--color-secondary') ?? primary;
   const link = parseColor(custom?.section_link_color) ?? hostColor('--color-link') ?? secondary;
@@ -102,7 +109,9 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   const onButton = reverse && contrast(reverse, button) >= 4.5 ? reverse : contrast(white, button) >= contrast(black, button) ? white : black;
   return {
     '--rb-surface': hex(surface),
-    '--rb-heading': hex(readable(primary, surface)),
+    '--rb-accent': accent,
+    '--rb-heading': textOrAccent(custom?.section_heading_color),
+    '--rb-question': textOrAccent(custom?.section_question_color),
     '--rb-copy': hex(readable(copy, surface)),
     '--rb-link': hex(readable(link, surface)),
     '--rb-icon': hex(readable(icon, surface)),

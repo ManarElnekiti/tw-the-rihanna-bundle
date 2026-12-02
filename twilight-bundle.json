@@ -1280,7 +1280,42 @@
               "key": "rihanna-faq-palette-auto"
             }
           ],
-          "value": "auto"
+          "value": "auto",
+          "description": "يستخدم العنوان والأسئلة لون المتجر الأساسي. يمكنك اختيار لون مستقل لكلٍّ منهما."
+        },
+        {
+          "id": "section_heading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون عنوان القسم",
+          "required": false,
+          "value": null,
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_question_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الأسئلة",
+          "required": false,
+          "value": null,
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
         },
         {
           "id": "section_text_color",
