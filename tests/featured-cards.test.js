@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { before, after, test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'vite';
+import { installTemplateSaveCompatibility } from '../preview/template-save.js';
+import { restoreEditorFields } from '../preview/editor-fields.js';
+
+let server, readCards, cardLayout, definition;
+const base = 'https://shop.example/';
+before(async () => {
+  server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, ws: false, hmr: false, watch: null } });
+  ({ readCards, cardLayout } = await server.ssrLoadModule('/src/components/rihanna-visual-links/settings.ts'));
+  const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
+  definition = manifest.components.find(component => component.name === 'rihanna-visual-links');
+});
+after(() => server?.close());
+
+test('each card uses the same bilingual content across live, nested and saved collections', () => {
+  const fields = { title: { ar: 'استشارة', en: 'Consultation' }, description: '30 minutes',
+    image: { src: '/photo.jpg', alt: { en: 'Studio' } }, url: { url: '/book' }, cta_label: 'Book' };
+  const expected = { title: 'استشارة', description: '30 minutes', image: base + 'photo.jpg',
+    alt: 'Studio', href: base + 'book', cta: 'Book' };
+  const prefixed = Object.fromEntries(Object.entries(fields).map(([key, value]) => ['links.' + key, value]));
+  for (const rows of [[fields], [prefixed], { links: [{ links: fields }] }]) {
+    assert.deepEqual(readCards(rows, 'ar', base), [expected]);
+    assert.equal(readCards(rows, 'en', base)[0].title, 'Consultation');
+  }
+  assert.deepEqual(readCards([null, {}, { url: '#' }, { image: '#' }, { cta_label: 'Orphan label' }], 'en', base), []);
+  assert.equal(readCards(Array(12).fill(fields), 'ar', base).length, 8);
+  const [staticCard] = readCards([{ title: 'Visible', url: 'javascript:void(0)', cta_label: 'Open' }], 'en', base);
+  assert.equal(staticCard.href, '');
+  assert.equal(staticCard.cta, '');
+  assert.equal(readCards([{ title: 'Cleared', url: base + 'redirect/products/null' }], 'en', base)[0].href, '');
+});
+
+test('all seven layouts use the same collection and reveal only their supported rail controls', () => {
+  const field = id => definition.fields.find(f => f.id === id);
+  const variants = field('preset').options.map(o => o.value);
+  assert.equal(variants.length, 7);
+  for (const preset of variants) {
+    const eligible = ['compact-media', 'portrait-collection', 'landscape-overlay'].includes(preset);
+    assert.deepEqual(cardLayout({ preset: [{ value: preset }], display_mode: 'rail' }, 6), { preset, rail: eligible });
+    assert.equal(field('display_mode').conditions.some(c => c.value === preset), !eligible);
+    assert.equal(cardLayout({ preset, display_mode: 'fixed' }, 8).rail, false);
+  }
+  assert.deepEqual(cardLayout({ preset: 'mosaic', display_mode: 'rail' }, 5), { preset: 'compact-media', rail: false });
+  assert.equal(cardLayout({ display_mode: 'rail' }, 1).rail, false);
+  assert.equal(field('autoplay').value, false);
+  for (const f of definition.fields.filter(f => f.format === 'dropdown-list')) assert.equal(f.value, f.selected[0].value);
+});
+
+test('saving and reopening a named template retains reordered card media, translations, destinations and colors', async t => {
+  const fields = definition.fields;
+  const image = { url: '/rihanna-preview-media/upload.webp', alt: { ar: 'صورة', en: 'Photo' } };
+  const rows = [{ 'links.title': { ar: 'عرض', en: 'Offer' }, 'links.image': image,
+    'links.url': [{ value: 73, label: 'Product' }], 'links.url__type': [{ value: 'products' }] },
+    { 'links.title': 'Services', 'links.url': 'https://studio.example/book', 'links.url__type': 'custom' }];
+  const cache = new Map();
+  const storage = { getItem: key => cache.get(key), setItem: (key, value) => cache.set(key, value) };
+  const name = definition.name;
+  const editor = { localStorage: storage, fetch: async (_url, init) => JSON.parse(init.body) };
+  installTemplateSaveCompatibility(editor);
+  const configured = fields.map(f => f.id === 'links' ? { ...f, value: [{ 'links.title': 'Old row' }] }
+    : f.id === 'display_mode' ? { ...f, selected: f.options.filter(o => o.value === 'rail') }
+    : f.id === 'section_heading_color' ? { ...f, value: '#654321' } : f);
+  storage.setItem('form-builder::data_' + name, JSON.stringify({ links: rows }));
+  const template = await editor.fetch('/__salla_demo/templates', {
+    method: 'POST', body: JSON.stringify({ components: [{ name, fields: configured }] }),
+  });
+  const saved = template.components[0].fields;
+  storage.setItem('form-builder::' + name, JSON.stringify(saved));
+  storage.setItem('form-builder::data_' + name, JSON.stringify(Object.fromEntries(saved.map(f => [f.id, f.value]))));
+  restoreEditorFields(name, fields, storage);
+  const reopened = JSON.parse(storage.getItem('form-builder::data_' + name));
+  assert.deepEqual(reopened.links, rows);
+  assert.equal(reopened.display_mode, 'rail');
+  assert.equal(reopened.section_heading_color, '#654321');
+  const previousWindow = globalThis.window;
+  globalThis.window = { Salla: { url: { get: path => base + 'ar/' + path } } };
+  t.after(() => { if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow; });
+  const cards = readCards(reopened.links, 'en', base);
+  assert.equal(cards[0].href, base + 'ar/redirect/products/73');
+  assert.equal(cards[0].alt, 'Photo');
+  assert.equal(cards[1].href, 'https://studio.example/book');
+  assert.equal(readCards([{ title: 'Offers', url: 0, url__type: 'offers_link' }], 'en', base)[0].href, base + 'ar/offers');
+  assert.equal(readCards([{ title: 'Cleared', url: [], url__type: [{ value: 'products' }] }], 'en', base)[0].href, '');
+});

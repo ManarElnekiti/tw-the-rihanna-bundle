@@ -1357,6 +1357,540 @@
           ]
         }
       ]
+    },
+    {
+      "title": "بطاقــات مميزة",
+      "icon": "sicon-layout-grid",
+      "name": "rihanna-visual-links",
+      "key": "30f77638-4afc-4fe3-b309-873d2766e354",
+      "image": "https://manarstudio.com/wp-content/uploads/2026/08/links.jpg",
+      "fields": [
+        {
+          "id": "section_settings",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>بطاقــات مميزة</span></strong></span>"
+        },
+        {
+          "id": "eyebrow",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "نص قصير أعلى عنوان القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 40,
+          "value": null
+        },
+        {
+          "id": "title",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "عنوان القسم",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 80,
+          "value": {
+            "ar": "استكشف المزيد",
+            "en": "Explore more"
+          }
+        },
+        {
+          "id": "description",
+          "type": "string",
+          "format": "textarea",
+          "icon": "sicon-typography",
+          "label": "الوصف — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 180,
+          "value": null
+        },
+        {
+          "id": "links",
+          "type": "collection",
+          "format": "collection",
+          "label": "البطاقات",
+          "item_label": "بطاقة",
+          "required": true,
+          "minLength": 2,
+          "maxLength": 8,
+          "value": [],
+          "fields": [
+            {
+              "id": "links.image",
+              "type": "string",
+              "format": "image",
+              "icon": "sicon-image",
+              "label": "الصورة",
+              "required": false,
+              "value": null,
+              "settings": {
+                "width": 1200,
+                "height": 1200
+              }
+            },
+            {
+              "id": "links.title",
+              "type": "string",
+              "format": "text",
+              "icon": "sicon-format-text-alt",
+              "label": "العنوان",
+              "multilanguage": true,
+              "required": true,
+              "minLength": 1,
+              "maxLength": 80,
+              "value": null
+            },
+            {
+              "id": "links.description",
+              "type": "string",
+              "format": "textarea",
+              "icon": "sicon-typography",
+              "label": "وصف قصير — اختياري",
+              "multilanguage": true,
+              "required": false,
+              "minLength": 0,
+              "maxLength": 140,
+              "value": null
+            },
+            {
+              "id": "links.cta_label",
+              "type": "string",
+              "format": "text",
+              "icon": "sicon-format-text-alt",
+              "label": "نص الرابط — اختياري",
+              "multilanguage": true,
+              "required": false,
+              "minLength": 0,
+              "maxLength": 32,
+              "value": null
+            },
+            {
+              "id": "links.url",
+              "type": "items",
+              "format": "variable-list",
+              "icon": "sicon-link",
+              "label": "رابط البطاقة — اختياري",
+              "source": "custom",
+              "sources": [
+                {
+                  "label": "منتج",
+                  "key": "products",
+                  "value": "products"
+                },
+                {
+                  "label": "تصنيف",
+                  "key": "categories",
+                  "value": "categories"
+                },
+                {
+                  "label": "علامة تجارية",
+                  "key": "brands",
+                  "value": "brands"
+                },
+                {
+                  "label": "صفحة تعريفية",
+                  "key": "pages",
+                  "value": "pages"
+                },
+                {
+                  "label": "مقالة",
+                  "key": "blog_articles",
+                  "value": "blog_articles"
+                },
+                {
+                  "label": "تصنيف في المدونة",
+                  "key": "blog_categories",
+                  "value": "blog_categories"
+                },
+                {
+                  "label": "التخفيضات",
+                  "key": "offers_link",
+                  "value": "offers_link"
+                },
+                {
+                  "label": "جميع العلامات التجارية",
+                  "key": "brands_link",
+                  "value": "brands_link"
+                },
+                {
+                  "label": "المدونة",
+                  "key": "blog_link",
+                  "value": "blog_link"
+                },
+                {
+                  "label": "رابط مخصص",
+                  "key": "custom",
+                  "value": "custom"
+                }
+              ],
+              "searchable": true,
+              "required": false,
+              "value": null,
+              "selected": null
+            }
+          ],
+          "description": "أضف من بطاقتين إلى ثماني بطاقات."
+        },
+        {
+          "id": "preset",
+          "type": "items",
+          "format": "dropdown-list",
+          "label": "تنسيق البطاقات",
+          "required": false,
+          "source": "Manual",
+          "selected": [
+            {
+              "label": "4 بطاقات أفقية بالصف",
+              "value": "compact-media",
+              "key": "rihanna-visual-links-preset-compact"
+            }
+          ],
+          "options": [
+            {
+              "label": "4 بطاقات أفقية بالصف",
+              "value": "compact-media",
+              "key": "rihanna-visual-links-preset-compact"
+            },
+            {
+              "label": "4 بطاقات طولية بالصف",
+              "value": "portrait-collection",
+              "key": "rihanna-visual-links-preset-portrait"
+            },
+            {
+              "label": "3 بطاقات أفقية بالصف",
+              "value": "landscape-overlay",
+              "key": "rihanna-visual-links-preset-landscape"
+            },
+            {
+              "label": "بطاقتان طوليتان في الصف",
+              "value": "editorial-list",
+              "key": "rihanna-visual-links-preset-editorial"
+            },
+            {
+              "label": "بطاقتان أفقيتان في الصف",
+              "value": "editorial-landscape",
+              "key": "rihanna-visual-links-preset-editorial-landscape"
+            },
+            {
+              "label": "بطاقات أفقية مصغرة",
+              "value": "mini-horizontal-cards",
+              "key": "rihanna-visual-links-preset-mini-horizontal-cards"
+            },
+            {
+              "label": "تصميم مميز — يتطلب 6 أو 8 بطاقات",
+              "value": "mosaic",
+              "key": "rihanna-visual-links-preset-mosaic"
+            }
+          ],
+          "value": "compact-media"
+        },
+        {
+          "id": "mini_horizontal_columns",
+          "type": "items",
+          "format": "dropdown-list",
+          "label": "عدد البطاقات في الصف",
+          "required": false,
+          "source": "Manual",
+          "selected": [
+            {
+              "label": "4 بطاقات",
+              "value": "4",
+              "key": "rihanna-visual-links-mini-columns-4"
+            }
+          ],
+          "options": [
+            {
+              "label": "4 بطاقات",
+              "value": "4",
+              "key": "rihanna-visual-links-mini-columns-4"
+            },
+            {
+              "label": "بطاقتان",
+              "value": "2",
+              "key": "rihanna-visual-links-mini-columns-2"
+            }
+          ],
+          "conditions": [
+            {
+              "id": "preset",
+              "operation": "=",
+              "value": "mini-horizontal-cards"
+            }
+          ],
+          "value": "4"
+        },
+        {
+          "id": "display_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "label": "طريقة العرض",
+          "required": false,
+          "source": "Manual",
+          "selected": [
+            {
+              "label": "بطاقات ثابتة",
+              "value": "fixed",
+              "key": "rihanna-visual-links-display-compact-fixed"
+            }
+          ],
+          "options": [
+            {
+              "label": "بطاقات ثابتة",
+              "value": "fixed",
+              "key": "rihanna-visual-links-display-compact-fixed"
+            },
+            {
+              "label": "شريط متحرك",
+              "value": "rail",
+              "key": "rihanna-visual-links-display-compact-rail"
+            }
+          ],
+          "conditions": [
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "mosaic"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "mini-horizontal-cards"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "editorial-list"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "editorial-landscape"
+            }
+          ],
+          "value": "fixed"
+        },
+        {
+          "id": "mobile_cards",
+          "type": "items",
+          "format": "dropdown-list",
+          "label": "عرض البطاقات على الجوال",
+          "source": "Manual",
+          "required": false,
+          "selected": [
+            {
+              "label": "بطاقة وثلاثة أرباع",
+              "value": "one",
+              "key": "visual-links-compact-one"
+            }
+          ],
+          "options": [
+            {
+              "label": "بطاقة وثلاثة أرباع",
+              "value": "one",
+              "key": "visual-links-compact-one"
+            },
+            {
+              "label": "بطاقتان وربع",
+              "value": "two",
+              "key": "visual-links-compact-two"
+            }
+          ],
+          "conditions": [
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "mosaic"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "mini-horizontal-cards"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "editorial-list"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "editorial-landscape"
+            },
+            {
+              "id": "display_mode",
+              "operation": "=",
+              "value": "rail"
+            }
+          ],
+          "value": "one"
+        },
+        {
+          "id": "autoplay",
+          "type": "boolean",
+          "format": "switch",
+          "label": "تشغيل الشريط تلقائياً",
+          "required": false,
+          "value": false,
+          "selected": false,
+          "conditions": [
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "mosaic"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "mini-horizontal-cards"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "editorial-list"
+            },
+            {
+              "id": "preset",
+              "operation": "!=",
+              "value": "editorial-landscape"
+            },
+            {
+              "id": "display_mode",
+              "operation": "=",
+              "value": "rail"
+            }
+          ]
+        },
+        {
+          "id": "center_header",
+          "type": "boolean",
+          "format": "switch",
+          "label": "توسيط عنوان القسم ووصفه",
+          "required": false,
+          "value": false,
+          "selected": false
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-cards-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-cards-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-cards-palette-auto"
+            }
+          ],
+          "value": "auto",
+          "description": "يستخدم العنوان والأسئلة لون المتجر الأساسي. يمكنك اختيار لون مستقل لكلٍّ منهما."
+        },
+        {
+          "id": "section_heading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون العناوين",
+          "required": false,
+          "value": null,
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الوصف",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_link_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الروابط",
+          "required": false,
+          "value": "#385377",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_icon_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الأيقونات",
+          "required": false,
+          "value": "#776174",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم في الوضع الفاتح",
+          "required": false,
+          "value": "#ffffff",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        }
+      ]
     }
   ],
   "features": [

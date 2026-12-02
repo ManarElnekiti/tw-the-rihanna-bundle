@@ -58,6 +58,11 @@ export function installTemplateSaveCompatibility(editor) {
       const data = JSON.parse(editor.localStorage?.getItem('form-builder::data_' + component.name) || '{}');
       const paths = renderedStorePaths(editor, component.name);
       component.fields = component.fields.map(field => {
+        // The submitted collection keeps each nested picker's value and source together.
+        if (field.type === 'collection' && field.fields?.some(child => child.format === 'variable-list')
+            && Array.isArray(data[field.id])) {
+          return { ...field, value: data[field.id] };
+        }
         if (field.format === 'variable-list' && data[field.id + '__type']) {
           const type = data[field.id + '__type'];
           const source = Array.isArray(type) ? type[0]?.value : type;
