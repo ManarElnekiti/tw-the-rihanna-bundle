@@ -4,6 +4,8 @@ export interface SectionDesign {
   surface?: Choice;
   section_color_mode?: Choice;
   section_text_color?: string;
+  section_link_color?: string;
+  section_icon_color?: string;
   section_button_color?: string;
   section_light_background?: string;
   section_button_style?: Choice;
@@ -84,23 +86,26 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
     return resolveHostColor(host.ownerDocument, value?.toLowerCase() === 'currentcolor' ? style?.color : value);
   };
   const custom = selected(section?.section_color_mode) === 'custom' ? section : undefined;
-  const customText = parseColor(custom?.section_text_color);
   const customButton = parseColor(custom?.section_button_color);
   const surface: RGB = dark ? charcoal : parseColor(custom?.section_light_background)
     ?? hostColor('--color-background') ?? [255, 255, 255];
   const storePrimary = hostColor('--color-primary');
   const defaultPrimary: RGB = dark ? [235, 229, 239] : [50, 43, 56];
-  const primary = customText ?? storePrimary ?? defaultPrimary;
-  const secondary: RGB = customText ?? hostColor('--color-secondary') ?? storePrimary
-    ?? (dark ? [203, 196, 210] : [93, 85, 101]);
-  const button = customButton ?? storePrimary ?? defaultPrimary;
+  const primary = storePrimary ?? defaultPrimary;
+  const copy: RGB = parseColor(custom?.section_text_color) ?? (dark ? [226, 225, 229] : [88, 89, 97]);
+  const secondary = hostColor('--color-secondary') ?? primary;
+  const link = parseColor(custom?.section_link_color) ?? hostColor('--color-link') ?? secondary;
+  const icon = parseColor(custom?.section_icon_color) ?? secondary;
+  const button = customButton ?? primary;
   const black: RGB = [0, 0, 0], white: RGB = [255, 255, 255];
   const reverse = customButton ? undefined : hostColor('--color-primary-reverse');
   const onButton = reverse && contrast(reverse, button) >= 4.5 ? reverse : contrast(white, button) >= contrast(black, button) ? white : black;
   return {
     '--rb-surface': hex(surface),
     '--rb-heading': hex(readable(primary, surface)),
-    '--rb-copy': hex(readable(secondary, surface)),
+    '--rb-copy': hex(readable(copy, surface)),
+    '--rb-link': hex(readable(link, surface)),
+    '--rb-icon': hex(readable(icon, surface)),
     '--rb-button': hex(button),
     '--rb-on-button': hex(onButton),
     '--rb-outline': hex(readable(button, surface)),

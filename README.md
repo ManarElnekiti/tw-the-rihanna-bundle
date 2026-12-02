@@ -15,9 +15,16 @@ Vite opens the Salla local editor. If it does not open automatically, append
 `/node_modules/.salla-temp/index.html` to the local URL printed by Vite.
 The editor also loads Salla-hosted preview and form assets.
 
-Open the settings gear beside **بداية الصفحة**, **نهاية الصفحة**, or **الأسئلة الشائعة**. In **ألوان القسم**,
-**ألوان المتجر** uses the store primary color for accents and the CTA. **ألوان مخصصة**
-reveals the text (including opening icons), button, and light section background pickers.
+Open the settings gear beside **بداية الصفحة**, **نهاية الصفحة**, or **الأسئلة الشائعة**. In **ألوان القسم**, headings and FAQ questions follow the store primary color.
+**ألوان المتجر** gives paragraphs and FAQ answers neutral gray in light mode and
+off-white in dark mode. Footer links follow the host link color and icons follow
+the store secondary color. Without a host link color, footer links use the secondary
+color too. The primary color provides the fallback for stores with a single accent.
+
+**ألوان مخصصة** shows only the color roles each section uses. Page Start has
+an icon picker, Page End has paragraph, link and icon pickers, and FAQ has
+paragraph/answer and disclosure icon pickers. The CTA and background have
+their own controls.
 Each instance also has its own **نمط الزر** for a filled or outlined CTA.
 Turning off the CTA in Page Start or FAQ also hides its color picker and preserves its saved color.
 Save with **حفظ التغييرات**. A CTA needs both a label and a destination.

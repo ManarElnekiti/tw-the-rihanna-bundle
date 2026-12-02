@@ -289,7 +289,7 @@
           "format": "color",
           "inputType": "color",
           "icon": "sicon-color-palette",
-          "label": "لون النص والأيقونات",
+          "label": "لون الأيقونات",
           "required": false,
           "value": "#585961",
           "conditions": [
@@ -877,9 +877,43 @@
           "format": "color",
           "inputType": "color",
           "icon": "sicon-color-palette",
-          "label": "لون النص",
+          "label": "لون الفقرات",
           "required": false,
           "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_link_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الروابط",
+          "required": false,
+          "value": "#385377",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_icon_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الأيقونات",
+          "required": false,
+          "value": "#776174",
           "conditions": [
             {
               "id": "section_color_mode",
@@ -1287,9 +1321,26 @@
           "format": "color",
           "inputType": "color",
           "icon": "sicon-color-palette",
-          "label": "لون النص والأيقونات",
+          "label": "لون الفقرات والإجابات",
           "required": false,
           "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_icon_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الأيقونات",
+          "required": false,
+          "value": "#776174",
           "conditions": [
             {
               "id": "section_color_mode",

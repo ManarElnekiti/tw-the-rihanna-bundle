@@ -33,11 +33,11 @@ export default class PageStart extends RihannaSection<StartSettings> {
     .action { padding-inline: clamp(.5rem, 2.5vw, 1.25rem); }
     .mode {
       display: inline-grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px;
-      padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--rb-copy); cursor: pointer;
+      padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--rb-icon); cursor: pointer;
     }
     .mode svg { inline-size: 18px; block-size: 18px; }
     @media (hover: hover) {
-      .mode:hover { color: var(--rb-heading); background: color-mix(in srgb, var(--rb-heading) 8%, transparent); }
+      .mode:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
     }
   `];
 
@@ -82,6 +82,9 @@ export default class PageStart extends RihannaSection<StartSettings> {
     const content = centered
       ? html`<div class="centered">${action}${logo}${utilities}</div>`
       : html`${logo}${hasActions ? html`<div class="actions">${action}${utilities}</div>` : nothing}`;
-    return this.frame(content, openingLabels[this.language].section);
+    // The original opening palette stored its icon color under section_text_color.
+    return this.frame(content, openingLabels[this.language].section, {
+      ...this.config, section_icon_color: this.config?.section_text_color,
+    });
   }
 }

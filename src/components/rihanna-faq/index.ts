@@ -34,7 +34,7 @@ export default class RihannaFaq extends RihannaSection<FaqSettings> {
       color: var(--rb-heading); font-weight: 600; line-height: 1.5; }
     summary::-webkit-details-marker { display: none; }
     summary:focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 2px; }
-    .indicator { position: relative; flex: 0 0 1rem; block-size: 1rem; color: var(--rb-heading); }
+    .indicator { position: relative; flex: 0 0 1rem; block-size: 1rem; color: var(--rb-icon); }
     .indicator::before, .indicator::after { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto;
       block-size: 2px; border-radius: 1px; background: currentColor; }
     details:not([open]) .indicator::after { transform: rotate(90deg); }

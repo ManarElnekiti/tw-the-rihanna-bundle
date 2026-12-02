@@ -71,3 +71,40 @@ test('the dark landing canvas follows navigation and the last visible section', 
   assert.equal(style.isConnected, false);
   assert.equal(events.size, 0);
 });
+
+test('store colors separate headings, neutral copy, links and icons in each appearance', () => {
+  const store = hostWith({ '--color-primary': '#235739', '--color-secondary': '#7d4064', '--color-link': '#23438a' });
+  const ignored = { section_color_mode: 'auto', section_text_color: '#000000',
+    section_link_color: '#000000', section_icon_color: '#000000' };
+  const light = designTokens(store, false, ignored);
+  assert.equal(light['--rb-heading'], '#235739');
+  assert.equal(light['--rb-copy'], '#585961');
+  assert.equal(light['--rb-link'], '#23438a');
+  assert.equal(light['--rb-icon'], '#7d4064');
+  assert.equal(designTokens(store, true, ignored)['--rb-copy'], '#e2e1e5');
+  assert.equal(designTokens(hostWith({ '--color-secondary': '#7d4064' }), false)['--rb-link'], '#7d4064');
+  const primaryOnly = designTokens(hostWith({ '--color-primary': '#235739' }), false);
+  assert.equal(primaryOnly['--rb-link'], primaryOnly['--rb-heading']);
+  assert.equal(primaryOnly['--rb-icon'], primaryOnly['--rb-heading']);
+});
+
+test('custom paragraph, link and icon choices are independent of the heading and CTA', () => {
+  const store = hostWith({ '--color-primary': '#235739' });
+  const initial = { section_color_mode: 'custom', section_button_color: '#881c53' };
+  const roles = { section_text_color: '#38343b', section_link_color: '#35476e', section_icon_color: '#865723' };
+  for (const dark of [false, true]) {
+    const before = designTokens(store, dark, initial);
+    const after = designTokens(store, dark, { ...initial, ...roles });
+    for (const token of ['--rb-heading', '--rb-button', '--rb-on-button', '--rb-outline']) {
+      assert.equal(after[token], before[token]);
+    }
+    const tokens = ['--rb-copy', '--rb-link', '--rb-icon'];
+    for (const [index, [field, color]] of Object.entries(roles).entries()) {
+      const oneChange = designTokens(store, dark, { ...initial, [field]: color });
+      for (const token of tokens) {
+        assert.equal(oneChange[token], token === tokens[index] ? after[token] : before[token]);
+      }
+      if (!dark) assert.equal(oneChange[tokens[index]], color);
+    }
+  }
+});
