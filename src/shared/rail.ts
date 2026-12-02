@@ -1,11 +1,10 @@
-import { html, nothing, svg, type LitElement, type ReactiveController, type TemplateResult } from 'lit';
+import { html, nothing, type LitElement, type ReactiveController, type TemplateResult } from 'lit';
 import { sliderChevron } from './rail-styles';
 
 export class BundleRail implements ReactiveController {
   previous = false;
   next = false;
-  paused = false;
-  reducedMotion = false;
+  private stoppedByVisitor = false;
   private list?: HTMLElement;
   private size?: ResizeObserver;
   private visibility?: IntersectionObserver;
@@ -19,8 +18,7 @@ export class BundleRail implements ReactiveController {
 
   hostConnected() {
     this.motion = this.host.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
-    this.motion?.addEventListener('change', this.updateMotion);
-    this.updateMotion();
+    this.motion?.addEventListener('change', this.schedule);
     this.host.ownerDocument.addEventListener('visibilitychange', this.schedule);
   }
 
@@ -29,7 +27,7 @@ export class BundleRail implements ReactiveController {
     if (list !== this.list) {
       this.release();
       this.list = list;
-      this.paused = false;
+      this.stoppedByVisitor = false;
       if (list) {
         this.size = new ResizeObserver(this.measure);
         this.size.observe(list);
@@ -46,7 +44,7 @@ export class BundleRail implements ReactiveController {
 
   hostDisconnected() {
     this.release();
-    this.motion?.removeEventListener('change', this.updateMotion);
+    this.motion?.removeEventListener('change', this.schedule);
     this.host.ownerDocument.removeEventListener('visibilitychange', this.schedule);
   }
 
@@ -57,12 +55,6 @@ export class BundleRail implements ReactiveController {
     this.list = undefined;
     this.visible = false;
   }
-
-  private updateMotion = () => {
-    this.reducedMotion = !!this.motion?.matches;
-    this.host.requestUpdate();
-    this.schedule();
-  };
 
   measure = () => {
     const list = this.list;
@@ -98,15 +90,15 @@ export class BundleRail implements ReactiveController {
     event.preventDefault();
   };
 
-  toggle = () => {
-    this.paused = !this.paused;
-    this.host.requestUpdate();
+  stopAutoplay = () => {
+    this.stoppedByVisitor = true;
+    clearTimeout(this.timer);
   };
 
   schedule = () => {
     clearTimeout(this.timer);
     const group = this.list?.closest('.rail');
-    if (!group || !this.autoplay() || this.paused || this.reducedMotion || !this.visible ||
+    if (!group || !this.autoplay() || this.stoppedByVisitor || this.motion?.matches || !this.visible ||
         this.host.ownerDocument.hidden || (!this.previous && !this.next) ||
         group.matches(':hover, :focus-within')) return;
     this.timer = setTimeout(() => {
@@ -121,28 +113,19 @@ interface RailLabels {
   group: string;
   prev: string;
   next: string;
-  play: string;
-  pause: string;
 }
 
-export function renderRail(rail: BundleRail, cards: TemplateResult[], id: string, labels: RailLabels, autoplay: boolean) {
+export function renderRail(rail: BundleRail, cards: TemplateResult[], id: string, labels: RailLabels) {
   const canScroll = rail.previous || rail.next;
-  return html`<div class="rail" @pointerenter=${rail.schedule} @pointerleave=${rail.schedule}
-    @focusin=${rail.schedule} @focusout=${() => queueMicrotask(rail.schedule)}>
-    <div class="rb-slider-frame">
-      <ul id="${id}" class="rb-slider" tabindex=${canScroll ? 0 : -1}
-        aria-label=${labels.group} @keydown=${rail.keydown} @scroll=${rail.measure}>${cards}</ul>
-      ${canScroll ? html`<div class="rb-slider-arrows">
-        <button type="button" class="rb-slider-arrow" data-step="prev" aria-label=${labels.prev}
-          aria-controls="${id}" ?disabled=${!rail.previous} @click=${() => rail.move(-1)}>${sliderChevron}</button>
-        <button type="button" class="rb-slider-arrow" data-step="next" aria-label=${labels.next}
-          aria-controls="${id}" ?disabled=${!rail.next} @click=${() => rail.move(1)}>${sliderChevron}</button>
-      </div>` : nothing}
-    </div>
-    ${canScroll && autoplay && !rail.reducedMotion ? html`<button type="button" class="playback"
-      aria-controls="${id}" aria-label=${rail.paused ? labels.play : labels.pause} @click=${rail.toggle}>
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        ${rail.paused ? svg`<path d="M4 2l9 6-9 6z"/>` : svg`<path d="M3 2h3v12H3zm7 0h3v12h-3z"/>`}
-      </svg></button>` : nothing}
+  return html`<div class="rail rb-slider-frame" @pointerenter=${rail.schedule} @pointerleave=${rail.schedule}
+    @focusin=${rail.stopAutoplay} @pointerdown=${rail.stopAutoplay}>
+    <ul id="${id}" class="rb-slider" tabindex=${canScroll ? 0 : -1}
+      aria-label=${labels.group} @keydown=${rail.keydown} @scroll=${rail.measure}>${cards}</ul>
+    ${canScroll ? html`<div class="rb-slider-arrows">
+      <button type="button" class="rb-slider-arrow" data-step="prev" aria-label=${labels.prev}
+        aria-controls="${id}" ?disabled=${!rail.previous} @click=${() => rail.move(-1)}>${sliderChevron}</button>
+      <button type="button" class="rb-slider-arrow" data-step="next" aria-label=${labels.next}
+        aria-controls="${id}" ?disabled=${!rail.next} @click=${() => rail.move(1)}>${sliderChevron}</button>
+    </div>` : nothing}
   </div>`;
 }

@@ -84,6 +84,65 @@ test('old card settings reopen with current Arabic labels and the saved layout a
   assert.equal(template.components[0].fields.find(f => f.id === 'preset').value, 'landscape-overlay');
 });
 
+test('a successful native radio save reopens the same drawer from the saved choice', async () => {
+  const { name, fields } = definition;
+  const preset = fields.find(f => f.id === 'preset');
+  const chosen = preset.options.find(o => o.value === 'editorial-landscape');
+  const key = 'form-builder::' + name, dataKey = 'form-builder::data_' + name;
+  const records = new Map();
+  const editor = new EventTarget();
+  let active = true, onDrawerChange;
+  const drawer = { currentComponent: name, classList: { contains: () => active } };
+  Object.assign(editor, {
+    customComponentsRaw: { [name]: definition }, customElements: { whenDefined: () => Promise.resolve() },
+    document: { getElementById: () => drawer }, fetch: async () => {},
+    localStorage: { getItem: k => records.get(k), setItem: (k, v) => records.set(k, v) },
+    MutationObserver: class {
+      constructor(callback) { onDrawerChange = callback; }
+      observe() {}
+    },
+  });
+  installTemplateSaveCompatibility(editor);
+  await Promise.resolve();
+  active = false;
+  onDrawerChange();
+  assert.equal(drawer.currentComponent, name); // Closing an unsaved drawer keeps its draft.
+
+  active = true;
+  const submitted = [{ value: chosen.value, label: chosen.label }];
+  editor.dispatchEvent(new CustomEvent('FormBuilder::form-builder-3::request-success', {
+    detail: { 'twilight-bundles-component-name': name, preset: submitted },
+  }));
+  onDrawerChange();
+  assert.equal(drawer.currentComponent, name);
+  records.set(key, JSON.stringify([{ ...preset, selected: submitted }]));
+  records.set(dataKey, JSON.stringify({ preset: submitted }));
+  active = false;
+  onDrawerChange();
+  assert.equal(drawer.currentComponent, null);
+  const reopened = JSON.parse(records.get(key)).find(f => f.id === 'preset');
+  assert.equal(reopened.value, chosen.value);
+  assert.deepEqual(reopened.selected, [chosen]);
+});
+
+test('a saved template with a scalar preset uses it in both the drawer and the next template save', async () => {
+  const { name, fields } = definition;
+  const preset = fields.find(f => f.id === 'preset');
+  const chosen = preset.options.find(o => o.value === 'portrait-collection');
+  const key = 'form-builder::' + name, dataKey = 'form-builder::data_' + name;
+  const records = new Map([[key, JSON.stringify([preset])], [dataKey, JSON.stringify({ preset: chosen.value })]]);
+  const editor = { customComponentsRaw: { [name]: definition },
+    localStorage: { getItem: k => records.get(k), setItem: (k, v) => records.set(k, v) },
+    fetch: async (_, init) => JSON.parse(init.body) };
+  installTemplateSaveCompatibility(editor);
+  const reopened = JSON.parse(records.get(key)).find(f => f.id === 'preset');
+  assert.deepEqual(reopened.selected, [chosen]);
+  assert.equal(reopened.value, chosen.value);
+  const saved = await editor.fetch('/__salla_demo/templates', { method: 'POST',
+    body: JSON.stringify({ components: [{ name, fields: [preset] }] }) });
+  assert.deepEqual(saved.components[0].fields[0], reopened);
+});
+
 test('saving and reopening a named template retains reordered card media, translations, destinations and colors', async t => {
   const fields = definition.fields;
   const image = { url: '/rihanna-preview-media/upload.webp', alt: { ar: 'صورة', en: 'Photo' } };

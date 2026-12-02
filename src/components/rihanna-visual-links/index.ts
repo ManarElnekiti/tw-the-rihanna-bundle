@@ -10,10 +10,8 @@ import { cardLayout, readCards, type CardSettings } from './settings';
 import { visualLinkStyles } from './styles';
 
 const labels = {
-  ar: { group: 'بطاقات مميزة', open: 'فتح البطاقة', prev: 'البطاقة السابقة', next: 'البطاقة التالية',
-    pause: 'إيقاف التمرير التلقائي', play: 'تشغيل التمرير التلقائي' },
-  en: { group: 'Featured cards', open: 'Open card', prev: 'Previous card', next: 'Next card',
-    pause: 'Pause autoplay', play: 'Play autoplay' },
+  ar: { group: 'بطاقات مميزة', open: 'فتح البطاقة', prev: 'البطاقة السابقة', next: 'البطاقة التالية' },
+  en: { group: 'Featured cards', open: 'Open card', prev: 'Previous card', next: 'Next card' },
 };
 
 function cardItem(card: ReturnType<typeof readCards>[number], fallback: string) {
@@ -57,7 +55,7 @@ export default class FeaturedCards extends RihannaSection<CardSettings> {
         ${title ? html`<h2>${title}</h2>` : nothing}
         ${description ? html`<p>${description}</p>` : nothing}
       </header>` : nothing}
-      ${rail ? renderRail(this.rail, cards, 'featured-cards', words, enabled(config.autoplay ?? false)) : html`<ul class="cards">${cards}</ul>`}
+      ${rail ? renderRail(this.rail, cards, 'featured-cards', words) : html`<ul class="cards">${cards}</ul>`}
     </div>`, title || words.group, {
       fullWidth: true, design: { section_color_mode, section_heading_color, section_text_color, section_light_background },
     });

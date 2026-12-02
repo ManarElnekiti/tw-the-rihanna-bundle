@@ -20,6 +20,11 @@ export async function checkContentLayouts() {
           !!cards.shadowRoot.querySelector('[data-mobile="two"]') !== rail) {
         throw new Error('Unexpected rail settings for ' + preset);
       }
+      if (rail) {
+        await cards.updateComplete;
+        const controls = Array.from(cards.shadowRoot.querySelectorAll('.rail button'), button => button.dataset.step);
+        if (controls.join(',') !== 'prev,next') throw new Error('Expected only previous and next controls for ' + preset);
+      }
       for (const host of [faq, cards]) {
         const section = host.shadowRoot.querySelector('section');
         if (section.hasAttribute('data-glass') || section.querySelector('.inner')) throw new Error('Unexpected outer panel');

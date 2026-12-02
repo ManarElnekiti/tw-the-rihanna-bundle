@@ -43,6 +43,7 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 In **بطاقــات مميزة → البطاقات**, add your cards, then choose **تنسيق البطاقات**.
 The four-across compact and portrait layouts and the three-across landscape layout offer **طريقة العرض**.
 Choosing **شريط متحرك** reveals **عرض البطاقات على الجوال** and **تشغيل الشريط تلقائياً**.
+Autoplay pauses on hover and stops when a visitor touches the rail or moves keyboard focus into it.
 The mobile options **بطاقة** and **بطاقتان** both show a preview of the next card.
 **توسيط المحتوى** centers the section heading, description and incomplete rows in a fixed grid.
 Mosaic uses six or eight cards and falls back to the compact grid for other counts.

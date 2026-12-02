@@ -38,8 +38,9 @@ export function restoreEditorFields(name, definitions, storage) {
     if ('selected' in old) field.selected = old.selected;
     // Saved pickers carry a copy of the old label and option key.
     const submitted = data[id];
-    const option = manualOption(definition, Array.isArray(submitted) ? submitted : old.selected ?? submitted ?? old.value);
+    const option = manualOption(definition, submitted ?? old.selected ?? old.value);
     if (option) {
+      field.value = option.value;
       field.selected = [option];
       if (Array.isArray(submitted)) data[id] = field.selected;
     }

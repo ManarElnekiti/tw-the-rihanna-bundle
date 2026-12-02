@@ -25,10 +25,6 @@ export const sliderStyles = css`
     min-inline-size: 0;
     scroll-snap-align: start;
   }
-  .playback {
-    display: grid; place-items: center; margin: 12px auto 0;
-    inline-size: 44px; block-size: 44px; border-radius: 50%; cursor: pointer;
-  }
   .rb-slider-arrows {
     display: none;
     position: absolute;
@@ -54,8 +50,6 @@ export const sliderStyles = css`
     padding: 0;
     border-radius: 50%;
     cursor: pointer;
-  }
-  .rb-slider-arrow, .playback {
     border: 1px solid color-mix(in srgb, var(--rb-icon) 35%, var(--rb-surface));
     color: var(--rb-icon); background: var(--rb-surface);
   }
