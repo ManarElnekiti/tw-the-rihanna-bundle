@@ -74,7 +74,6 @@ export default class RihannaFaq extends RihannaSection<FaqSettings> {
       </details>`);
     const middle = Math.ceil(panels.length / 2);
     const columns = layout === 'columns' && panels.length > 1 ? [panels.slice(0, middle), panels.slice(middle)] : [panels];
-    const design = { ...config, surface: config.surface ?? 'glass' };
 
     return this.frame(html`<div class="faq" data-layout=${layout} ?data-centered=${enabled(config.center_header ?? false)}>
       ${title || description || action !== nothing ? html`<header>
@@ -84,6 +83,6 @@ export default class RihannaFaq extends RihannaSection<FaqSettings> {
       </header>` : nothing}
       ${keyed(JSON.stringify([layout, openFirst, items.map(item => item.question)]), html`
         <div class="questions">${columns.map(column => html`<div class="column">${column}</div>`)}</div>`)}
-    </div>`, title || (this.language === 'ar' ? 'الأسئلة الشائعة' : 'Frequently asked questions'), design);
+    </div>`, title || (this.language === 'ar' ? 'الأسئلة الشائعة' : 'Frequently asked questions'), { ...config, surface: 'glass' });
   }
 }

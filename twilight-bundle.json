@@ -1091,35 +1091,6 @@
           "selected": true
         },
         {
-          "id": "surface",
-          "icon": "sicon-list",
-          "type": "items",
-          "source": "Manual",
-          "format": "dropdown-list",
-          "label": "المظهر",
-          "required": true,
-          "options": [
-            {
-              "label": "كامل الصفحة",
-              "value": "solid",
-              "key": "solid"
-            },
-            {
-              "label": "حاوية زجاجية",
-              "value": "glass",
-              "key": "glass"
-            }
-          ],
-          "selected": [
-            {
-              "label": "حاوية زجاجية",
-              "value": "glass",
-              "key": "glass"
-            }
-          ],
-          "value": "glass"
-        },
-        {
           "id": "show_button",
           "type": "boolean",
           "format": "switch",

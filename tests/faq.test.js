@@ -48,8 +48,9 @@ test('a named FAQ template preserves both translations, its layout and explicit 
     if (field.id in values) return { ...field, value: values[field.id] };
     return field;
   });
-  // A saved template from the first FAQ release can still contain this dropdown.
+  // Earlier FAQ templates can still contain the retired background and appearance fields.
   configured.push({ id: 'section_background_mode', format: 'dropdown-list', value: 'gradient' });
+  configured.push({ id: 'surface', format: 'dropdown-list', value: 'solid' });
   const cache = new Map();
   const storage = { getItem: key => cache.get(key), setItem: (key, value) => cache.set(key, value) };
   const editor = { localStorage: storage, fetch: async (_url, init) => JSON.parse(init.body) };
@@ -73,6 +74,7 @@ test('a named FAQ template preserves both translations, its layout and explicit 
   assert.equal(reopened.section_text_color, '#64304b');
   assert.equal(reopened.section_light_background, '#f1eee8');
   assert.ok(!('section_background_mode' in reopened));
+  assert.ok(!('surface' in reopened));
   const schema = JSON.parse(storage.getItem('form-builder::' + name));
-  assert.ok(!schema.some(field => field.id === 'section_background_mode'));
+  assert.ok(!schema.some(field => ['section_background_mode', 'surface'].includes(field.id)));
 });

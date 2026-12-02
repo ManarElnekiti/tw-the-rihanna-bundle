@@ -42,9 +42,9 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 The FAQ stays hidden until at least one complete question and answer is available.
 Add your questions in **الأسئلة**. Question rows have a flat fill and a fine border. In dark mode their charcoal fill sits above the darker inset container.
 
-All three sections offer **المظهر**. **كامل الصفحة** colors the full section.
-In light mode, **حاوية زجاجية** gives Page Start, Page End and FAQ a white outer
-background. The custom light surface color applies to the inner container.
+Page Start and Page End offer **المظهر**. **كامل الصفحة** colors the full section.
+The FAQ always uses **حاوية زجاجية**. In light mode, this appearance keeps the
+outer background white and applies the chosen light background color inside the container.
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
 logo upload. Dark mode falls back to the store logo if the upload is empty or
