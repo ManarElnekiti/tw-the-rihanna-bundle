@@ -35,8 +35,8 @@ Both sections offer **المظهر**. **كامل الصفحة** colors the full 
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
 logo upload. Dark mode falls back to the store logo if the upload is empty or
-fails to load. The displayed logo links to the homepage URL supplied by the
-store.
+fails to load. In both **بداية الصفحة** and **نهاية الصفحة**, the displayed logo
+links to the homepage URL supplied by the store.
 
 Set **عدد الروابط المهمة (٠–٣)**. Each visible link
 has a translated label and a Salla destination picker. **وسيلة التواصل** uses
