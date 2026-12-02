@@ -1,5 +1,7 @@
 export const storeLogoLabel = { ar: 'شعار المتجر', en: 'Store logo' } as const;
 
+export const storeHomeLabel = { ar: 'الصفحة الرئيسية للمتجر', en: 'Store homepage' } as const;
+
 export const openingLabels = {
   ar: {
     section: 'بداية الصفحة',
@@ -17,11 +19,11 @@ export const openingLabels = {
 
 export const closingLabels = {
   ar: {
-    section: 'نهاية الصفحة', home: 'الصفحة الرئيسية للمتجر', links: 'روابط مهمة',
+    section: 'نهاية الصفحة', links: 'روابط مهمة',
     whatsapp: 'تواصل عبر واتساب', email: 'راسلنا بالبريد الإلكتروني', phone: 'اتصل بنا',
   },
   en: {
-    section: 'Page closing', home: 'Store homepage', links: 'Important links',
+    section: 'Page closing', links: 'Important links',
     whatsapp: 'Chat on WhatsApp', email: 'Email us', phone: 'Call us',
   },
 } as const;

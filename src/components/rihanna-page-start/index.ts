@@ -18,15 +18,16 @@ export default class PageStart extends RihannaSection<StartSettings> {
     .inner { column-gap: clamp(.375rem, 1.5vw, 1.25rem); }
     .brand-logo {
       display: block; inline-size: auto; block-size: clamp(52px, 6vw, 64px);
-      max-inline-size: min(30%, 160px); object-fit: contain;
+      max-inline-size: 100%; object-fit: contain;
     }
+    .inner > :is(.brand-link, .brand-logo) { max-inline-size: min(30%, 160px); }
     .actions, .utilities { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
     .actions { max-inline-size: 100%; margin-inline-start: auto; }
     .centered {
       display: grid; inline-size: 100%; align-items: center; column-gap: inherit;
       grid-template-columns: minmax(0, 1fr) min(25%, 160px) minmax(0, 1fr);
     }
-    .centered > .brand-logo { grid-area: 1 / 2; justify-self: center; max-inline-size: 100%; }
+    .centered > :is(.brand-link, .brand-logo) { grid-area: 1 / 2; justify-self: center; }
     .centered > .action { grid-area: 1 / 1; justify-self: start; min-inline-size: 0; }
     .centered > .utilities { grid-area: 1 / 3; justify-content: flex-end; }
     .action { padding-inline: clamp(.5rem, 2.5vw, 1.25rem); }
