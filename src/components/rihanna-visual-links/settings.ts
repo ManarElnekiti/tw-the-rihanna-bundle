@@ -2,7 +2,6 @@ import { actionUrl, selected, translated, webUrl, type ActionSettings, type Choi
 
 export interface CardSettings extends ActionSettings {
   links?: unknown;
-  eyebrow?: Translation;
   title?: Translation;
   description?: Translation;
   center_header?: Switch;

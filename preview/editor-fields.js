@@ -1,3 +1,11 @@
+export function manualOption(field, selection) {
+  if (field.source !== 'Manual' || field.multichoice ||
+      (field.format !== 'dropdown-list' && field.format !== 'radio-list')) return;
+  if (Array.isArray(selection) && selection.length !== 1) return;
+  const item = Array.isArray(selection) ? selection[0] : selection;
+  return field.options?.find(option => option.value === (item?.value ?? item));
+}
+
 // The SDK caches the entire form. Reapply the current definitions while retaining
 // merchant input, including false switches, cleared links and translations.
 export function restoreEditorFields(name, definitions, storage) {
@@ -28,6 +36,13 @@ export function restoreEditorFields(name, definitions, storage) {
     const field = { ...definition };
     if ('value' in old) field.value = old.value;
     if ('selected' in old) field.selected = old.selected;
+    // Saved pickers carry a copy of the old label and option key.
+    const submitted = data[id];
+    const option = manualOption(definition, Array.isArray(submitted) ? submitted : old.selected ?? submitted ?? old.value);
+    if (option) {
+      field.selected = [option];
+      if (Array.isArray(submitted)) data[id] = field.selected;
+    }
     return field;
   });
   const ids = new Set(definitions.map(field => field.id));

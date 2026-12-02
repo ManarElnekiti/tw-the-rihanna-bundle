@@ -1368,19 +1368,7 @@
           "type": "static",
           "format": "title",
           "variant": "h3",
-          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>بطاقــات مميزة</span></strong></span>"
-        },
-        {
-          "id": "eyebrow",
-          "type": "string",
-          "format": "text",
-          "icon": "sicon-format-text-alt",
-          "label": "نص قصير أعلى عنوان القسم — اختياري",
-          "multilanguage": true,
-          "required": false,
-          "minLength": 0,
-          "maxLength": 40,
-          "value": null
+          "value": "<style>form:has(.rb-featured-presets input:is([value^=editorial-],[value=mini-horizontal-cards],[value=mosaic]):checked) .rb-featured-rail-field{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>بطاقــات مميزة</span></strong></span>"
         },
         {
           "id": "title",
@@ -1539,7 +1527,7 @@
         {
           "id": "preset",
           "type": "items",
-          "format": "dropdown-list",
+          "format": "radio-list",
           "label": "تنسيق البطاقات",
           "required": false,
           "source": "Manual",
@@ -1587,7 +1575,8 @@
               "key": "rihanna-visual-links-preset-mosaic"
             }
           ],
-          "value": "compact-media"
+          "value": "compact-media",
+          "class": "rb-featured-presets"
         },
         {
           "id": "mini_horizontal_columns",
@@ -1650,29 +1639,8 @@
               "key": "rihanna-visual-links-display-compact-rail"
             }
           ],
-          "conditions": [
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "mosaic"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "mini-horizontal-cards"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "editorial-list"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "editorial-landscape"
-            }
-          ],
-          "value": "fixed"
+          "value": "fixed",
+          "class": "rb-featured-rail-field"
         },
         {
           "id": "mobile_cards",
@@ -1683,51 +1651,32 @@
           "required": false,
           "selected": [
             {
-              "label": "بطاقة وثلاثة أرباع",
+              "label": "بطاقة",
               "value": "one",
               "key": "visual-links-compact-one"
             }
           ],
           "options": [
             {
-              "label": "بطاقة وثلاثة أرباع",
+              "label": "بطاقة",
               "value": "one",
               "key": "visual-links-compact-one"
             },
             {
-              "label": "بطاقتان وربع",
+              "label": "بطاقتان",
               "value": "two",
               "key": "visual-links-compact-two"
             }
           ],
           "conditions": [
             {
-              "id": "preset",
-              "operation": "!=",
-              "value": "mosaic"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "mini-horizontal-cards"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "editorial-list"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "editorial-landscape"
-            },
-            {
               "id": "display_mode",
               "operation": "=",
               "value": "rail"
             }
           ],
-          "value": "one"
+          "value": "one",
+          "class": "rb-featured-rail-field"
         },
         {
           "id": "autoplay",
@@ -1739,37 +1688,18 @@
           "selected": false,
           "conditions": [
             {
-              "id": "preset",
-              "operation": "!=",
-              "value": "mosaic"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "mini-horizontal-cards"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "editorial-list"
-            },
-            {
-              "id": "preset",
-              "operation": "!=",
-              "value": "editorial-landscape"
-            },
-            {
               "id": "display_mode",
               "operation": "=",
               "value": "rail"
             }
-          ]
+          ],
+          "class": "rb-featured-rail-field"
         },
         {
           "id": "center_header",
           "type": "boolean",
           "format": "switch",
-          "label": "توسيط عنوان القسم ووصفه",
+          "label": "توسيط المحتوى",
           "required": false,
           "value": false,
           "selected": false
@@ -1808,7 +1738,7 @@
           "format": "color",
           "inputType": "color",
           "icon": "sicon-color-palette",
-          "label": "لون العناوين",
+          "label": "لون العنوان",
           "required": false,
           "value": null,
           "conditions": [
@@ -1828,40 +1758,6 @@
           "label": "لون الوصف",
           "required": false,
           "value": "#585961",
-          "conditions": [
-            {
-              "id": "section_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "section_link_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون الروابط",
-          "required": false,
-          "value": "#385377",
-          "conditions": [
-            {
-              "id": "section_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "section_icon_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون الأيقونات",
-          "required": false,
-          "value": "#776174",
           "conditions": [
             {
               "id": "section_color_mode",

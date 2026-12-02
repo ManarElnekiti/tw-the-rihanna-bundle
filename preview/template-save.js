@@ -1,4 +1,4 @@
-import { refreshEditorFields } from './editor-fields.js';
+import { manualOption, refreshEditorFields } from './editor-fields.js';
 
 // The 0.1.64 editor saves the chosen option in "selected", but reconstructs
 // component config from "value" when it opens a named template.
@@ -7,11 +7,8 @@ function synchronizeSelection(field) {
     return { ...field, value: field.selected };
   }
 
-  if (field.format !== 'dropdown-list' || field.source !== 'Manual' || field.multichoice
-      || !Array.isArray(field.selected) || field.selected.length !== 1) return field;
-  const choice = field.selected[0];
-  const value = typeof choice === 'string' ? choice : choice?.value;
-  return field.options?.some(option => option.value === value) ? { ...field, value } : field;
+  const option = manualOption(field, field.selected);
+  return option ? { ...field, value: option.value } : field;
 }
 
 // Public previews read field.value; the merchant picker reopens from selected.

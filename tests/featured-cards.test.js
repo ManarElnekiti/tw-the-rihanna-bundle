@@ -34,20 +34,54 @@ test('each card uses the same bilingual content across live, nested and saved co
   assert.equal(readCards([{ title: 'Cleared', url: base + 'redirect/products/null' }], 'en', base)[0].href, '');
 });
 
-test('all seven layouts use the same collection and reveal only their supported rail controls', () => {
+test('only the three rail layouts honor a saved rail selection', () => {
   const field = id => definition.fields.find(f => f.id === id);
   const variants = field('preset').options.map(o => o.value);
   assert.equal(variants.length, 7);
   for (const preset of variants) {
     const eligible = ['compact-media', 'portrait-collection', 'landscape-overlay'].includes(preset);
     assert.deepEqual(cardLayout({ preset: [{ value: preset }], display_mode: 'rail' }, 6), { preset, rail: eligible });
-    assert.equal(field('display_mode').conditions.some(c => c.value === preset), !eligible);
     assert.equal(cardLayout({ preset, display_mode: 'fixed' }, 8).rail, false);
   }
   assert.deepEqual(cardLayout({ preset: 'mosaic', display_mode: 'rail' }, 5), { preset: 'compact-media', rail: false });
   assert.equal(cardLayout({ display_mode: 'rail' }, 1).rail, false);
   assert.equal(field('autoplay').value, false);
-  for (const f of definition.fields.filter(f => f.format === 'dropdown-list')) assert.equal(f.value, f.selected[0].value);
+  for (const id of ['mobile_cards', 'autoplay']) {
+    assert.deepEqual(field(id).conditions, [{ id: 'display_mode', operation: '=', value: 'rail' }]);
+  }
+  for (const f of definition.fields.filter(f => f.type === 'items')) assert.equal(f.value, f.selected[0].value);
+});
+
+test('old card settings reopen with current Arabic labels and the saved layout and mobile choice', async () => {
+  const { name, fields } = definition;
+  const retired = ['eyebrow', 'section_link_color', 'section_icon_color'];
+  const oldChoice = { label: 'بطاقتان وربع', value: 'two', key: 'saved-key' };
+  const oldHint = 'يستخدم العنوان والأسئلة لون المتجر الأساسي. يمكنك اختيار لون مستقل لكلٍّ منهما.';
+  const saved = fields.map(f => {
+    if (f.id === 'preset') return { ...f, format: 'dropdown-list', selected: f.options.filter(o => o.value === 'landscape-overlay') };
+    if (f.id === 'mobile_cards') return { ...f, selected: [{ label: 'بطاقة وثلاثة أرباع', value: 'one' }] };
+    if (f.id === 'section_color_mode') return { ...f, description: oldHint };
+    return f;
+  }).concat(retired.map(id => ({ id, value: 'previous' })));
+  const key = 'form-builder::' + name, dataKey = 'form-builder::data_' + name;
+  const data = { ...Object.fromEntries(retired.map(id => [id, 'previous'])), mobile_cards: [oldChoice] };
+  const cache = new Map([[key, JSON.stringify(saved)], [dataKey, JSON.stringify(data)]]);
+  const storage = { getItem: id => cache.get(id), setItem: (id, value) => cache.set(id, value) };
+  const editor = { localStorage: storage, customComponentsRaw: { [name]: definition }, fetch: async (_, init) => JSON.parse(init.body) };
+  installTemplateSaveCompatibility(editor);
+  const reopened = JSON.parse(cache.get(key)), flat = JSON.parse(cache.get(dataKey));
+  const field = id => reopened.find(f => f.id === id);
+  assert.equal(field('center_header').label, 'توسيط المحتوى');
+  assert.equal(field('section_heading_color').label, 'لون العنوان');
+  assert.deepEqual(field('mobile_cards').options.map(o => o.label), ['بطاقة', 'بطاقتان']);
+  assert.deepEqual(field('mobile_cards').selected, [field('mobile_cards').options[1]]);
+  assert.deepEqual(flat.mobile_cards, field('mobile_cards').selected);
+  for (const id of retired) assert.ok(!field(id) && !(id in flat));
+  assert.ok(!cache.get(key).includes(oldHint));
+  assert.equal(field('preset').format, 'radio-list');
+  const template = await editor.fetch('/__salla_demo/templates', { method: 'POST',
+    body: JSON.stringify({ components: [{ name, fields: reopened }] }) });
+  assert.equal(template.components[0].fields.find(f => f.id === 'preset').value, 'landscape-overlay');
 });
 
 test('saving and reopening a named template retains reordered card media, translations, destinations and colors', async t => {

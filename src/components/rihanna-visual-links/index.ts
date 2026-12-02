@@ -46,18 +46,20 @@ export default class FeaturedCards extends RihannaSection<CardSettings> {
     const { preset, rail } = cardLayout(config, items.length);
     const title = translated(config.title, lang);
     const description = translated(config.description, lang);
-    const eyebrow = translated(config.eyebrow, lang);
     const words = labels[lang];
     const cards = items.map((card, i) => cardItem(card, words.open + ' ' + (i + 1)));
+    const { section_color_mode, section_heading_color, section_text_color, section_light_background } = config;
     return this.frame(html`<div class="featured" data-preset=${preset}
-      data-mini-columns=${selected(config.mini_horizontal_columns) || '4'} data-mobile=${selected(config.mobile_cards) || 'one'}
+      data-mini-columns=${preset === 'mini-horizontal-cards' ? selected(config.mini_horizontal_columns) || '4' : nothing}
+      data-mobile=${rail ? selected(config.mobile_cards) || 'one' : nothing}
       ?data-centered=${enabled(config.center_header ?? false)} style=${styleMap({ '--count': String(items.length) })}>
-      ${title || description || eyebrow ? html`<header>
-        ${eyebrow ? html`<span class="eyebrow">${eyebrow}</span>` : nothing}
+      ${title || description ? html`<header>
         ${title ? html`<h2>${title}</h2>` : nothing}
         ${description ? html`<p>${description}</p>` : nothing}
       </header>` : nothing}
       ${rail ? renderRail(this.rail, cards, 'featured-cards', words, enabled(config.autoplay ?? false)) : html`<ul class="cards">${cards}</ul>`}
-    </div>`, title || words.group, { fullWidth: true });
+    </div>`, title || words.group, {
+      fullWidth: true, design: { section_color_mode, section_heading_color, section_text_color, section_light_background },
+    });
   }
 }

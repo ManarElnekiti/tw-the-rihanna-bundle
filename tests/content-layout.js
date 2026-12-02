@@ -13,8 +13,13 @@ export async function checkContentLayouts() {
     await faq.updateComplete;
     for (const preset of ['compact-media', 'portrait-collection', 'landscape-overlay', 'editorial-list',
       'editorial-landscape', 'mosaic', 'mini-horizontal-cards']) {
-      cards.config = { preset, links, surface: 'glass' };
+      cards.config = { preset, links, surface: 'glass', display_mode: 'rail', autoplay: true, mobile_cards: 'two' };
       await cards.updateComplete;
+      const rail = ['compact-media', 'portrait-collection', 'landscape-overlay'].includes(preset);
+      if (!!cards.shadowRoot.querySelector('.rb-slider') !== rail ||
+          !!cards.shadowRoot.querySelector('[data-mobile="two"]') !== rail) {
+        throw new Error('Unexpected rail settings for ' + preset);
+      }
       for (const host of [faq, cards]) {
         const section = host.shadowRoot.querySelector('section');
         if (section.hasAttribute('data-glass') || section.querySelector('.inner')) throw new Error('Unexpected outer panel');

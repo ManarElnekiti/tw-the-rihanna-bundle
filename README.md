@@ -41,11 +41,13 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | بطاقــات مميزة · `rihanna-visual-links` | Two to eight cards with bilingual copy, an optional image, link label and destination. Seven card layouts share the same collection. |
 
 In **بطاقــات مميزة → البطاقات**, add your cards, then choose **تنسيق البطاقات**.
-Compact, portrait and landscape cards support both a fixed grid and **شريط متحرك**.
-The rail supports swiping, keyboard navigation, two mobile densities and optional autoplay.
+The four-across compact and portrait layouts and the three-across landscape layout offer **طريقة العرض**.
+Choosing **شريط متحرك** reveals **عرض البطاقات على الجوال** and **تشغيل الشريط تلقائياً**.
+The mobile options **بطاقة** and **بطاقتان** both show a preview of the next card.
+**توسيط المحتوى** centers the section heading, description and incomplete rows in a fixed grid.
 Mosaic uses six or eight cards and falls back to the compact grid for other counts.
 Linked cards have one focusable destination. A card with no destination displays as content.
-Image cards place their title, description and link over a dark fade at the bottom of the photo.
+Image cards place their title, description and link over a soft fade at the bottom of the photo.
 Mini horizontal cards place the text beside the thumbnail. Cards without an image use the section text colors.
 
 The FAQ stays hidden until at least one complete question and answer is available.
