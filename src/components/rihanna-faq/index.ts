@@ -80,6 +80,6 @@ export default class RihannaFaq extends RihannaSection<FaqSettings> {
       </header>` : nothing}
       ${keyed(JSON.stringify([layout, openFirst, items.map(item => item.question)]), html`
         <div class="questions">${columns.map(column => html`<div class="column">${column}</div>`)}</div>`)}
-    </div>`, title || (this.language === 'ar' ? 'الأسئلة الشائعة' : 'Frequently asked questions'), { ...config, surface: 'glass' });
+    </div>`, title || (this.language === 'ar' ? 'الأسئلة الشائعة' : 'Frequently asked questions'), { fullWidth: true });
   }
 }

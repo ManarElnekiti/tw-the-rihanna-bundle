@@ -45,13 +45,15 @@ Compact, portrait and landscape cards support both a fixed grid and **شريط �
 The rail supports swiping, keyboard navigation, two mobile densities and optional autoplay.
 Mosaic uses six or eight cards and falls back to the compact grid for other counts.
 Linked cards have one focusable destination. A card with no destination displays as content.
+Image cards place their title, description and link over a dark fade at the bottom of the photo.
+Mini horizontal cards place the text beside the thumbnail. Cards without an image use the section text colors.
 
 The FAQ stays hidden until at least one complete question and answer is available.
-Add your questions in **الأسئلة**. Question rows have a flat fill and a fine border. In dark mode their charcoal fill sits above the darker inset container.
+Add your questions in **الأسئلة**. Question rows have a flat fill and a fine border.
 
 Page Start and Page End offer **المظهر**. **كامل الصفحة** colors the full section.
-The FAQ always uses **حاوية زجاجية**. In light mode, this appearance keeps the
-outer background white and applies the chosen light background color inside the container.
+FAQ and Featured Cards span the available section width with responsive side spacing.
+Their **خلفية القسم** picker colors the full section in light mode. Dark mode uses Rihanna charcoal.
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
 logo upload. Dark mode falls back to the store logo if the upload is empty or

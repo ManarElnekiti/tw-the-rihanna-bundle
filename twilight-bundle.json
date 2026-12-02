@@ -323,7 +323,7 @@
           "format": "color",
           "inputType": "color",
           "icon": "sicon-color-palette",
-          "label": "خلفية القسم في الوضع الفاتح",
+          "label": "خلفية القسم",
           "required": false,
           "value": "#ffffff",
           "conditions": [
@@ -945,7 +945,7 @@
           "format": "color",
           "inputType": "color",
           "icon": "sicon-color-palette",
-          "label": "خلفية القسم في الوضع الفاتح",
+          "label": "خلفية القسم",
           "required": false,
           "value": "#ffffff",
           "conditions": [
@@ -1127,7 +1127,6 @@
           "label": "رابط الزر",
           "required": true,
           "value": null,
-          "description": "اختر وجهة من المتجر أو رابطًا مخصصًا. يظهر الزر عند إضافة نصه ووجهته.",
           "source": "custom",
           "searchable": true,
           "sources": [
@@ -1251,8 +1250,7 @@
               "key": "rihanna-faq-palette-auto"
             }
           ],
-          "value": "auto",
-          "description": "يستخدم العنوان والأسئلة لون المتجر الأساسي. يمكنك اختيار لون مستقل لكلٍّ منهما."
+          "value": "auto"
         },
         {
           "id": "section_heading_color",
@@ -1345,7 +1343,7 @@
           "format": "color",
           "inputType": "color",
           "icon": "sicon-color-palette",
-          "label": "خلفية القسم في الوضع الفاتح",
+          "label": "خلفية القسم",
           "required": false,
           "value": "#ffffff",
           "conditions": [
@@ -1802,8 +1800,7 @@
               "key": "rihanna-cards-palette-auto"
             }
           ],
-          "value": "auto",
-          "description": "يستخدم العنوان والأسئلة لون المتجر الأساسي. يمكنك اختيار لون مستقل لكلٍّ منهما."
+          "value": "auto"
         },
         {
           "id": "section_heading_color",
@@ -1879,7 +1876,7 @@
           "format": "color",
           "inputType": "color",
           "icon": "sicon-color-palette",
-          "label": "خلفية القسم في الوضع الفاتح",
+          "label": "خلفية القسم",
           "required": false,
           "value": "#ffffff",
           "conditions": [

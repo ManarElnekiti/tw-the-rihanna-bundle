@@ -58,6 +58,6 @@ export default class FeaturedCards extends RihannaSection<CardSettings> {
         ${description ? html`<p>${description}</p>` : nothing}
       </header>` : nothing}
       ${rail ? renderRail(this.rail, cards, 'featured-cards', words, enabled(config.autoplay ?? false)) : html`<ul class="cards">${cards}</ul>`}
-    </div>`, title || words.group, { ...config, surface: 'glass' });
+    </div>`, title || words.group, { fullWidth: true });
   }
 }
