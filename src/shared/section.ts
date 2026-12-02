@@ -125,19 +125,20 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     }
     [data-glass] { padding-block: .5rem; }
     [data-glass][data-mode="light"] { background: transparent; }
-    [data-glass] .inner { padding-inline: clamp(.5rem, 2.5vw, 2rem); }
-    [data-glass] .inner, .glass-panel { border: 1px solid currentColor; border-radius: 1.25rem; }
-    [data-glass][data-mode="light"] .inner, [data-mode="light"] .glass-panel {
+    [data-glass] .inner {
+      padding-inline: clamp(.5rem, 2.5vw, 2rem); border: 1px solid currentColor; border-radius: 1.25rem;
+    }
+    [data-glass][data-mode="light"] .inner {
       border-color: color-mix(in srgb, var(--rb-heading) 18%, var(--rb-surface));
       background-color: var(--rb-surface);
     }
     @supports (backdrop-filter: blur(16px)) {
-      [data-glass][data-mode="light"] .inner, [data-mode="light"] .glass-panel {
+      [data-glass][data-mode="light"] .inner {
         background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-heading) 4%, transparent), transparent);
         backdrop-filter: blur(16px);
       }
     }
-    [data-glass][data-mode="dark"] .inner, [data-mode="dark"] .glass-panel {
+    [data-glass][data-mode="dark"] .inner {
       background: #1b1c21; border-color: rgb(0 0 0 / .28);
       box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
     }

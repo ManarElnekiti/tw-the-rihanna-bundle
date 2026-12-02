@@ -36,9 +36,10 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | الأسئلة الشائعة · `rihanna-faq` | Three to twelve bilingual questions, split/stack/two-column layouts, first-answer and heading alignment switches, and an optional contact button. |
 
 The FAQ stays hidden until at least one complete question and answer is available.
-Add your questions in **الأسئلة**. **خلفية القسم** offers transparent, solid and gradient
-surfaces. In light mode the gradient uses the section background and a subtle accent
-from the heading color. Dark mode follows the bundle's charcoal and inset surfaces.
+Add your questions in **الأسئلة**. In light mode, **حاوية زجاجية** sits on a white
+section. A custom light background colors the FAQ container in this layout, or
+the entire section in **كامل الصفحة**. Question rows have a flat fill and a fine
+border. In dark mode their charcoal fill sits above the darker inset container.
 
 All three sections offer **المظهر**. **كامل الصفحة** colors the full section.
 **حاوية زجاجية** applies the surface to the inner container.

@@ -38,13 +38,16 @@ test('a named FAQ template preserves both translations, its layout and explicit 
   const { fields, name } = manifest.components.find(component => component.name === 'rihanna-faq');
   const rows = [{ 'questions.question': { ar: 'كيف أتواصل؟', en: 'How can I get in touch?' },
     'questions.answer': { ar: 'عبر صفحة التواصل.', en: 'Use the contact page.' } }];
-  const values = { questions: rows, section_text_color: '#64304b', description: { ar: '', en: '' } };
+  const values = { questions: rows, section_text_color: '#64304b', section_light_background: '#f1eee8',
+    description: { ar: '', en: '' } };
   const configured = fields.map(field => {
     if (field.id === 'open_first') return { ...field, selected: false };
     if (field.id === 'preset') return { ...field, selected: field.options.filter(option => option.value === 'columns') };
     if (field.id in values) return { ...field, value: values[field.id] };
     return field;
   });
+  // A saved template from the first FAQ release can still contain this dropdown.
+  configured.push({ id: 'section_background_mode', format: 'dropdown-list', value: 'gradient' });
   const cache = new Map();
   const storage = { getItem: key => cache.get(key), setItem: (key, value) => cache.set(key, value) };
   const editor = { localStorage: storage, fetch: async (_url, init) => JSON.parse(init.body) };
@@ -63,4 +66,8 @@ test('a named FAQ template preserves both translations, its layout and explicit 
   assert.equal(reopened.open_first, false);
   assert.equal(reopened.preset, 'columns');
   assert.equal(reopened.section_text_color, '#64304b');
+  assert.equal(reopened.section_light_background, '#f1eee8');
+  assert.ok(!('section_background_mode' in reopened));
+  const schema = JSON.parse(storage.getItem('form-builder::' + name));
+  assert.ok(!schema.some(field => field.id === 'section_background_mode'));
 });

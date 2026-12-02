@@ -1120,39 +1120,6 @@
           "value": "glass"
         },
         {
-          "id": "section_background_mode",
-          "type": "items",
-          "format": "dropdown-list",
-          "label": "خلفية القسم",
-          "required": false,
-          "source": "Manual",
-          "selected": [
-            {
-              "label": "شفافة",
-              "value": "transparent",
-              "key": "rihanna-faq-background-transparent"
-            }
-          ],
-          "options": [
-            {
-              "label": "شفافة",
-              "value": "transparent",
-              "key": "rihanna-faq-background-transparent"
-            },
-            {
-              "label": "لون موحد",
-              "value": "solid",
-              "key": "rihanna-faq-background-solid"
-            },
-            {
-              "label": "تدرج لوني",
-              "value": "gradient",
-              "key": "rihanna-faq-background-gradient"
-            }
-          ],
-          "value": "transparent"
-        },
-        {
           "id": "show_button",
           "type": "boolean",
           "format": "switch",
@@ -1381,8 +1348,7 @@
               "operation": "=",
               "value": "custom"
             }
-          ],
-          "description": "يُستخدم مع الخلفية الموحّدة أو المتدرّجة."
+          ]
         }
       ]
     }
