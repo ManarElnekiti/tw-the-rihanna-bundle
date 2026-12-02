@@ -15,7 +15,11 @@ export function selected(input?: Choice) {
 
 export function translated(input: Translation | undefined, lang: Language) {
   if (typeof input === 'string') return input.trim();
-  return input?.[lang]?.trim() || input?.[lang === 'ar' ? 'en' : 'ar']?.trim() || '';
+  for (const locale of [lang, lang === 'ar' ? 'en' : 'ar'] as const) {
+    const value = input?.[locale];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return '';
 }
 
 export interface ActionSettings {

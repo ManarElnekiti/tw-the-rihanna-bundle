@@ -105,11 +105,11 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
   }
 
-  protected frame(content: unknown, label: string) {
+  protected frame(content: unknown, label: string, design: SectionDesign | undefined = this.config) {
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
-      aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${selected(this.config?.surface) === 'glass'}
-      ?data-outline=${selected(this.config?.section_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, this.config))}>
+      aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${selected(design?.surface) === 'glass'}
+      ?data-outline=${selected(design?.section_button_style) === 'outlined'}
+      style=${styleMap(designTokens(this, this.dark, design))}>
       <div class="inner">${content}</div>
     </section>`;
   }
@@ -124,17 +124,17 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       overflow-wrap: anywhere;
     }
     [data-glass] { padding-block: .5rem; }
-    [data-glass][data-mode="light"] { background: transparent; }
+    [data-glass][data-mode="light"] { background-color: #fff; }
     [data-glass] .inner {
-      border: 1px solid currentColor; border-radius: 1.25rem; padding-inline: clamp(.5rem, 2.5vw, 2rem);
+      padding-inline: clamp(.5rem, 2.5vw, 2rem); border: 1px solid currentColor; border-radius: 1.25rem;
     }
     [data-glass][data-mode="light"] .inner {
-      border-color: color-mix(in srgb, var(--rb-heading) 18%, var(--rb-surface));
+      border-color: color-mix(in srgb, var(--rb-accent) 18%, var(--rb-surface));
       background-color: var(--rb-surface);
     }
     @supports (backdrop-filter: blur(16px)) {
       [data-glass][data-mode="light"] .inner {
-        background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-heading) 4%, transparent), transparent);
+        background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-accent) 4%, transparent), transparent);
         backdrop-filter: blur(16px);
       }
     }
@@ -153,7 +153,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     [data-outline] .action { color: var(--rb-outline); background: var(--rb-surface); }
     :is(a, button):focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 3px; }
     @media (hover: hover) {
-      .action:hover { box-shadow: 0 2px 5px color-mix(in srgb, var(--rb-heading) 22%, transparent); }
+      .action:hover { box-shadow: 0 2px 5px color-mix(in srgb, var(--rb-accent) 22%, transparent); }
       @media (prefers-reduced-motion: no-preference) {
         .action { transition: transform .16s ease, box-shadow .16s ease; }
         .action:hover { transform: translateY(-2px); }

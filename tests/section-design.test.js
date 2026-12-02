@@ -45,6 +45,30 @@ test('custom colors are scoped to the instance and readable in dark mode', () =>
   assert.equal(designTokens(host, false, { ...settings, section_button_color: 'invalid' })['--rb-button'], '#226655');
 });
 
+test('saved charcoal-gray copy becomes off-white in dark mode and restores on returning to light', () => {
+  const host = hostWith();
+  const settings = { section_color_mode: 'custom', section_text_color: '#585961', section_button_color: '#a14f36' };
+  const light = designTokens(host, false, settings);
+  const dark = designTokens(host, true, settings);
+  assert.equal(light['--rb-copy'], '#585961');
+  assert.equal(dark['--rb-copy'], '#dededf');
+  assert.equal(dark['--rb-button'], light['--rb-button']);
+  assert.deepEqual(designTokens(host, false, settings), light);
+});
+
+test('custom colors already bright enough for their role retain their hue in dark mode', () => {
+  const host = hostWith();
+  const settings = { section_color_mode: 'custom', section_heading_color: '#a5a5a5',
+    section_question_color: '#aa5555', section_link_color: '#c9b8ff', section_icon_color: '#765133',
+    section_text_color: '#fff0ee' };
+  const dark = designTokens(host, true, settings);
+  assert.equal(dark['--rb-copy'], settings.section_text_color);
+  assert.equal(dark['--rb-link'], settings.section_link_color);
+  assert.notEqual(dark['--rb-question'], settings.section_question_color);
+  assert.notEqual(dark['--rb-icon'], settings.section_icon_color);
+  assert.notEqual(dark['--rb-heading'], settings.section_heading_color);
+});
+
 test('the dark landing canvas follows navigation and the last visible section', async () => {
   const { DarkLandingCanvas } = await server.ssrLoadModule('/src/shared/landing-canvas.ts');
   const events = new Map();
@@ -70,4 +94,62 @@ test('the dark landing canvas follows navigation and the last visible section', 
   canvas.setSection(closing, false);
   assert.equal(style.isConnected, false);
   assert.equal(events.size, 0);
+});
+
+test('store colors separate headings, neutral copy, links and icons in each appearance', () => {
+  const store = hostWith({ '--color-primary': '#235739', '--color-secondary': '#7d4064', '--color-link': '#23438a' });
+  const ignored = { section_color_mode: 'auto', section_text_color: '#000000',
+    section_link_color: '#000000', section_icon_color: '#000000' };
+  const light = designTokens(store, false, ignored);
+  assert.equal(light['--rb-heading'], '#235739');
+  assert.equal(light['--rb-copy'], '#585961');
+  assert.equal(light['--rb-link'], '#23438a');
+  assert.equal(light['--rb-icon'], '#7d4064');
+  assert.equal(designTokens(store, true, ignored)['--rb-copy'], '#e2e1e5');
+  assert.equal(designTokens(hostWith({ '--color-secondary': '#7d4064' }), false)['--rb-link'], '#7d4064');
+  const primaryOnly = designTokens(hostWith({ '--color-primary': '#235739' }), false);
+  assert.equal(primaryOnly['--rb-link'], primaryOnly['--rb-heading']);
+  assert.equal(primaryOnly['--rb-icon'], primaryOnly['--rb-heading']);
+});
+
+test('custom paragraph, link and icon choices are independent of the heading and CTA', () => {
+  const store = hostWith({ '--color-primary': '#235739' });
+  const initial = { section_color_mode: 'custom', section_button_color: '#881c53' };
+  const roles = { section_text_color: '#38343b', section_link_color: '#35476e', section_icon_color: '#865723' };
+  for (const dark of [false, true]) {
+    const before = designTokens(store, dark, initial);
+    const after = designTokens(store, dark, { ...initial, ...roles });
+    for (const token of ['--rb-heading', '--rb-button', '--rb-on-button', '--rb-outline']) {
+      assert.equal(after[token], before[token]);
+    }
+    const tokens = ['--rb-copy', '--rb-link', '--rb-icon'];
+    for (const [index, [field, color]] of Object.entries(roles).entries()) {
+      const oneChange = designTokens(store, dark, { ...initial, [field]: color });
+      for (const token of tokens) {
+        assert.equal(oneChange[token], token === tokens[index] ? after[token] : before[token]);
+      }
+      if (!dark) assert.equal(oneChange[tokens[index]], color);
+    }
+  }
+});
+
+test('FAQ heading and question colors can each override the primary independently', () => {
+  const store = hostWith({ '--color-primary': '#235739' });
+  const heading = { section_heading_color: '#743254' };
+  const question = { section_question_color: '#3e4978' };
+  for (const dark of [false, true]) {
+    const defaults = designTokens(store, dark);
+    const palette = settings => designTokens(store, dark, { section_color_mode: 'custom', ...settings });
+    assert.deepEqual(designTokens(store, dark, { section_color_mode: 'auto', ...heading, ...question }), defaults);
+    assert.deepEqual(palette({ section_heading_color: null, section_question_color: '' }), defaults);
+    assert.deepEqual(palette({ ...heading, ...question }), {
+      ...defaults, '--rb-heading': palette(heading)['--rb-heading'], '--rb-question': palette(question)['--rb-question'],
+    });
+    assert.equal(palette(heading)['--rb-question'], defaults['--rb-accent']);
+    assert.equal(palette(question)['--rb-heading'], defaults['--rb-accent']);
+    if (!dark) {
+      assert.equal(palette(heading)['--rb-heading'], heading.section_heading_color);
+      assert.equal(palette(question)['--rb-question'], question.section_question_color);
+    }
+  }
 });

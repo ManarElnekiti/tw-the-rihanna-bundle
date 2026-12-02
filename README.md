@@ -15,23 +15,36 @@ Vite opens the Salla local editor. If it does not open automatically, append
 `/node_modules/.salla-temp/index.html` to the local URL printed by Vite.
 The editor also loads Salla-hosted preview and form assets.
 
-Open the settings gear beside **بداية الصفحة** or **نهاية الصفحة**. In **ألوان القسم**,
-**ألوان المتجر** uses the store primary color for accents and the CTA. **ألوان مخصصة**
-reveals the text (including opening icons), button, and light section background pickers.
+Open the settings gear beside **بداية الصفحة**, **نهاية الصفحة**, or **الأسئلة الشائعة**. Under **ألوان القسم → ألوان المتجر**, the FAQ heading and questions follow the store primary color.
+**ألوان المتجر** gives paragraphs and FAQ answers neutral gray in light mode and
+off-white in dark mode. Footer links follow the host link color and icons follow
+the store secondary color. Without a host link color, footer links use the secondary
+color too. The primary color provides the fallback for stores with a single accent.
+
+**ألوان مخصصة** shows only the color roles each section uses. Page Start has
+an icon picker, Page End has paragraph, link and icon pickers, and FAQ has
+separate heading (**لون عنوان القسم**), question (**لون الأسئلة**), paragraph/answer,
+and disclosure icon pickers. An untouched heading or question picker uses the store
+primary. The native color input can display a black swatch while its saved value
+is empty. The CTA and background have their own controls.
+In dark mode, dark custom paragraph and answer colors become pale tints of the selected color.
+Headings, questions, links and icons also lighten when needed. Switching back restores the light palette.
 Each instance also has its own **نمط الزر** for a filled or outlined CTA.
-In the opening section, turning off **إظهار الزر** also hides its color picker
-and preserves the selected color. The palette condition is native. A CSS rule
-scoped to the opening’s settings form handles the switch because the current
-form builder evaluates conditions from separate fields independently.
+Turning off the CTA in Page Start or FAQ also hides its color picker and preserves its saved color.
 Save with **حفظ التغييرات**. A CTA needs both a label and a destination.
 
 | Section | Merchant settings |
 |---|---|
 | بداية الصفحة · `rihanna-page-start` | Regular and dark logos at the start or center, optional CTA, language and appearance controls, and section colors. An empty logo upload falls back to the store logo. |
 | نهاية الصفحة · `rihanna-page-end` | Optional store logo, short bilingual message, one campaign button, up to three important links and one store contact. Each instance has its own colors. |
+| الأسئلة الشائعة · `rihanna-faq` | Three to twelve bilingual questions, split/stack/two-column layouts, first-answer and heading alignment switches, and an optional contact button. |
 
-Both sections offer **المظهر**. **كامل الصفحة** colors the full section.
-**حاوية زجاجية** applies the surface to the inner container.
+The FAQ stays hidden until at least one complete question and answer is available.
+Add your questions in **الأسئلة**. Question rows have a flat fill and a fine border. In dark mode their charcoal fill sits above the darker inset container.
+
+Page Start and Page End offer **المظهر**. **كامل الصفحة** colors the full section.
+The FAQ always uses **حاوية زجاجية**. In light mode, this appearance keeps the
+outer background white and applies the chosen light background color inside the container.
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
 logo upload. Dark mode falls back to the store logo if the upload is empty or
