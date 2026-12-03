@@ -49,6 +49,52 @@ export function actionUrl(value: unknown, base: string) {
   return webUrl(value, base);
 }
 
+const record = (value: unknown): Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+
+// Live, saved-template and nested rows all expose the same merchant fields.
+export function collectionRowFields(collection: unknown, name: string) {
+  const rows = Array.isArray(collection) ? collection : record(collection)[name];
+  if (!Array.isArray(rows)) return [];
+  return rows.map(raw => {
+    const row = record(raw);
+    const nested = record(row[name]);
+    return (key: string) => row[key] ?? row[name + '.' + key] ?? nested[key];
+  });
+}
+
+export function collectionImage(media: unknown, lang: Language, base: string) {
+  const obj = record(media);
+  const src = typeof media === 'string' ? media : obj.url || obj.src || obj.original;
+  return {
+    src: typeof src === 'string' && !src.trim().startsWith('#') ? webUrl(src, base) : '',
+    alt: translated(obj.alt as Translation | undefined, lang),
+  };
+}
+
+function firstValue(value: unknown) {
+  const item = Array.isArray(value) ? value[0] : value;
+  return record(item).value ?? item;
+}
+
+export function collectionDestination(raw: unknown, type: unknown, base: string) {
+  // Live renders supply the URL. Saved template rows may still contain the native picker selection.
+  const source = firstValue(type);
+  let value = firstValue(record(raw).url ?? raw);
+  if (source === 'offers_link' || source === 'brands_link' || source === 'blog_link') {
+    return actionUrl(source.replace('_link', ''), base);
+  }
+  if (source && source !== 'custom') {
+    if (typeof source !== 'string' || !['products', 'categories', 'brands', 'pages', 'blog_articles', 'blog_categories'].includes(source)) return '';
+    if ((typeof value === 'string' || typeof value === 'number') && /^[a-zA-Z0-9_-]+$/.test(String(value))) {
+      value = 'redirect/' + source + '/' + value;
+    }
+  }
+  const url = actionUrl(value, base);
+  // The preview SDK can resolve a cleared native picker to an empty redirect.
+  return /\/redirect\/[a-z_]+\/(?:null|undefined)?\/?(?:[?#].*)?$/i.test(url) ? '' : url;
+}
+
 export type LogoImage = string | { url?: string; original?: string };
 
 export function logoUrl(input: LogoImage | undefined, base: string) {

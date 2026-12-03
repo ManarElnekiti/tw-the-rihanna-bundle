@@ -41,4 +41,37 @@ export async function checkContentLayouts() {
     faq.remove();
     cards.remove();
   }
+  await checkHeroLayout();
+}
+
+async function checkHeroLayout() {
+  const { default: HeroBanner } = await import('../src/components/rihanna-hero-banner/index.ts');
+  const hero = new HeroBanner();
+  const first = { title: 'First offer', image: '/assets/previews/rihanna-page-end.webp' };
+  hero.config = { slides: [first] };
+  document.body.append(hero);
+  try {
+    await hero.updateComplete;
+    const root = hero.shadowRoot;
+    if (root.querySelector('.controls')) throw new Error('A single banner should be static');
+    hero.config = { slides: [first, { title: 'Short text-only slide' }, { image: '/assets/previews/rihanna-page-start.webp' }] };
+    await hero.updateComplete;
+    const next = root.querySelector('[data-step="next"]');
+    const position = next.getBoundingClientRect();
+    for (let i = 1; i <= 3; i++) {
+      next.click();
+      await hero.updateComplete;
+      const slides = [...root.querySelectorAll('.slide')];
+      if (slides.findIndex(slide => !slide.inert) !== i % 3 || slides.filter(slide => !slide.inert).length !== 1) {
+        throw new Error('Expected one active slide and wrapping navigation');
+      }
+      if (root.querySelector('.slide[inert] img')) throw new Error('An inactive banner loaded its artwork');
+      const rect = next.getBoundingClientRect();
+      if (Math.abs(rect.top - position.top) > 1 || Math.abs(rect.left - position.left) > 1) {
+        throw new Error('The hero controls moved between slides');
+      }
+    }
+  } finally {
+    hero.remove();
+  }
 }

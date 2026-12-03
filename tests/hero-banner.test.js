@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'vite';
+import { installTemplateSaveCompatibility } from '../preview/template-save.js';
+
+const base = 'https://merchant.example/';
+let definition, readSlides, server;
+before(async () => {
+  const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
+  definition = manifest.components.find(component => component.name === 'rihanna-hero-banner');
+  server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, ws: false, hmr: false, watch: null } });
+  ({ readSlides } = await server.ssrLoadModule('/src/components/rihanna-hero-banner/settings.ts'));
+});
+after(() => server?.close());
+
+test('a new banner opens with one editable row, no sample offer and rotation off', () => {
+  const field = id => definition.fields.find(f => f.id === id);
+  const slides = field('slides');
+  assert.equal(slides.minLength, 1);
+  assert.equal(slides.maxLength, 5);
+  assert.equal(slides.value.length, 1);
+  assert.deepEqual(readSlides(slides.value, 'en', base), []);
+  assert.equal(field('autoplay').value, false);
+  const rows = [null, { cta_label: 'Buy' }, { url: '/shop' }, { image: '#', mobile_image: 'javascript:void(0)' },
+    ...Array.from({ length: 6 }, (_, i) => ({ title: String(i) }))];
+  assert.deepEqual(readSlides(rows, 'en', base).map(s => s.title), ['0', '1', '2', '3', '4']);
+});
+
+test('mobile-only images, localized copy and optional buttons survive every supported row shape', () => {
+  const fields = { mobile_image: { url: '/mobile.webp', alt: { ar: 'عطر', en: 'Fragrance' } },
+    title: { ar: 'عطر جديد', en: 'New fragrance' }, description: { ar: 'إصدار محدود' },
+    cta_label: { ar: 'تسوق الآن', en: 'Shop now' }, url: '/offers' };
+  const prefixed = Object.fromEntries(Object.entries(fields).map(([k, v]) => ['slides.' + k, v]));
+  for (const rows of [[fields], [prefixed], { slides: [{ slides: fields }] }]) {
+    const [slide] = readSlides(rows, 'en', base);
+    assert.equal(slide.image, base + 'mobile.webp');
+    assert.equal(slide.mobileImage, slide.image);
+    assert.equal(slide.title, 'New fragrance');
+    assert.equal(slide.alt, 'Fragrance');
+    assert.equal(slide.description, 'إصدار محدود');
+    assert.deepEqual(slide.action, { label: 'Shop now', href: base + 'offers' });
+    assert.equal(readSlides(rows, 'ar', base)[0].action.label, 'تسوق الآن');
+  }
+  assert.equal(readSlides([{ ...fields, url: 'javascript:void(0)' }], 'en', base)[0].action, undefined);
+});
+
+test('saving a banner template preserves each slide’s image and native destination on reopen', async t => {
+  const previous = globalThis.window;
+  globalThis.window = { Salla: { url: { get: p => base + 'ar/' + p } } };
+  t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+  const rows = [
+    { 'slides.title': 'First', 'slides.image': '/first.webp', 'slides.mobile_image': '/mobile.webp',
+      'slides.cta_label': 'Shop', 'slides.url__type': [{ value: 'products' }], 'slides.url': [{ label: 'Perfume', value: 73 }] },
+    { 'slides.title': 'Second', 'slides.cta_label': 'Quote', 'slides.url__type': [{ value: 'custom' }], 'slides.url': '/quote' },
+  ];
+  const storage = new Map([['form-builder::data_' + definition.name, JSON.stringify({ slides: rows, autoplay: false })]]);
+  const editor = { localStorage: { getItem: k => storage.get(k) }, fetch: async (_, options) => JSON.parse(options.body) };
+  installTemplateSaveCompatibility(editor);
+  const saved = await editor.fetch('/__salla_demo/templates', { method: 'POST', body: JSON.stringify({ components: [definition] }) });
+  const savedRows = saved.components[0].fields.find(f => f.id === 'slides').value;
+  assert.deepEqual(savedRows.map(row => row['slides.url__type']), ['products', 'custom']);
+  const slides = readSlides(savedRows, 'en', base);
+  assert.deepEqual(slides.map(s => s.action.href), [base + 'ar/redirect/products/73', base + 'quote']);
+  assert.equal(slides[0].image, base + 'first.webp');
+  assert.equal(slides[0].mobileImage, base + 'mobile.webp');
+});

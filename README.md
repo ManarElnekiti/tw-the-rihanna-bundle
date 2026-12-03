@@ -39,6 +39,12 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | نهاية الصفحة · `rihanna-page-end` | Optional store logo, short bilingual message, one campaign button, up to three important links and one store contact. Each instance has its own colors. |
 | الأسئلة الشائعة · `rihanna-faq` | Three to twelve bilingual questions, split/stack/two-column layouts, first-answer and heading alignment switches, and an optional contact button. |
 | بطاقــات مميزة · `rihanna-visual-links` | Two to eight cards with bilingual copy, an optional image, link label and destination. Seven card layouts share the same collection. |
+| بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
+
+In **بانر رئيسي → الشرائح**, fill the first row to create a static banner.
+Add a second slide with content to enable arrows and swipe. Set both **نص الزر** and
+**رابط الزر** on a slide to show its button. Autoplay is off by default.
+When enabled, shoppers can pause rotation, and reduced-motion preferences keep navigation manual.
 
 In **بطاقــات مميزة → البطاقات**, add your cards, then choose **تنسيق البطاقات**.
 The four-across compact and portrait layouts and the three-across landscape layout offer **طريقة العرض**.
