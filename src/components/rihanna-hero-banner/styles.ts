@@ -5,11 +5,12 @@ export const heroStyles = css`
   section { padding: 0; background: transparent; }
   section:has(> [data-width="contained"]) {
     padding: clamp(.5rem, 1.5cqi, 1.25rem) clamp(.875rem, 4cqi, 3rem);
+    background: var(--rb-surface);
   }
+  section[data-mode="light"]:has(> [data-width="contained"]) { background: #fff; }
   .hero {
     --gutter: clamp(1.25rem, 5cqi, 5rem);
     --content-start: max(var(--gutter), calc((100% - 84rem) / 2));
-    --copy-width: min(39%, 38rem);
     position: relative; background: var(--rb-surface);
   }
   .hero[data-width="contained"] {
@@ -27,32 +28,36 @@ export const heroStyles = css`
   [data-hero-carousel] [data-hero-viewport] { touch-action: pan-y pinch-zoom; }
   .hero:focus-visible { outline: 2px solid var(--rb-outline); outline-offset: -3px; }
   .media { position: absolute; inset: 0; display: block; }
-  .media img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-  [data-layout="separate"] .slide:has(.copy) .media {
-    inset-inline-start: calc(var(--content-start) + var(--copy-width));
-    mask-image: linear-gradient(var(--fade-angle, 90deg), transparent, black min(10cqi, 9rem));
+  .media img {
+    position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%;
+    object-fit: cover; object-position: var(--image-focus, center) center;
   }
-  [dir="rtl"] .media { --fade-angle: 270deg; }
+  .slide[data-focus="left"] { --image-focus: left; }
+  .slide[data-focus="right"] { --image-focus: right; }
+  [data-shade="soft"] { --shade-leading: .25; --shade-edge: .06; --shade-bottom: .22; }
+  [data-shade="strong"] { --shade-leading: .58; --shade-edge: .20; --shade-bottom: .48; }
+  [dir="rtl"] { --shade-angle: 270deg; }
+  [data-layout="overlay"]:not([data-shade="none"]) .slide:has(.copy) picture.media::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(var(--shade-angle, 90deg), rgb(0 0 0 / var(--shade-leading, .40)), rgb(0 0 0 / var(--shade-edge, .12)) 54%, transparent 82%),
+      linear-gradient(180deg, rgb(0 0 0 / .12), transparent 42%, rgb(0 0 0 / var(--shade-bottom, .34)));
+  }
 
   .copy {
     position: relative; display: grid; justify-items: start; gap: clamp(.75rem, 1.6cqi, 1.5rem);
-    inline-size: var(--copy-width); min-inline-size: 0; margin-inline-start: var(--content-start);
+    min-inline-size: 0; margin-inline: var(--content-start);
     margin-block: clamp(3.25rem, 7cqi, 7rem);
     text-align: start; overflow-wrap: anywhere;
   }
   .slide:not(:has(.media)) { min-block-size: clamp(14rem, 28cqi, 28rem); }
-  .slide:not(:has(.media)) .copy { inline-size: min(calc(100% - 2 * var(--content-start)), 52rem); }
+  .slide:not(:has(.media)) .copy { max-inline-size: 52rem; }
   .hero[data-hero-carousel] .copy { margin-block-end: clamp(4.25rem, 7cqi, 7rem); }
   [data-layout="overlay"] .slide:has(.media) .copy {
-    isolation: isolate; inline-size: fit-content; max-inline-size: var(--copy-width);
+    max-inline-size: min(48%, 38rem);
+    --rb-heading: var(--hero-image-heading, #fff); --rb-copy: var(--hero-image-copy, rgb(255 255 255 / .82));
   }
-  /* Preserve the ink/surface contrast immediately behind the copy; feather only its edges. */
-  [data-layout="overlay"] .slide:has(.media) .copy::before {
-    --soft-edge: clamp(.65rem, 1.25cqi, 1.25rem);
-    content: ''; position: absolute; z-index: -1; pointer-events: none;
-    inset: calc(-3 * var(--soft-edge)); border-radius: calc(2 * var(--soft-edge));
-    background: var(--rb-surface); filter: blur(var(--soft-edge));
-  }
+  [data-layout="overlay"] .slide:has(.media) .copy :is(h2, p) { text-shadow: 0 4px 26px rgb(0 0 0 / .26); }
   .copy h2 {
     margin: 0; color: var(--rb-heading); font-size: clamp(2rem, 4.65cqi, 4.75rem);
     font-weight: 750; line-height: 1.18; text-wrap: balance;
@@ -64,8 +69,8 @@ export const heroStyles = css`
   }
   .copy .action { margin-block-start: .375rem; white-space: normal; }
 
-  .pagination, .rotation { position: absolute; z-index: 2; inset-block-end: clamp(.25rem, 1.25cqi, 1rem); }
   .pagination {
+    position: absolute; z-index: 2; inset-block-end: clamp(.25rem, 1.25cqi, 1rem);
     display: flex; align-items: center; inline-size: max-content;
     inset-inline: 0; margin-inline: auto;
   }
@@ -87,20 +92,27 @@ export const heroStyles = css`
   .page-dot[aria-current="true"] { inline-size: 62px; }
   .page-dot[aria-current="true"]::after { inline-size: 48px; background-color: var(--dot-active, var(--rb-icon)); }
   .page-dot:focus-visible { outline-offset: -3px; background: var(--rb-surface); }
-  .rotation { inset-inline-end: .75rem; }
   .sr-only {
     position: absolute; inline-size: 1px; block-size: 1px;
     overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 
+  @container (min-width: 768px) {
+    [data-layout="separate"] .slide:has(.media):has(.copy) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-layout="separate"] .slide:has(.copy) .media {
+      grid-area: 1 / 2; position: relative; inset: auto; align-self: stretch;
+    }
+    [data-layout="separate"] .slide:has(.media) .copy {
+      grid-area: 1 / 1; margin-inline: 0; padding-inline: var(--content-start) var(--gutter);
+    }
+  }
   @container (min-width: 1024px) {
     .hero[data-hero-carousel] { --content-start: max(4rem, var(--gutter), calc((100% - 84rem) / 2)); }
   }
-  @container (max-width: 767px) {
+  @container (width < 768px) {
     .slide { align-content: start; min-block-size: 0; }
     [data-layout="separate"] .slide:has(.copy) .media {
       position: relative; inset: auto; inline-size: 100%; aspect-ratio: 4 / 3;
-      max-block-size: 22rem; mask-image: none;
     }
     .slide:not(:has(.copy)) { min-block-size: min(75cqi, 22rem); }
     .slide:not(:has(.media)) { align-content: center; }
@@ -117,9 +129,5 @@ export const heroStyles = css`
       /* Stacked copy puts the dots on the section surface, below the artwork. */
       --dot-fill: initial; --dot-active: initial; --dot-edge: initial; --dot-shadow: initial;
     }
-  }
-  @container (max-width: 22rem) {
-    .rotation { inset-block: .5rem auto; inset-inline-end: .5rem; }
-    .hero:has(.rotation) .slide:not(:has(.media)) .copy { margin-block-start: 3.75rem; }
   }
 `;

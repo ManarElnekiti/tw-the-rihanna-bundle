@@ -1,18 +1,24 @@
 import { html, nothing, type PropertyValues } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import { sliderArrowStyles, sliderChevron } from '../../shared/rail-styles';
 import { RihannaSection } from '../../shared/section';
-import { enabled, type Language } from '../../shared/settings';
+import { enabled, selected, type Language } from '../../shared/settings';
 import { HeroCarousel } from './carousel';
 import { heroLayout, readSlides, type HeroSettings, type HeroSlide } from './settings';
 import { heroStyles } from './styles';
 
 const labels = {
   ar: { banner: 'بانر رئيسي', carousel: 'عرض شرائح', previous: 'الشريحة السابقة', next: 'الشريحة التالية',
-    play: 'تشغيل العرض التلقائي', pause: 'إيقاف العرض التلقائي', position: (n: string, total: string) => `الشريحة ${n} من ${total}` },
+    position: (n: string, total: string) => `الشريحة ${n} من ${total}` },
   en: { banner: 'Hero banner', carousel: 'Carousel', previous: 'Previous slide', next: 'Next slide',
-    play: 'Start automatic slide rotation', pause: 'Pause automatic slide rotation', position: (n: string, total: string) => `Slide ${n} of ${total}` },
+    position: (n: string, total: string) => `Slide ${n} of ${total}` },
 };
+
+// The photograph is the backdrop in overlay mode, so keep the merchant's chosen ink.
+function imageInk(color?: string | null) {
+  return color && CSS.supports('color', color) ? color : undefined;
+}
 
 export default class HeroBanner extends RihannaSection<HeroSettings> {
   static styles = [RihannaSection.styles, sliderArrowStyles, heroStyles];
@@ -55,35 +61,28 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
       const position = words.position((i + 1).toLocaleString(lang), total);
       return slides[i].title ? position + ' · ' + slides[i].title : position;
     };
-    const rotation = this.carousel;
     return html`
-      ${rotation.canRotate ? html`<button type="button" class="rotation rb-slider-arrow" data-hero-rotation aria-controls="hero-slides"
-        aria-label=${rotation.paused ? words.play : words.pause} @click=${rotation.toggleRotation}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-          <path d=${rotation.paused ? 'm8 5 11 7-11 7z' : 'M6 5h4v14H6zm8 0h4v14h-4z'} />
-        </svg>
-      </button>` : nothing}
       <div class="hero-arrows rb-slider-arrows">
         <button type="button" class="rb-slider-arrow" data-step="prev" aria-label=${words.previous}
           aria-controls="hero-slides" aria-disabled=${String(index === 0)}
-          @click=${() => rotation.move(-1)}>${sliderChevron}</button>
+          @click=${() => this.carousel.move(-1)}>${sliderChevron}</button>
         <button type="button" class="rb-slider-arrow" data-step="next" aria-label=${words.next}
           aria-controls="hero-slides" aria-disabled=${String(index === slides.length - 1)}
-          @click=${() => rotation.move(1)}>${sliderChevron}</button>
+          @click=${() => this.carousel.move(1)}>${sliderChevron}</button>
       </div>
       <div class="pagination">
         ${slides.map((_, i) => html`<button type="button" class="page-dot" aria-label=${description(i)}
           aria-current=${i === index ? 'true' : nothing} aria-controls="hero-slides"
-          @click=${() => rotation.goTo(i)}></button>`)}
+          @click=${() => this.carousel.goTo(i)}></button>`)}
       </div>
-      <span class="sr-only" aria-live=${rotation.canRotate && !rotation.paused ? 'off' : 'polite'}
+      <span class="sr-only" aria-live=${this.carousel.allowsAutoplay ? 'off' : 'polite'}
         aria-atomic="true">${description(index)}</span>`;
   }
 
   private renderSlide(slide: HeroSlide, active: boolean, first: boolean) {
     // Inactive copy reserves the tallest slide's space. Its artwork loads on selection.
     const hasMedia = this.available(slide.image) || this.available(slide.mobileImage);
-    return html`<div class="slide" ?data-hero-viewport=${active} ?inert=${!active}
+    return html`<div class="slide" data-focus=${slide.focus} ?data-hero-viewport=${active} ?inert=${!active}
       aria-hidden=${active ? nothing : 'true'}>
       ${active ? this.renderMedia(slide, first) : hasMedia ? html`<span class="media"></span>` : nothing}
       ${slide.title || slide.description || slide.action ? html`<div class="copy">
@@ -103,8 +102,13 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
     if (!slide) return nothing;
     const multiple = slides.length > 1;
     const words = labels[lang];
-    const { width, content } = heroLayout(this.config);
-    return this.frame(html`<div class="hero rb-slider-frame" data-width=${width} data-layout=${content}
+    const { width, content, shade } = heroLayout(this.config);
+    const custom = content === 'overlay' && selected(this.config?.section_color_mode) === 'custom' ? this.config : undefined;
+    return this.frame(html`<div class="hero rb-slider-frame" data-width=${width} data-layout=${content} data-shade=${shade}
+      style=${styleMap({
+        '--hero-image-heading': imageInk(custom?.section_heading_color),
+        '--hero-image-copy': imageInk(custom?.section_text_color),
+      })}
       ?data-hero-carousel=${multiple} tabindex=${multiple ? '0' : nothing}
       role=${multiple ? 'group' : nothing} aria-roledescription=${multiple ? words.carousel : nothing}
       aria-label=${multiple ? words.banner : nothing}>

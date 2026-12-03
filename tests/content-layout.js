@@ -53,12 +53,25 @@ async function checkHeroLayout() {
   try {
     await hero.updateComplete;
     const root = hero.shadowRoot;
-    if (root.querySelector('.pagination, .hero-arrows, .rotation')) throw new Error('A single banner should be static');
-    hero.config = { slides: [first, { title: 'Short text-only slide' }, { image: '/assets/previews/rihanna-page-start.webp' }] };
+    if (root.querySelector('button')) throw new Error('A single banner should be static');
+    hero.config = { width_mode: 'contained', content_layout: 'separate', autoplay: true,
+      slides: [first, { title: 'Short text-only slide' }, { image: '/assets/previews/rihanna-page-start.webp' }] };
     await hero.updateComplete;
     const next = root.querySelector('[data-step="next"]');
     const dots = [...root.querySelectorAll('.page-dot')];
     if (dots.length !== 3) throw new Error('Expected one page button per slide');
+    const arrows = root.querySelectorAll('.hero-arrows button');
+    if (arrows.length !== 2 || root.querySelectorAll('button').length !== dots.length + arrows.length) {
+      throw new Error('A rotating banner should expose only its arrows and page buttons');
+    }
+    if (hero.clientWidth >= 768) {
+      const active = root.querySelector('[data-hero-viewport]');
+      const photo = active.querySelector('.media').getBoundingClientRect();
+      const copy = active.querySelector('.copy').getBoundingClientRect();
+      if (Math.abs(copy.width - photo.width) > 1 || Math.min(copy.right, photo.right) - Math.max(copy.left, photo.left) > 1) {
+        throw new Error('Separate content and image should occupy two equal columns');
+      }
+    }
     const pagination = root.querySelector('.pagination');
     const position = pagination.getBoundingClientRect();
     for (const i of [2, 0, 1]) {

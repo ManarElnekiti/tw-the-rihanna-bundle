@@ -42,12 +42,15 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
 
 In **بانر رئيسي → الشرائح**, fill the first row to create a static banner.
-Use **عرض البانر** for full width or a centered container and **تنسيق المحتوى** to
-place the text over the image or in a separate area. Older templates keep the full-width, separate layout.
+Use **عرض البانر** for full width or a centered container. In **تنسيق المحتوى**, the split layout gives the image and text
+equal halves on larger screens and puts the image above the text on mobile. The overlay layout places the text on the
+photo and exposes **قوة التظليل فوق الصورة**, initially medium. Inside each slide, **موضع تركيز الصورة** sets the
+physical left, center, or right crop for both its desktop and mobile images.
 Add a second slide with content to enable centered pagination and swipe. On desktop, arrows appear
 halfway down the sides on hover or keyboard focus and stop at the first and last slides. Set both **نص الزر** and
 **رابط الزر** on a slide to show its button. Autoplay is off by default.
-When enabled, shoppers can pause rotation, and reduced-motion preferences keep navigation manual.
+When enabled, rotation pauses on hover and stops when the shopper taps the banner, focuses it, or navigates manually.
+Reduced-motion preferences keep navigation manual.
 
 In **بطاقــات مميزة → البطاقات**, add your cards, then choose **تنسيق البطاقات**.
 The four-across compact and portrait layouts and the three-across landscape layout offer **طريقة العرض**.

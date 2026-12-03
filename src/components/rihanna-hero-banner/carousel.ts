@@ -4,7 +4,7 @@ export class HeroCarousel implements ReactiveController {
   private index = 0;
   private count = 0;
   private autoplay = false;
-  paused = false;
+  private stoppedByVisitor = false;
 
   private group?: HTMLElement;
   private observingAutoplay = false;
@@ -16,22 +16,21 @@ export class HeroCarousel implements ReactiveController {
   private timer?: ReturnType<typeof setTimeout>;
   private touch?: { id: number; x: number; y: number };
   private suppressClick = false;
-  private rotationAtPointerDown?: boolean;
 
   constructor(private host: LitElement) {
     host.addController(this);
   }
 
   configure(count: number, autoplay: boolean) {
-    if (autoplay !== this.autoplay || count < 2) this.paused = false;
+    if (autoplay !== this.autoplay || count < 2) this.stoppedByVisitor = false;
     this.autoplay = autoplay;
     this.count = count;
     this.index = Math.min(this.index, Math.max(0, count - 1));
     return this.index;
   }
 
-  get canRotate() {
-    return this.count > 1 && this.autoplay && !this.motion?.matches;
+  get allowsAutoplay() {
+    return this.count > 1 && this.autoplay && !this.stoppedByVisitor && !this.motion?.matches;
   }
 
   hostConnected() {
@@ -70,17 +69,16 @@ export class HeroCarousel implements ReactiveController {
     }, { ...options, capture: true });
     this.observingAutoplay = this.autoplay;
     if (!this.autoplay) return;
-    if (group.matches(':focus-within')) this.pause();
+    if (group.matches(':focus-within')) this.stopAutoplay();
     this.hovering = group.matches(':hover') && !!group.ownerDocument.defaultView?.matchMedia('(hover: hover)').matches;
     group.addEventListener('pointerenter', event => {
       this.hovering = event.pointerType === 'mouse';
       this.schedule();
     }, options);
     group.addEventListener('pointerleave', () => { this.hovering = false; this.schedule(); }, options);
-    group.addEventListener('focusin', () => this.pause(), options);
+    group.addEventListener('focusin', this.stopAutoplay, options);
     this.host.ownerDocument.addEventListener('visibilitychange', this.schedule, options);
     this.motion?.addEventListener('change', () => {
-      if (group.matches(':focus-within')) this.pause();
       this.schedule();
       this.host.requestUpdate();
     }, options);
@@ -102,7 +100,6 @@ export class HeroCarousel implements ReactiveController {
     this.hovering = false;
     this.suppressClick = false;
     this.touch = undefined;
-    this.rotationAtPointerDown = undefined;
   }
 
   private schedule = () => {
@@ -115,24 +112,14 @@ export class HeroCarousel implements ReactiveController {
   };
 
   private shouldRotate() {
-    return this.group && this.inView && this.canRotate && !this.paused &&
+    return this.group && this.inView && this.allowsAutoplay &&
       !this.hovering && !this.host.ownerDocument.hidden;
   }
 
-  private pause() {
-    if (!this.canRotate || this.paused) return;
-    this.paused = true;
+  private stopAutoplay = () => {
+    if (!this.autoplay || this.stoppedByVisitor) return;
+    this.stoppedByVisitor = true;
     clearTimeout(this.timer);
-    this.host.requestUpdate();
-  }
-
-  toggleRotation = (event: MouseEvent) => {
-    if (!this.canRotate) return;
-    // Focusing the rotation button during a pointer click may already have paused it.
-    const wasPaused = event.detail > 0 ? this.rotationAtPointerDown ?? this.paused : this.paused;
-    this.rotationAtPointerDown = undefined;
-    this.paused = !wasPaused;
-    this.schedule();
     this.host.requestUpdate();
   };
 
@@ -146,8 +133,9 @@ export class HeroCarousel implements ReactiveController {
   }
 
   goTo(index: number) {
-    if (!Number.isInteger(index) || index < 0 || index >= this.count || index === this.index) return;
-    this.pause();
+    if (!Number.isInteger(index) || index < 0 || index >= this.count) return;
+    this.stopAutoplay();
+    if (index === this.index) return;
     if (this.group?.querySelector('[data-hero-viewport]:focus-within')) {
       this.group.focus({ preventScroll: true });
     }
@@ -170,11 +158,10 @@ export class HeroCarousel implements ReactiveController {
   private pointerdown = (event: PointerEvent) => {
     const target = event.target as Element;
     this.suppressClick = false;
-    this.rotationAtPointerDown = target.closest('[data-hero-rotation]') ? this.paused : undefined;
+    this.stopAutoplay();
     this.touch = undefined;
     if (event.isPrimary && event.pointerType !== 'mouse' && target.closest('[data-hero-viewport]')) {
       this.touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
-      this.pause();
     }
   };
 

@@ -8,18 +8,22 @@ export interface HeroSettings extends ActionSettings {
   autoplay?: Switch;
   width_mode?: Choice;
   content_layout?: Choice;
+  overlay_strength?: Choice;
 }
 
 export function heroLayout(settings?: HeroSettings) {
+  const shade = selected(settings?.overlay_strength);
   return {
     width: selected(settings?.width_mode) === 'contained' ? 'contained' : 'full',
     content: selected(settings?.content_layout) === 'overlay' ? 'overlay' : 'separate',
+    shade: shade === 'none' || shade === 'soft' || shade === 'strong' ? shade : 'medium',
   } as const;
 }
 
 export interface HeroSlide {
   image: string;
   mobileImage: string;
+  focus: 'left' | 'center' | 'right';
   alt: string;
   title: string;
   description: string;
@@ -32,6 +36,7 @@ export function readSlides(collection: unknown, lang: Language, base: string): H
     const text = (key: string) => translated(get(key) as Translation | undefined, lang);
     const desktop = collectionImage(get('image'), lang, base);
     const mobile = collectionImage(get('mobile_image'), lang, base);
+    const focus = selected(get('image_focus') as Choice | undefined);
     const title = text('title');
     const description = text('description');
     const label = text('cta_label');
@@ -40,7 +45,10 @@ export function readSlides(collection: unknown, lang: Language, base: string): H
     const image = desktop.src || mobile.src;
     if (image || title || description || action) {
       const alt = (desktop.src && desktop.alt) || (mobile.src && mobile.alt);
-      slides.push({ image, mobileImage: mobile.src, alt, title, description, action });
+      slides.push({
+        image, mobileImage: mobile.src, alt, title, description, action,
+        focus: focus === 'left' || focus === 'right' ? focus : 'center',
+      });
       if (slides.length === 5) break;
     }
   }
