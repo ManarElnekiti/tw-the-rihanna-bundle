@@ -6,6 +6,7 @@
   <output id="result">Running tests…</output>
   <script type="module">
     import { RihannaSection } from '../src/shared/section.ts';
+    import { checkContentLayouts } from './content-layout.js';
 
     class TestSection extends RihannaSection {
       render() {
@@ -49,6 +50,7 @@
       const retriedLogo = (await renderedSection()).querySelector('img');
       equal(retriedLogo?.getAttribute('src'), firstLogo.getAttribute('src'), 'Saving settings retries the store logo');
       equal(retriedLogo.closest('a'), null, 'Missing store homepage keeps the logo visible without a link');
+      await checkContentLayouts();
       result.textContent = 'Passed';
     } catch (error) {
       result.textContent = error.message;

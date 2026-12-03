@@ -1,17 +1,14 @@
-import { refreshEditorFields } from './editor-fields.js';
+import { collectionForEditor, manualOption, refreshEditorFields } from './editor-fields.js';
 
 // The 0.1.64 editor saves the chosen option in "selected", but reconstructs
 // component config from "value" when it opens a named template.
-function synchronizeSelection(field) {
+function synchronizeSelection(field, submitted) {
   if (field.format === 'switch' && typeof field.selected === 'boolean') {
     return { ...field, value: field.selected };
   }
 
-  if (field.format !== 'dropdown-list' || field.source !== 'Manual' || field.multichoice
-      || !Array.isArray(field.selected) || field.selected.length !== 1) return field;
-  const choice = field.selected[0];
-  const value = typeof choice === 'string' ? choice : choice?.value;
-  return field.options?.some(option => option.value === value) ? { ...field, value } : field;
+  const option = manualOption(field, submitted ?? field.selected ?? field.value);
+  return option ? { ...field, value: option.value, selected: [option] } : field;
 }
 
 // Public previews read field.value; the merchant picker reopens from selected.
@@ -31,11 +28,21 @@ function renderedStorePaths(editor, name) {
 
 export function installTemplateSaveCompatibility(editor) {
   refreshEditorFields(editor);
-  // The SDK writes both caches before it closes the settings drawer.
   editor.customElements?.whenDefined('salla-demo-layout').then(() => {
     const drawer = editor.document.getElementById('componentDrawer');
-    if (drawer) new MutationObserver(() => {
-      if (!drawer.classList.contains('active')) refreshEditorFields(editor);
+    if (!drawer) return;
+    let savedRadioForm;
+    editor.addEventListener('FormBuilder::form-builder-3::request-success', ({ detail }) => {
+      const name = detail?.['twilight-bundles-component-name'];
+      const fields = editor.customComponentsRaw?.[name]?.fields;
+      if (fields?.some(field => field.format === 'radio-list')) savedRadioForm = name;
+    });
+    new editor.MutationObserver(() => {
+      if (drawer.classList.contains('active')) return;
+      // The SDK has written both caches. Its mounted radio inputs lost their option keys during submission.
+      refreshEditorFields(editor);
+      if (savedRadioForm && drawer.currentComponent === savedRadioForm) drawer.currentComponent = null;
+      savedRadioForm = undefined;
     }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
   });
 
@@ -58,6 +65,7 @@ export function installTemplateSaveCompatibility(editor) {
       const data = JSON.parse(editor.localStorage?.getItem('form-builder::data_' + component.name) || '{}');
       const paths = renderedStorePaths(editor, component.name);
       component.fields = component.fields.map(field => {
+        if (field.type === 'collection') return collectionForEditor(field, data[field.id]);
         if (field.format === 'variable-list' && data[field.id + '__type']) {
           const type = data[field.id + '__type'];
           const source = Array.isArray(type) ? type[0]?.value : type;
@@ -65,7 +73,7 @@ export function installTemplateSaveCompatibility(editor) {
           const value = source === 'custom' ? raw : paths[field.id] || null;
           return { ...field, source, selected: raw, value };
         }
-        return synchronizeSelection(field);
+        return synchronizeSelection(field, data[field.id]);
       });
     }
     return originalFetch(resource, { ...init, body: JSON.stringify(template) });

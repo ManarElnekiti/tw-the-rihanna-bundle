@@ -15,7 +15,7 @@ Vite opens the Salla local editor. If it does not open automatically, append
 `/node_modules/.salla-temp/index.html` to the local URL printed by Vite.
 The editor also loads Salla-hosted preview and form assets.
 
-Open the settings gear beside **بداية الصفحة**, **نهاية الصفحة**, or **الأسئلة الشائعة**. Under **ألوان القسم → ألوان المتجر**, the FAQ heading and questions follow the store primary color.
+Open the settings gear beside the section. Under **ألوان القسم → ألوان المتجر**, FAQ headings and questions and Featured Cards headings follow the store primary color.
 **ألوان المتجر** gives paragraphs and FAQ answers neutral gray in light mode and
 off-white in dark mode. Footer links follow the host link color and icons follow
 the store secondary color. Without a host link color, footer links use the secondary
@@ -29,7 +29,7 @@ primary. The native color input can display a black swatch while its saved value
 is empty. The CTA and background have their own controls.
 In dark mode, dark custom paragraph and answer colors become pale tints of the selected color.
 Headings, questions, links and icons also lighten when needed. Switching back restores the light palette.
-Each instance also has its own **نمط الزر** for a filled or outlined CTA.
+Sections with a standalone CTA also offer **نمط الزر** for a filled or outlined button.
 Turning off the CTA in Page Start or FAQ also hides its color picker and preserves its saved color.
 Save with **حفظ التغييرات**. A CTA needs both a label and a destination.
 
@@ -38,13 +38,25 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | بداية الصفحة · `rihanna-page-start` | Regular and dark logos at the start or center, optional CTA, language and appearance controls, and section colors. An empty logo upload falls back to the store logo. |
 | نهاية الصفحة · `rihanna-page-end` | Optional store logo, short bilingual message, one campaign button, up to three important links and one store contact. Each instance has its own colors. |
 | الأسئلة الشائعة · `rihanna-faq` | Three to twelve bilingual questions, split/stack/two-column layouts, first-answer and heading alignment switches, and an optional contact button. |
+| بطاقــات مميزة · `rihanna-visual-links` | Two to eight cards with bilingual copy, an optional image, link label and destination. Seven card layouts share the same collection. |
+
+In **بطاقــات مميزة → البطاقات**, add your cards, then choose **تنسيق البطاقات**.
+The four-across compact and portrait layouts and the three-across landscape layout offer **طريقة العرض**.
+Choosing **شريط متحرك** reveals **عرض البطاقات على الجوال** and **تشغيل الشريط تلقائياً**.
+Autoplay pauses on hover and stops when a visitor touches the rail or moves keyboard focus into it.
+The mobile options **بطاقة** and **بطاقتان** both show a preview of the next card.
+**توسيط المحتوى** centers the section heading, description and incomplete rows in a fixed grid.
+Mosaic uses six or eight cards and falls back to the compact grid for other counts.
+Linked cards have one focusable destination. A card with no destination displays as content.
+Image cards place their title, description and link over a soft fade at the bottom of the photo.
+Mini horizontal cards place the text beside the thumbnail. Cards without an image use the section text colors.
 
 The FAQ stays hidden until at least one complete question and answer is available.
-Add your questions in **الأسئلة**. Question rows have a flat fill and a fine border. In dark mode their charcoal fill sits above the darker inset container.
+Add your questions in **الأسئلة**. Question rows have a flat fill and a fine border.
 
 Page Start and Page End offer **المظهر**. **كامل الصفحة** colors the full section.
-The FAQ always uses **حاوية زجاجية**. In light mode, this appearance keeps the
-outer background white and applies the chosen light background color inside the container.
+FAQ and Featured Cards span the available section width with responsive side spacing.
+Their **خلفية القسم** picker colors the full section in light mode. Dark mode uses Rihanna charcoal.
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
 logo upload. Dark mode falls back to the store logo if the upload is empty or

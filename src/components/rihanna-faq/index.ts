@@ -1,5 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
+import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
 import { enabled, selected, translated, type ActionSettings, type Choice, type Switch, type Translation } from '../../shared/settings';
 import { readQuestions } from './questions';
@@ -15,15 +16,11 @@ interface FaqSettings extends ActionSettings {
 }
 
 export default class RihannaFaq extends RihannaSection<FaqSettings> {
-  static styles = [RihannaSection.styles, css`
-    :host { container-type: inline-size; }
-    [data-mode="light"][data-glass] .inner { background-image: none; }
-    .inner { display: block; padding-block: clamp(1.25rem, 4cqi, 3rem); }
+  static styles = [RihannaSection.styles, contentSectionStyles, css`
     .faq, .questions, .column, header, .copy { display: grid; align-content: start; min-inline-size: 0; }
     .faq { gap: clamp(1.25rem, 4cqi, 3rem); }
     header { justify-items: start; align-self: start; gap: 1rem; }
     .copy { gap: .5rem; }
-    h2 { margin: 0; color: var(--rb-heading); font-size: clamp(1.5rem, 3cqi, 2.5rem); line-height: 1.25; }
     .copy p, .answer { white-space: pre-line; }
     [data-centered] header { justify-items: center; text-align: center; }
     .questions, .column { gap: .65rem; }
@@ -83,6 +80,6 @@ export default class RihannaFaq extends RihannaSection<FaqSettings> {
       </header>` : nothing}
       ${keyed(JSON.stringify([layout, openFirst, items.map(item => item.question)]), html`
         <div class="questions">${columns.map(column => html`<div class="column">${column}</div>`)}</div>`)}
-    </div>`, title || (this.language === 'ar' ? 'الأسئلة الشائعة' : 'Frequently asked questions'), { ...config, surface: 'glass' });
+    </div>`, title || (this.language === 'ar' ? 'الأسئلة الشائعة' : 'Frequently asked questions'), { fullWidth: true });
   }
 }
