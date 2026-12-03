@@ -1934,6 +1934,62 @@
           ]
         },
         {
+          "id": "width_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "عرض البانر",
+          "required": false,
+          "options": [
+            {
+              "label": "كامل الصفحة",
+              "value": "full",
+              "key": "rihanna-hero-width-mode-full"
+            },
+            {
+              "label": "داخل حاوية",
+              "value": "contained",
+              "key": "rihanna-hero-width-mode-contained"
+            }
+          ],
+          "selected": [
+            {
+              "label": "كامل الصفحة",
+              "value": "full",
+              "key": "rihanna-hero-width-mode-full"
+            }
+          ],
+          "value": "full"
+        },
+        {
+          "id": "content_layout",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "تنسيق المحتوى",
+          "required": false,
+          "options": [
+            {
+              "label": "صورة ومحتوى منفصل",
+              "value": "separate",
+              "key": "rihanna-hero-content-layout-separate"
+            },
+            {
+              "label": "نص فوق الصورة",
+              "value": "overlay",
+              "key": "rihanna-hero-content-layout-overlay"
+            }
+          ],
+          "selected": [
+            {
+              "label": "صورة ومحتوى منفصل",
+              "value": "separate",
+              "key": "rihanna-hero-content-layout-separate"
+            }
+          ],
+          "value": "separate"
+        },
+        {
           "id": "autoplay",
           "type": "boolean",
           "format": "switch",

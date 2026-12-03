@@ -1,10 +1,10 @@
 import { html, nothing, type PropertyValues } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
-import { sliderChevron } from '../../shared/rail-styles';
+import { sliderArrowStyles, sliderChevron } from '../../shared/rail-styles';
 import { RihannaSection } from '../../shared/section';
 import { enabled, type Language } from '../../shared/settings';
 import { HeroCarousel } from './carousel';
-import { readSlides, type HeroSettings, type HeroSlide } from './settings';
+import { heroLayout, readSlides, type HeroSettings, type HeroSlide } from './settings';
 import { heroStyles } from './styles';
 
 const labels = {
@@ -15,7 +15,7 @@ const labels = {
 };
 
 export default class HeroBanner extends RihannaSection<HeroSettings> {
-  static styles = [RihannaSection.styles, heroStyles];
+  static styles = [RihannaSection.styles, sliderArrowStyles, heroStyles];
   private readonly carousel = new HeroCarousel(this);
   private readonly failedImages = new Set<string>();
   private firstImageAboveFold?: boolean;
@@ -48,27 +48,36 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
     </picture>`);
   }
 
-  private renderControls(index: number, count: number, lang: Language, title: string) {
+  private renderNavigation(index: number, slides: HeroSlide[], lang: Language) {
     const words = labels[lang];
-    const number = (index + 1).toLocaleString(lang);
-    const total = count.toLocaleString(lang);
-    const position = words.position(number, total);
+    const total = slides.length.toLocaleString(lang);
+    const description = (i: number) => {
+      const position = words.position((i + 1).toLocaleString(lang), total);
+      return slides[i].title ? position + ' · ' + slides[i].title : position;
+    };
     const rotation = this.carousel;
-    return html`<div class="controls">
-      ${rotation.canRotate ? html`<button type="button" data-hero-rotation aria-controls="hero-slides"
+    return html`
+      ${rotation.canRotate ? html`<button type="button" class="rotation rb-slider-arrow" data-hero-rotation aria-controls="hero-slides"
         aria-label=${rotation.paused ? words.play : words.pause} @click=${rotation.toggleRotation}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
           <path d=${rotation.paused ? 'm8 5 11 7-11 7z' : 'M6 5h4v14H6zm8 0h4v14h-4z'} />
         </svg>
       </button>` : nothing}
-      <button type="button" data-step="prev" aria-controls="hero-slides" aria-label=${words.previous}
-        @click=${() => rotation.move(-1)}>${sliderChevron}</button>
-      <span class="counter" dir="ltr" aria-hidden="true">${number} / ${total}</span>
-      <button type="button" data-step="next" aria-controls="hero-slides" aria-label=${words.next}
-        @click=${() => rotation.move(1)}>${sliderChevron}</button>
+      <div class="hero-arrows rb-slider-arrows">
+        <button type="button" class="rb-slider-arrow" data-step="prev" aria-label=${words.previous}
+          aria-controls="hero-slides" aria-disabled=${String(index === 0)}
+          @click=${() => rotation.move(-1)}>${sliderChevron}</button>
+        <button type="button" class="rb-slider-arrow" data-step="next" aria-label=${words.next}
+          aria-controls="hero-slides" aria-disabled=${String(index === slides.length - 1)}
+          @click=${() => rotation.move(1)}>${sliderChevron}</button>
+      </div>
+      <div class="pagination">
+        ${slides.map((_, i) => html`<button type="button" class="page-dot" aria-label=${description(i)}
+          aria-current=${i === index ? 'true' : nothing} aria-controls="hero-slides"
+          @click=${() => rotation.goTo(i)}></button>`)}
+      </div>
       <span class="sr-only" aria-live=${rotation.canRotate && !rotation.paused ? 'off' : 'polite'}
-        aria-atomic="true">${title ? position + ' · ' + title : position}</span>
-    </div>`;
+        aria-atomic="true">${description(index)}</span>`;
   }
 
   private renderSlide(slide: HeroSlide, active: boolean, first: boolean) {
@@ -94,13 +103,15 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
     if (!slide) return nothing;
     const multiple = slides.length > 1;
     const words = labels[lang];
-    return this.frame(html`<div class="hero" ?data-hero-carousel=${multiple} tabindex=${multiple ? '0' : nothing}
+    const { width, content } = heroLayout(this.config);
+    return this.frame(html`<div class="hero rb-slider-frame" data-width=${width} data-layout=${content}
+      ?data-hero-carousel=${multiple} tabindex=${multiple ? '0' : nothing}
       role=${multiple ? 'group' : nothing} aria-roledescription=${multiple ? words.carousel : nothing}
       aria-label=${multiple ? words.banner : nothing}>
       <div class="slides" id="hero-slides">
         ${slides.map((item, i) => this.renderSlide(item, i === index, i === 0))}
       </div>
-      ${multiple ? this.renderControls(index, slides.length, lang, slide.title) : nothing}
+      ${multiple ? this.renderNavigation(index, slides, lang) : nothing}
     </div>`, multiple ? words.banner : slide.title || words.banner, { fullWidth: true });
   }
 }

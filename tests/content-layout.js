@@ -53,20 +53,25 @@ async function checkHeroLayout() {
   try {
     await hero.updateComplete;
     const root = hero.shadowRoot;
-    if (root.querySelector('.controls')) throw new Error('A single banner should be static');
+    if (root.querySelector('.pagination, .hero-arrows, .rotation')) throw new Error('A single banner should be static');
     hero.config = { slides: [first, { title: 'Short text-only slide' }, { image: '/assets/previews/rihanna-page-start.webp' }] };
     await hero.updateComplete;
     const next = root.querySelector('[data-step="next"]');
-    const position = next.getBoundingClientRect();
-    for (let i = 1; i <= 3; i++) {
-      next.click();
+    const dots = [...root.querySelectorAll('.page-dot')];
+    if (dots.length !== 3) throw new Error('Expected one page button per slide');
+    const pagination = root.querySelector('.pagination');
+    const position = pagination.getBoundingClientRect();
+    for (const i of [2, 0, 1]) {
+      dots[i].click();
       await hero.updateComplete;
       const slides = [...root.querySelectorAll('.slide')];
-      if (slides.findIndex(slide => !slide.inert) !== i % 3 || slides.filter(slide => !slide.inert).length !== 1) {
-        throw new Error('Expected one active slide and wrapping navigation');
+      if (slides.findIndex(slide => !slide.inert) !== i || slides.filter(slide => !slide.inert).length !== 1 ||
+          root.querySelector('.page-dot[aria-current="true"]') !== dots[i]) {
+        throw new Error('The selected page should match the visible slide');
       }
+      if (i === 2 && next.getAttribute('aria-disabled') !== 'true') throw new Error('Expected a disabled forward arrow');
       if (root.querySelector('.slide[inert] img')) throw new Error('An inactive banner loaded its artwork');
-      const rect = next.getBoundingClientRect();
+      const rect = pagination.getBoundingClientRect();
       if (Math.abs(rect.top - position.top) > 1 || Math.abs(rect.left - position.left) > 1) {
         throw new Error('The hero controls moved between slides');
       }

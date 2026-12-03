@@ -1,11 +1,20 @@
 import {
-  collectionDestination, collectionImage, collectionRowFields, translated,
-  type ActionSettings, type Language, type Switch, type Translation,
+  collectionDestination, collectionImage, collectionRowFields, selected, translated,
+  type ActionSettings, type Choice, type Language, type Switch, type Translation,
 } from '../../shared/settings';
 
 export interface HeroSettings extends ActionSettings {
   slides?: unknown;
   autoplay?: Switch;
+  width_mode?: Choice;
+  content_layout?: Choice;
+}
+
+export function heroLayout(settings?: HeroSettings) {
+  return {
+    width: selected(settings?.width_mode) === 'contained' ? 'contained' : 'full',
+    content: selected(settings?.content_layout) === 'overlay' ? 'overlay' : 'separate',
+  } as const;
 }
 
 export interface HeroSlide {

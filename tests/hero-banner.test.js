@@ -5,15 +5,28 @@ import { createServer } from 'vite';
 import { installTemplateSaveCompatibility } from '../preview/template-save.js';
 
 const base = 'https://merchant.example/';
-let definition, readSlides, server;
+let definition, heroLayout, readSlides, server;
 before(async () => {
   const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
   definition = manifest.components.find(component => component.name === 'rihanna-hero-banner');
   server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, ws: false, hmr: false, watch: null } });
-  ({ readSlides } = await server.ssrLoadModule('/src/components/rihanna-hero-banner/settings.ts'));
+  ({ heroLayout, readSlides } = await server.ssrLoadModule('/src/components/rihanna-hero-banner/settings.ts'));
 });
 after(() => server?.close());
+
+test('banner width and content layout are independent and older templates retain their layout', () => {
+  const field = id => definition.fields.find(f => f.id === id);
+  assert.deepEqual(heroLayout(), { width: 'full', content: 'separate' });
+  assert.equal(field('width_mode').value, 'full');
+  assert.equal(field('content_layout').value, 'separate');
+  for (const width of field('width_mode').options) {
+    for (const content of field('content_layout').options) {
+      assert.deepEqual(heroLayout({ width_mode: [width], content_layout: [content] }),
+        { width: width.value, content: content.value });
+    }
+  }
+});
 
 test('a new banner opens with one editable row, no sample offer and rotation off', () => {
   const field = id => definition.fields.find(f => f.id === id);
@@ -46,7 +59,7 @@ test('mobile-only images, localized copy and optional buttons survive every supp
   assert.equal(readSlides([{ ...fields, url: 'javascript:void(0)' }], 'en', base)[0].action, undefined);
 });
 
-test('saving a banner template preserves each slide’s image and native destination on reopen', async t => {
+test('saving a banner template preserves its layout and each slide’s image and destination on reopen', async t => {
   const previous = globalThis.window;
   globalThis.window = { Salla: { url: { get: p => base + 'ar/' + p } } };
   t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
@@ -55,11 +68,18 @@ test('saving a banner template preserves each slide’s image and native destina
       'slides.cta_label': 'Shop', 'slides.url__type': [{ value: 'products' }], 'slides.url': [{ label: 'Perfume', value: 73 }] },
     { 'slides.title': 'Second', 'slides.cta_label': 'Quote', 'slides.url__type': [{ value: 'custom' }], 'slides.url': '/quote' },
   ];
-  const storage = new Map([['form-builder::data_' + definition.name, JSON.stringify({ slides: rows, autoplay: false })]]);
+  const data = { slides: rows, autoplay: false, width_mode: 'contained', content_layout: 'overlay' };
+  const storage = new Map([['form-builder::data_' + definition.name, JSON.stringify(data)]]);
   const editor = { localStorage: { getItem: k => storage.get(k) }, fetch: async (_, options) => JSON.parse(options.body) };
   installTemplateSaveCompatibility(editor);
   const saved = await editor.fetch('/__salla_demo/templates', { method: 'POST', body: JSON.stringify({ components: [definition] }) });
-  const savedRows = saved.components[0].fields.find(f => f.id === 'slides').value;
+  const fields = saved.components[0].fields;
+  for (const id of ['width_mode', 'content_layout']) {
+    const field = fields.find(f => f.id === id);
+    assert.equal(field.value, data[id]);
+    assert.equal(field.selected[0].value, data[id]);
+  }
+  const savedRows = fields.find(f => f.id === 'slides').value;
   assert.deepEqual(savedRows.map(row => row['slides.url__type']), ['products', 'custom']);
   const slides = readSlides(savedRows, 'en', base);
   assert.deepEqual(slides.map(s => s.action.href), [base + 'ar/redirect/products/73', base + 'quote']);

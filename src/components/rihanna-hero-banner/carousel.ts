@@ -109,7 +109,7 @@ export class HeroCarousel implements ReactiveController {
     clearTimeout(this.timer);
     if (this.shouldRotate()) {
       this.timer = setTimeout(() => {
-        if (this.shouldRotate()) this.select(this.index + 1);
+        if (this.shouldRotate()) this.select((this.index + 1) % this.count);
       }, 7000);
     }
   };
@@ -137,17 +137,21 @@ export class HeroCarousel implements ReactiveController {
   };
 
   private select(index: number) {
-    if (this.count < 2) return;
-    this.index = (index + this.count) % this.count;
+    this.index = index;
     this.host.requestUpdate();
   }
 
   move(step: number) {
+    this.goTo(this.index + step);
+  }
+
+  goTo(index: number) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.count || index === this.index) return;
     this.pause();
     if (this.group?.querySelector('[data-hero-viewport]:focus-within')) {
       this.group.focus({ preventScroll: true });
     }
-    this.select(this.index + step);
+    this.select(index);
   }
 
   private keydown = (event: KeyboardEvent) => {
@@ -156,8 +160,8 @@ export class HeroCarousel implements ReactiveController {
     switch (event.key) {
       case 'ArrowLeft': this.move(rtl ? 1 : -1); break;
       case 'ArrowRight': this.move(rtl ? -1 : 1); break;
-      case 'Home': this.move(-this.index); break;
-      case 'End': this.move(this.count - 1 - this.index); break;
+      case 'Home': this.goTo(0); break;
+      case 'End': this.goTo(this.count - 1); break;
       default: return;
     }
     event.preventDefault();

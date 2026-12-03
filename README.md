@@ -42,7 +42,10 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
 
 In **بانر رئيسي → الشرائح**, fill the first row to create a static banner.
-Add a second slide with content to enable arrows and swipe. Set both **نص الزر** and
+Use **عرض البانر** for full width or a centered container and **تنسيق المحتوى** to
+place the text over the image or in a separate area. Older templates keep the full-width, separate layout.
+Add a second slide with content to enable centered pagination and swipe. On desktop, arrows appear
+halfway down the sides on hover or keyboard focus and stop at the first and last slides. Set both **نص الزر** and
 **رابط الزر** on a slide to show its button. Autoplay is off by default.
 When enabled, shoppers can pause rotation, and reduced-motion preferences keep navigation manual.
 
