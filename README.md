@@ -39,6 +39,18 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | نهاية الصفحة · `rihanna-page-end` | Optional store logo, short bilingual message, one campaign button, up to three important links and one store contact. Each instance has its own colors. |
 | الأسئلة الشائعة · `rihanna-faq` | Three to twelve bilingual questions, split/stack/two-column layouts, first-answer and heading alignment switches, and an optional contact button. |
 | بطاقــات مميزة · `rihanna-visual-links` | Two to eight cards with bilingual copy, an optional image, link label and destination. Seven card layouts share the same collection. |
+| بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
+
+In **بانر رئيسي → الشرائح**, fill the first row to create a static banner.
+Use **عرض البانر** for full width or a centered container. In **تنسيق المحتوى**, the split layout gives the image and text
+equal halves on larger screens and puts the image above the text on mobile. The overlay layout places the text on the
+photo and exposes **قوة التظليل فوق الصورة**, initially medium. Inside each slide, **موضع تركيز الصورة** sets the
+physical left, center, or right crop for both its desktop and mobile images.
+Add a second slide with content to enable centered pagination and swipe. On desktop, arrows appear
+halfway down the sides on hover or keyboard focus and stop at the first and last slides. Set both **نص الزر** and
+**رابط الزر** on a slide to show its button. Autoplay is off by default.
+When enabled, rotation pauses on hover and stops when the shopper taps the banner, focuses it, or navigates manually.
+Reduced-motion preferences keep navigation manual.
 
 In **بطاقــات مميزة → البطاقات**, add your cards, then choose **تنسيق البطاقات**.
 The four-across compact and portrait layouts and the three-across landscape layout offer **طريقة العرض**.

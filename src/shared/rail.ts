@@ -1,5 +1,5 @@
 import { html, nothing, type LitElement, type ReactiveController, type TemplateResult } from 'lit';
-import { sliderChevron } from './rail-styles';
+import { renderSliderArrows } from './rail-styles';
 
 export class BundleRail implements ReactiveController {
   previous = false;
@@ -121,11 +121,10 @@ export function renderRail(rail: BundleRail, cards: TemplateResult[], id: string
     @focusin=${rail.stopAutoplay} @pointerdown=${rail.stopAutoplay}>
     <ul id="${id}" class="rb-slider" tabindex=${canScroll ? 0 : -1}
       aria-label=${labels.group} @keydown=${rail.keydown} @scroll=${rail.measure}>${cards}</ul>
-    ${canScroll ? html`<div class="rb-slider-arrows">
-      <button type="button" class="rb-slider-arrow" data-step="prev" aria-label=${labels.prev}
-        aria-controls="${id}" ?disabled=${!rail.previous} @click=${() => rail.move(-1)}>${sliderChevron}</button>
-      <button type="button" class="rb-slider-arrow" data-step="next" aria-label=${labels.next}
-        aria-controls="${id}" ?disabled=${!rail.next} @click=${() => rail.move(1)}>${sliderChevron}</button>
-    </div>` : nothing}
+    ${canScroll ? renderSliderArrows(id, {
+      previous: { label: labels.prev, available: rail.previous },
+      next: { label: labels.next, available: rail.next },
+      move: step => rail.move(step),
+    }) : nothing}
   </div>`;
 }
