@@ -22,8 +22,10 @@ export async function checkContentLayouts() {
       }
       if (rail) {
         await cards.updateComplete;
-        const controls = Array.from(cards.shadowRoot.querySelectorAll('.rail button'), button => button.dataset.step);
-        if (controls.join(',') !== 'prev,next') throw new Error('Expected only previous and next controls for ' + preset);
+        const controls = [...cards.shadowRoot.querySelectorAll('.rail button')];
+        if (controls.map(button => button.dataset.step).join(',') !== 'prev,next' || !controls[0].disabled) {
+          throw new Error('Expected a native disabled previous arrow at the start of ' + preset);
+        }
       }
       for (const host of [faq, cards]) {
         const section = host.shadowRoot.querySelector('section');
@@ -47,20 +49,33 @@ export async function checkContentLayouts() {
 async function checkHeroLayout() {
   const { default: HeroBanner } = await import('../src/components/rihanna-hero-banner/index.ts');
   const hero = new HeroBanner();
-  const first = { title: 'First offer', image: '/assets/previews/rihanna-page-end.webp' };
-  hero.config = { slides: [first] };
+  const first = { title: 'First offer',
+    image: { url: '/assets/previews/rihanna-page-end.webp', alt: 'Wide artwork' },
+    mobile_image: { url: '/assets/previews/rihanna-page-start.webp', alt: 'Portrait artwork' } };
+  hero.style.setProperty('--image-focus', 'right');
+  hero.style.setProperty('--hero-image-heading', 'purple');
+  hero.config = { slides: [first], content_layout: 'overlay' };
   document.body.append(hero);
   try {
     await hero.updateComplete;
     const root = hero.shadowRoot;
     if (root.querySelector('button')) throw new Error('A single banner should be static');
+    const art = root.querySelector('img');
+    await art.decode();
+    const mobileArtwork = art.currentSrc === new URL(first.mobile_image.url, document.baseURI).href;
+    if (art.alt !== (mobileArtwork ? first.mobile_image.alt : first.image.alt)) {
+      throw new Error('The image description must identify the displayed artwork');
+    }
+    if (getComputedStyle(art).objectPosition !== '50% 50%' || getComputedStyle(root.querySelector('h2')).color !== 'rgb(255, 255, 255)') {
+      throw new Error('Unrelated host variables should not override banner focus or automatic overlay ink');
+    }
     hero.config = { width_mode: 'contained', content_layout: 'separate', autoplay: true,
       slides: [first, { title: 'Short text-only slide' }, { image: '/assets/previews/rihanna-page-start.webp' }] };
     await hero.updateComplete;
     const next = root.querySelector('[data-step="next"]');
     const dots = [...root.querySelectorAll('.page-dot')];
     if (dots.length !== 3) throw new Error('Expected one page button per slide');
-    const arrows = root.querySelectorAll('.hero-arrows button');
+    const arrows = root.querySelectorAll('.rb-slider-arrows button');
     if (arrows.length !== 2 || root.querySelectorAll('button').length !== dots.length + arrows.length) {
       throw new Error('A rotating banner should expose only its arrows and page buttons');
     }
@@ -82,12 +97,25 @@ async function checkHeroLayout() {
           root.querySelector('.page-dot[aria-current="true"]') !== dots[i]) {
         throw new Error('The selected page should match the visible slide');
       }
-      if (i === 2 && next.getAttribute('aria-disabled') !== 'true') throw new Error('Expected a disabled forward arrow');
+      if (i === 2 && (next.disabled || next.getAttribute('aria-disabled') !== 'true')) {
+        throw new Error('The disabled forward arrow should remain focusable on the last slide');
+      }
       if (root.querySelector('.slide[inert] img')) throw new Error('An inactive banner loaded its artwork');
       const rect = pagination.getBoundingClientRect();
       if (Math.abs(rect.top - position.top) > 1 || Math.abs(rect.left - position.left) > 1) {
         throw new Error('The hero controls moved between slides');
       }
+    }
+    hero.config = { slides: [first, { image: '/assets/previews/rihanna-page-start.webp' }] };
+    await hero.updateComplete;
+    const lastDot = root.querySelectorAll('.page-dot')[1];
+    lastDot.focus({ preventScroll: true });
+    lastDot.click();
+    await hero.updateComplete;
+    root.querySelector('[data-hero-viewport] img').dispatchEvent(new Event('error'));
+    await hero.updateComplete;
+    if (root.querySelector('.pagination') || root.activeElement !== root.querySelector('section')) {
+      throw new Error('Removing the focused navigation should return focus to the remaining banner');
     }
   } finally {
     hero.remove();

@@ -25,12 +25,13 @@ export interface HeroSlide {
   mobileImage: string;
   focus: 'left' | 'center' | 'right';
   alt: string;
+  mobileAlt: string;
   title: string;
   description: string;
   action?: { label: string; href: string };
 }
 
-export function readSlides(collection: unknown, lang: Language, base: string): HeroSlide[] {
+export function readSlides(collection: unknown, lang: Language, base: string, failedImages?: ReadonlySet<string>): HeroSlide[] {
   const slides: HeroSlide[] = [];
   for (const get of collectionRowFields(collection, 'slides')) {
     const text = (key: string) => translated(get(key) as Translation | undefined, lang);
@@ -42,11 +43,13 @@ export function readSlides(collection: unknown, lang: Language, base: string): H
     const label = text('cta_label');
     const href = collectionDestination(get('url'), get('url__type'), base);
     const action = label && href ? { label, href } : undefined;
-    const image = desktop.src || mobile.src;
+    const desktopImage = failedImages?.has(desktop.src) ? '' : desktop.src;
+    const mobileImage = failedImages?.has(mobile.src) ? '' : mobile.src;
+    const image = desktopImage || mobileImage;
     if (image || title || description || action) {
-      const alt = (desktop.src && desktop.alt) || (mobile.src && mobile.alt);
+      const alt = (desktopImage && desktop.alt) || (mobileImage && mobile.alt);
       slides.push({
-        image, mobileImage: mobile.src, alt, title, description, action,
+        image, mobileImage, alt, mobileAlt: (mobileImage && mobile.alt) || alt, title, description, action,
         focus: focus === 'left' || focus === 'right' ? focus : 'center',
       });
       if (slides.length === 5) break;

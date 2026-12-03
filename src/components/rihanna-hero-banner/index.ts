@@ -1,12 +1,14 @@
 import { html, nothing, type PropertyValues } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import { sliderArrowStyles, sliderChevron } from '../../shared/rail-styles';
+import { renderSliderArrows, sliderArrowStyles } from '../../shared/rail-styles';
 import { RihannaSection } from '../../shared/section';
 import { enabled, selected, type Language } from '../../shared/settings';
 import { HeroCarousel } from './carousel';
 import { heroLayout, readSlides, type HeroSettings, type HeroSlide } from './settings';
 import { heroStyles } from './styles';
+
+const mobileArtQuery = '(max-width: 767px)';
 
 const labels = {
   ar: { banner: 'بانر رئيسي', carousel: 'عرض شرائح', previous: 'الشريحة السابقة', next: 'الشريحة التالية',
@@ -25,31 +27,52 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
   private readonly carousel = new HeroCarousel(this);
   private readonly failedImages = new Set<string>();
   private firstImageAboveFold?: boolean;
+  private mobileArt?: MediaQueryList;
+  private readonly updateImageAlt = () => this.requestUpdate();
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.mobileArt = this.ownerDocument.defaultView?.matchMedia(mobileArtQuery);
+    this.mobileArt?.addEventListener('change', this.updateImageAlt);
+  }
+
+  disconnectedCallback() {
+    this.mobileArt?.removeEventListener('change', this.updateImageAlt);
+    super.disconnectedCallback();
+  }
 
   protected willUpdate(changes: PropertyValues) {
     super.willUpdate(changes);
     if (changes.has('config')) this.failedImages.clear();
   }
 
-  private available(url: string) {
-    return this.failedImages.has(url) ? '' : url;
-  }
-
-  private imageFailed = (event: Event) => {
+  private imageFailed = async (event: Event) => {
     const image = event.currentTarget as HTMLImageElement;
+    const focused = this.shadowRoot?.activeElement;
     this.failedImages.add(image.currentSrc || image.src);
     this.requestUpdate();
+    if (focused?.matches('button')) {
+      await this.updateComplete;
+      if (!focused.isConnected && this.ownerDocument.activeElement === this.ownerDocument.body) {
+        // A failed image-only slide can remove the navigation button that had focus.
+        const section = this.renderRoot.querySelector('section');
+        if (section?.isConnected) {
+          section.tabIndex = -1;
+          section.focus({ preventScroll: true });
+        }
+      }
+    }
   };
 
-  private renderMedia(slide: HeroSlide, first: boolean) {
-    const mobile = this.available(slide.mobileImage);
-    const src = this.available(slide.image) || mobile;
-    if (!src) return nothing;
-    this.firstImageAboveFold ??= this.getBoundingClientRect().top < this.ownerDocument.documentElement.clientHeight;
+  private renderMedia({ image, mobileImage, alt, mobileAlt }: HeroSlide, first: boolean) {
+    if (this.firstImageAboveFold === undefined) {
+      const bounds = this.getBoundingClientRect();
+      this.firstImageAboveFold = bounds.bottom >= 0 && bounds.top < this.ownerDocument.documentElement.clientHeight;
+    }
     const priority = first && this.firstImageAboveFold;
-    return keyed(JSON.stringify([src, mobile]), html`<picture class="media">
-      ${mobile && mobile !== src ? html`<source media="(max-width: 767px)" srcset=${mobile}>` : nothing}
-      <img src=${src} alt=${slide.alt} width="1920" height="1080" decoding="async"
+    return keyed(JSON.stringify([image, mobileImage]), html`<picture class="media">
+      ${mobileImage && mobileImage !== image ? html`<source media=${mobileArtQuery} srcset=${mobileImage}>` : nothing}
+      <img src=${image} alt=${mobileImage && this.mobileArt?.matches ? mobileAlt : alt} width="1920" height="1080" decoding="async"
         loading=${first && !priority ? 'lazy' : 'eager'} fetchpriority=${priority ? 'high' : 'auto'} @error=${this.imageFailed}>
     </picture>`);
   }
@@ -62,14 +85,12 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
       return slides[i].title ? position + ' · ' + slides[i].title : position;
     };
     return html`
-      <div class="hero-arrows rb-slider-arrows">
-        <button type="button" class="rb-slider-arrow" data-step="prev" aria-label=${words.previous}
-          aria-controls="hero-slides" aria-disabled=${String(index === 0)}
-          @click=${() => this.carousel.move(-1)}>${sliderChevron}</button>
-        <button type="button" class="rb-slider-arrow" data-step="next" aria-label=${words.next}
-          aria-controls="hero-slides" aria-disabled=${String(index === slides.length - 1)}
-          @click=${() => this.carousel.move(1)}>${sliderChevron}</button>
-      </div>
+      ${renderSliderArrows('hero-slides', {
+        previous: { label: words.previous, available: index > 0 },
+        next: { label: words.next, available: index < slides.length - 1 },
+        move: step => this.carousel.move(step),
+        focusableEnds: true,
+      })}
       <div class="pagination">
         ${slides.map((_, i) => html`<button type="button" class="page-dot" aria-label=${description(i)}
           aria-current=${i === index ? 'true' : nothing} aria-controls="hero-slides"
@@ -81,10 +102,9 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
 
   private renderSlide(slide: HeroSlide, active: boolean, first: boolean) {
     // Inactive copy reserves the tallest slide's space. Its artwork loads on selection.
-    const hasMedia = this.available(slide.image) || this.available(slide.mobileImage);
     return html`<div class="slide" data-focus=${slide.focus} ?data-hero-viewport=${active} ?inert=${!active}
       aria-hidden=${active ? nothing : 'true'}>
-      ${active ? this.renderMedia(slide, first) : hasMedia ? html`<span class="media"></span>` : nothing}
+      ${slide.image ? (active ? this.renderMedia(slide, first) : html`<span class="media"></span>`) : nothing}
       ${slide.title || slide.description || slide.action ? html`<div class="copy">
         ${slide.title ? html`<h2>${slide.title}</h2>` : nothing}
         ${slide.description ? html`<p>${slide.description}</p>` : nothing}
@@ -95,8 +115,7 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
 
   protected render() {
     const lang = this.language;
-    const slides = readSlides(this.config?.slides, lang, this.ownerDocument.baseURI).filter(slide =>
-      slide.title || slide.description || slide.action || this.available(slide.image) || this.available(slide.mobileImage));
+    const slides = readSlides(this.config?.slides, lang, this.ownerDocument.baseURI, this.failedImages);
     const index = this.carousel.configure(slides.length, enabled(this.config?.autoplay ?? false));
     const slide = slides[index];
     if (!slide) return nothing;

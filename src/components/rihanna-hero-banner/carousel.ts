@@ -92,7 +92,7 @@ export class HeroCarousel implements ReactiveController {
   }
 
   private release() {
-    clearTimeout(this.timer);
+    this.cancelTimer();
     this.events?.abort();
     this.visibility?.disconnect();
     this.group = undefined;
@@ -102,13 +102,18 @@ export class HeroCarousel implements ReactiveController {
     this.touch = undefined;
   }
 
-  private schedule = () => {
+  private cancelTimer() {
     clearTimeout(this.timer);
-    if (this.shouldRotate()) {
-      this.timer = setTimeout(() => {
-        if (this.shouldRotate()) this.select((this.index + 1) % this.count);
-      }, 7000);
-    }
+    this.timer = undefined;
+  }
+
+  private schedule = () => {
+    if (!this.shouldRotate()) return this.cancelTimer();
+    if (this.timer !== undefined) return;
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      if (this.shouldRotate()) this.select((this.index + 1) % this.count);
+    }, 7000);
   };
 
   private shouldRotate() {
@@ -119,7 +124,7 @@ export class HeroCarousel implements ReactiveController {
   private stopAutoplay = () => {
     if (!this.autoplay || this.stoppedByVisitor) return;
     this.stoppedByVisitor = true;
-    clearTimeout(this.timer);
+    this.cancelTimer();
     this.host.requestUpdate();
   };
 

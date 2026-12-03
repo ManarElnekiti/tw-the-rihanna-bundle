@@ -77,6 +77,17 @@ test('mobile-only images, localized copy and optional buttons survive every supp
   assert.equal(readSlides([{ ...fields, url: 'javascript:void(0)' }], 'en', base)[0].action, undefined);
 });
 
+test('a failed desktop image uses the mobile artwork and its description; copy can stand alone', () => {
+  const row = { image: { url: '/wide.webp', alt: 'Wide artwork' }, mobile_image: { url: '/crop.webp', alt: 'Portrait artwork' } };
+  const failed = new Set([base + 'wide.webp']);
+  const [slide] = readSlides([row], 'en', base, failed);
+  assert.equal(slide.image, base + 'crop.webp');
+  assert.equal(slide.alt, 'Portrait artwork');
+  failed.add(base + 'crop.webp');
+  const remaining = readSlides([row, { ...row, title: 'Offer' }], 'en', base, failed);
+  assert.deepEqual(remaining.map(item => [item.title, item.image, item.alt]), [['Offer', '', '']]);
+});
+
 test('saving a banner template preserves its layout and each slide’s image and destination on reopen', async t => {
   const previous = globalThis.window;
   globalThis.window = { Salla: { url: { get: p => base + 'ar/' + p } } };
@@ -106,4 +117,29 @@ test('saving a banner template preserves its layout and each slide’s image and
   assert.deepEqual(slides.map(s => s.action.href), [base + 'ar/redirect/products/73', base + 'quote']);
   assert.equal(slides[0].image, base + 'first.webp');
   assert.equal(slides[0].mobileImage, base + 'mobile.webp');
+});
+
+test('store palette keeps all four merchant color fields in the native form submission', () => {
+  const values = { section_heading_color: '#245121', section_text_color: '#123456',
+    section_button_color: '#cb2389', section_light_background: '#f0a121' };
+  const schemaKey = 'form-builder::' + definition.name;
+  const storedFields = definition.fields.map(field => {
+    if (field.id === 'section_color_mode') return { ...field, format: 'dropdown-list' };
+    return field.id in values ? { ...field, value: values[field.id] } : field;
+  });
+  const storage = new Map([[schemaKey, JSON.stringify(storedFields)]]);
+  installTemplateSaveCompatibility({
+    customComponentsRaw: { [definition.name]: definition },
+    localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+    fetch() {},
+  });
+  const fields = JSON.parse(storage.get(schemaKey));
+  const palette = fields.find(f => f.id === 'section_color_mode');
+  assert.equal(palette.format, 'radio-list');
+  assert.equal(palette.value, 'auto');
+  for (const [id, value] of Object.entries(values)) {
+    const field = fields.find(f => f.id === id);
+    assert.equal(field.conditions, undefined);
+    assert.equal(field.value, value);
+  }
 });

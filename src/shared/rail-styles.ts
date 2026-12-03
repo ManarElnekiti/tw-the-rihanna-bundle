@@ -1,9 +1,29 @@
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 
 export const sliderChevron = html`<svg width="32" height="32" viewBox="0 0 32 32"
   aria-hidden="true" focusable="false" fill="currentColor">
   <path d="M11.438 22.479l6.125-6.125-6.125-6.125 1.875-1.875 8 8-8 8z"/>
 </svg>`;
+
+interface ArrowControl {
+  label: string;
+  available: boolean;
+}
+
+/** Discrete carousels can retain keyboard focus on the arrow at either endpoint. */
+export function renderSliderArrows(id: string, controls: {
+  previous: ArrowControl;
+  next: ArrowControl;
+  move: (step: number) => void;
+  focusableEnds?: boolean;
+}) {
+  const arrow = (step: number, { label, available }: ArrowControl) => html`
+    <button type="button" class="rb-slider-arrow" data-step=${step < 0 ? 'prev' : 'next'}
+      aria-controls=${id} aria-label=${label} ?disabled=${!available && !controls.focusableEnds}
+      aria-disabled=${controls.focusableEnds ? String(!available) : nothing}
+      @click=${() => { if (available) controls.move(step); }}>${sliderChevron}</button>`;
+  return html`<div class="rb-slider-arrows">${arrow(-1, controls.previous)}${arrow(1, controls.next)}</div>`;
+}
 
 /** Arrows shared by scrolling rails and the Hero Banner. */
 export const sliderArrowStyles = css`
