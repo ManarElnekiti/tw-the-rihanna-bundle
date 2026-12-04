@@ -40,6 +40,11 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 | الأسئلة الشائعة · `rihanna-faq` | Three to twelve bilingual questions, split/stack/two-column layouts, first-answer and heading alignment switches, and an optional contact button. |
 | بطاقــات مميزة · `rihanna-visual-links` | Two to eight cards with bilingual copy, an optional image, link label and destination. Seven card layouts share the same collection. |
 | بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
+| مزايا المنتج · `rihanna-product-features` | Up to four bilingual features with optional thumbnails, a product image, and one optional button. Choose features around the product, a grid beside it, or a list beside it. |
+
+In **مزايا المنتج → المزايا**, fill the first feature to show the section. The product image fits in full.
+Leaving it empty lets the features use the available width. The centered layout places up to two features on
+either side of the image on desktop. On mobile the image appears first, followed by the features in the order you saved.
 
 In **بانر رئيسي → الشرائح**, fill the first row to create a static banner.
 Use **عرض البانر** for full width or a centered container. In **تنسيق المحتوى**, the split layout gives the image and text
