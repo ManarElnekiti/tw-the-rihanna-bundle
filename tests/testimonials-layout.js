@@ -31,16 +31,18 @@ export async function checkTestimonials() {
       const storeBorder = getComputedStyle(faq.shadowRoot.querySelector('details')).borderTop;
       assert(getComputedStyle(single).borderTop === storeBorder, 'Testimonial should share the FAQ store border in ' + mode);
 
-      reviews.config = { section_color_mode: 'custom', section_heading_color: '#993452', glass_cards: true,
+      reviews.config = { section_color_mode: 'custom', section_heading_color: '#993452',
         testimonials: [{ ...quote, avatar: '/assets/previews/rihanna-page-end.webp' }, quote] };
       host.style.width = '820px';
       await reviews.updateComplete;
       const list = root.querySelector('.rb-slider');
       assert(list?.children.length === 2 && list.scrollWidth <= list.clientWidth + 1 &&
         !root.querySelector('button'), 'Two quotes should both fit on tablet without arrows');
-      assert(getComputedStyle(list.querySelector('figure')).borderTop !== storeBorder &&
+      const cardStyle = getComputedStyle(list.querySelector('figure'));
+      assert(cardStyle.backgroundImage === 'none' && cardStyle.boxShadow === 'none', 'Testimonial cards should have a flat surface');
+      assert(cardStyle.borderTop !== storeBorder &&
         getComputedStyle(faq.shadowRoot.querySelector('details')).borderTop === storeBorder,
-      'Custom glass testimonial borders must be local to the instance');
+      'Custom testimonial borders must be local to the instance');
       list.querySelector('.avatar img').dispatchEvent(new Event('error'));
       await reviews.updateComplete;
       assert(list.querySelectorAll('.avatar svg').length === 2 && list.querySelectorAll('blockquote').length === 2,

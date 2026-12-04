@@ -8,7 +8,6 @@ export interface TestimonialSettings extends ActionSettings {
   description?: Translation;
   testimonials?: unknown;
   center_header?: Switch;
-  glass_cards?: Switch;
   autoplay?: Switch;
 }
 

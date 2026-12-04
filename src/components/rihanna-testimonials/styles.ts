@@ -17,14 +17,6 @@ export const testimonialStyles = css`
     padding: clamp(1.25rem, 3cqi, 2.25rem);
     border: 1px solid var(--rb-panel-border); border-radius: 1.25rem; background: var(--rb-surface);
   }
-  @supports (backdrop-filter: blur(16px)) {
-    [data-glass-cards] .card {
-      background: linear-gradient(145deg, color-mix(in srgb, var(--rb-heading) 5%, transparent), transparent 70%),
-        color-mix(in srgb, var(--rb-surface) 72%, transparent);
-      box-shadow: inset 0 1px 0 var(--rb-panel-border);
-      backdrop-filter: blur(16px);
-    }
-  }
   .quote-mark { color: var(--rb-heading); font: 3rem/1 Georgia, serif; }
   blockquote { margin: 0 0 1.5rem; max-inline-size: 72ch; }
   blockquote p { font-size: clamp(1rem, 1.3cqi, 1.15rem); line-height: 1.85; white-space: pre-line; }

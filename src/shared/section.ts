@@ -112,12 +112,12 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
   }
 
-  protected frame(content: unknown, label: string, options: { design?: SectionDesign; fullWidth?: boolean } = {}) {
-    const { design = this.config, fullWidth = false } = options;
+  protected frame(content: unknown, label: string, options: { design?: SectionDesign; fullWidth?: boolean; borderMode?: 'light' } = {}) {
+    const { design = this.config, fullWidth = false, borderMode } = options;
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
       aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${!fullWidth && selected(design?.surface) === 'glass'}
       ?data-outline=${selected(design?.section_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, design))}>
+      style=${styleMap(designTokens(this, this.dark, design, borderMode))}>
       ${fullWidth ? content : html`<div class="inner">${content}</div>`}
     </section>`;
   }
@@ -127,11 +127,11 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     *, *::before, *::after { box-sizing: border-box; }
     section { color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(.875rem, 4%, 3rem); }
     .inner {
-      padding-block: .75rem;
+      padding-block: 1rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;
       overflow-wrap: anywhere;
     }
-    [data-glass] { padding-block: .5rem; }
+    [data-glass] { padding-block: .625rem; }
     [data-glass][data-mode="light"] { background-color: #fff; }
     [data-glass] .inner {
       padding-inline: clamp(.5rem, 2.5vw, 2rem); border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;

@@ -45,7 +45,7 @@ export default class Testimonials extends RihannaSection<TestimonialSettings> {
     </figure></li>`);
 
     return this.frame(html`<div class="testimonials" ?data-centered=${enabled(config.center_header ?? false)}
-      ?data-glass-cards=${enabled(config.glass_cards ?? false)} style=${styleMap({ '--count': String(items.length) })}>
+      style=${styleMap({ '--count': String(items.length) })}>
       ${title || description || action ? html`<header>
         ${title || description ? html`<div class="intro">
           ${title ? html`<h2>${title}</h2>` : nothing}${description ? html`<p>${description}</p>` : nothing}

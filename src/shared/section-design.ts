@@ -16,8 +16,11 @@ export interface SectionDesign {
 type RGB = [number, number, number];
 const hex = (rgb: RGB) => '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
 const charcoal: RGB = [35, 36, 42];
+const white: RGB = [255, 255, 255];
+const lightPrimary: RGB = [50, 43, 56];
 export const darkPageBackground = hex(charcoal);
 const colorContexts = new WeakMap<Document, CanvasRenderingContext2D>();
+const lightStorePalettes = new WeakMap<HTMLElement, { surface: RGB; primary: RGB }>();
 
 function parseColor(input?: string | null): RGB | undefined {
   if (typeof input !== 'string') return;
@@ -81,7 +84,7 @@ function readable(color: RGB, surface: RGB, minimumContrast = 4.5) {
   return [target, target, target] as RGB;
 }
 
-export function designTokens(host: HTMLElement, dark: boolean, section?: SectionDesign) {
+export function designTokens(host: HTMLElement, dark: boolean, section?: SectionDesign, borderMode?: 'light') {
   const style = host.ownerDocument.defaultView?.getComputedStyle(host);
   const hostColor = (name: string) => {
     const value = style?.getPropertyValue(name).trim();
@@ -89,25 +92,34 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   };
   const custom = selected(section?.section_color_mode) === 'custom' ? section : undefined;
   const customButton = parseColor(custom?.section_button_color);
-  const surface: RGB = dark ? charcoal : parseColor(custom?.section_light_background)
-    ?? hostColor('--color-background') ?? [255, 255, 255];
+  const customSurface = parseColor(custom?.section_light_background);
+  const storeSurface = !dark || borderMode === 'light' ? hostColor('--color-background') : undefined;
+  const surface = dark ? charcoal : customSurface ?? storeSurface ?? white;
   const storePrimary = hostColor('--color-primary');
-  const defaultPrimary: RGB = dark ? [235, 229, 239] : [50, 43, 56];
+  const defaultPrimary: RGB = dark ? [235, 229, 239] : lightPrimary;
   const primary = storePrimary ?? defaultPrimary;
+  let borderSurface = surface, borderPrimary = primary;
+  if (borderMode === 'light') {
+    // Some storefronts replace both theme tokens on a mode switch. Keep this instance's light palette.
+    if (!dark) lightStorePalettes.set(host, { surface: storeSurface ?? white, primary: storePrimary ?? lightPrimary });
+    const light = lightStorePalettes.get(host);
+    borderSurface = customSurface ?? light?.surface ?? (storeSurface && luminance(storeSurface) > .179 ? storeSurface : white);
+    borderPrimary = light?.primary ?? storePrimary ?? lightPrimary;
+  }
   const borderAccent = parseColor(custom?.section_heading_color) ?? customButton
-    ?? parseColor(custom?.section_text_color) ?? primary;
+    ?? parseColor(custom?.section_text_color) ?? borderPrimary;
   const foreground = (value: string | null | undefined, fallback: RGB, darkContrast = 7) => {
     const color = parseColor(value);
     return hex(readable(color ?? fallback, surface, dark && color ? darkContrast : 4.5));
   };
   const secondary = hostColor('--color-secondary') ?? primary;
   const button = customButton ?? primary;
-  const black: RGB = [0, 0, 0], white: RGB = [255, 255, 255];
+  const black: RGB = [0, 0, 0];
   const reverse = customButton ? undefined : hostColor('--color-primary-reverse');
   const onButton = reverse && contrast(reverse, button) >= 4.5 ? reverse : contrast(white, button) >= contrast(black, button) ? white : black;
   return {
     '--rb-surface': hex(surface),
-    '--rb-panel-border': `color-mix(in srgb, ${hex(readable(borderAccent, surface))} 18%, var(--rb-surface))`,
+    '--rb-panel-border': `color-mix(in srgb, ${hex(readable(borderAccent, borderSurface))} 18%, ${hex(borderSurface)})`,
     '--rb-accent': hex(readable(primary, surface)),
     '--rb-heading': foreground(custom?.section_heading_color, primary),
     '--rb-question': foreground(custom?.section_question_color, primary),

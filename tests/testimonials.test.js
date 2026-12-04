@@ -23,7 +23,7 @@ test('a new section starts empty and its optional presentation switches are off'
   assert.equal(collection.maxLength, 12);
   assert.deepEqual(collection.value, [{}]);
   assert.deepEqual(readTestimonials(collection.value, 'ar', base), []);
-  for (const id of ['autoplay', 'glass_cards', 'center_header']) assert.equal(field(id).value, false);
+  for (const id of ['autoplay', 'center_header']) assert.equal(field(id).value, false);
 });
 
 test('only complete, attributed quotes count toward the twelve displayed testimonials', () => {
@@ -52,7 +52,7 @@ test('a named template reopens with its quote order, avatar upload, colors and n
       'testimonials.context': 'Returning customer', 'testimonials.avatar': avatar },
   ];
   const page = [{ value: 42, label: 'Customer stories' }];
-  const submitted = { testimonials: rows, section_heading_color: '#713649', glass_cards: true,
+  const submitted = { testimonials: rows, section_heading_color: '#713649', center_header: true,
     section_color_mode: [{ value: 'custom' }], section_button_style: [{ value: 'outlined' }],
     action_label: { ar: 'قصص العملاء', en: 'Customer stories' }, action_url: page, action_url__type: [{ value: 'pages' }] };
   const configured = fields.map(field => {
@@ -80,7 +80,7 @@ test('a named template reopens with its quote order, avatar upload, colors and n
   assert.deepEqual(reopened.action_label, submitted.action_label);
   assert.deepEqual(reopened.action_url, page);
   assert.equal(reopened.action_url__type[0].value, 'pages');
-  assert.equal(reopened.glass_cards, true);
+  assert.equal(reopened.center_header, true);
   assert.equal(reopened.section_color_mode, 'custom');
   assert.equal(reopened.section_button_style, 'outlined');
   assert.equal(reopened.section_heading_color, '#713649');

@@ -36,7 +36,10 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 Card borders, glass container edges, footer dividers and carousel arrow rims share a subtle one-pixel tint.
 In **ألوان المتجر** the tint comes from the store primary color. In **ألوان مخصصة** it uses the saved
 heading color first, then the button color, then the text color (icon color in Page Start).
-The store primary is the fallback. The tint adjusts to the section surface in light and dark mode.
+The store primary is the fallback. Page Start and Page End keep their light border tint when switching to dark mode,
+including the divider above the footer links. Other sections adjust the tint to their current surface.
+On a first visit in dark mode, a storefront exposing only dark colors uses a white base for these two borders
+until its light palette becomes available. A custom light background takes precedence.
 
 | Section | Merchant settings |
 |---|---|
@@ -46,7 +49,7 @@ The store primary is the fallback. The tint adjusts to the section surface in li
 | بطاقــات مميزة · `rihanna-visual-links` | Two to eight cards with bilingual copy, an optional image, link label and destination. Seven card layouts share the same collection. |
 | بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
 | مزايا المنتج · `rihanna-product-features` | Up to four bilingual features with optional thumbnails, a product image, and one optional button. Choose features around the product, a grid beside it, or a list beside it. |
-| قالوا عنا · `rihanna-testimonials` | Up to twelve customer quotes with names, optional photos and a short line of context. Includes optional glass cards and a section button. |
+| قالوا عنا · `rihanna-testimonials` | Up to twelve customer quotes with names, optional photos, a short line of context and an optional section button. |
 
 In **قالوا عنا → آراء العملاء**, enter **اسم العميل** and **رأي العميل** to display the first card. Add a second complete quote to enable the rail.
 Cards stay in the order you enter them. Shoppers can swipe or use the keyboard when the cards overflow.

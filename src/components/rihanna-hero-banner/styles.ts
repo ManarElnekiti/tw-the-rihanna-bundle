@@ -6,7 +6,7 @@ export const heroStyles = css`
   section[dir="rtl"] { --shade-angle: 270deg; }
   section:has(> [data-width="full"]) { padding-inline: 0; }
   section:has(> [data-width="contained"]) {
-    padding-block: clamp(.5rem, 1.5cqi, 1.25rem);
+    padding-block: clamp(.75rem, 1.75cqi, 1.5rem);
   }
   section[data-mode="light"]:has(> [data-width="contained"]) { background: #fff; }
   .hero {

@@ -2620,15 +2620,6 @@
           "selected": false
         },
         {
-          "id": "glass_cards",
-          "type": "boolean",
-          "format": "switch",
-          "label": "إظهار إطار زجاجي لآراء العملاء",
-          "required": false,
-          "value": false,
-          "selected": false
-        },
-        {
           "id": "autoplay",
           "type": "boolean",
           "format": "switch",

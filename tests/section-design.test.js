@@ -82,6 +82,37 @@ test('a border seed matching its surface receives the same contrast correction i
   }
 });
 
+test('page frame borders retain the light store tint when the host switches its palette', () => {
+  const colors = { '--color-primary': '#4a7043', '--color-background': '#fcf7e7' };
+  const host = hostWith(colors);
+  const before = designTokens(host, false, undefined, 'light');
+  assert.equal(before['--rb-panel-border'], designTokens(host, false)['--rb-panel-border']);
+  colors['--color-primary'] = '#ccaaee';
+  colors['--color-background'] = '#202124';
+  const after = designTokens(host, true, undefined, 'light');
+  const adaptive = designTokens(host, true);
+  assert.equal(after['--rb-panel-border'], before['--rb-panel-border']);
+  assert.notEqual(after['--rb-panel-border'], adaptive['--rb-panel-border']);
+  assert.equal(after['--rb-surface'], adaptive['--rb-surface']);
+  assert.equal(after['--rb-outline'], adaptive['--rb-outline']);
+});
+
+test('a page frame mounted in dark mode uses live custom settings and light defaults', () => {
+  const host = hostWith();
+  for (const settings of [
+    undefined,
+    { section_color_mode: 'custom', section_button_color: '#ad3970', section_light_background: '#e9e6cf' },
+    { section_color_mode: 'custom', section_button_color: '#3178a4', section_light_background: '#d7e6ef' },
+  ]) {
+    assert.equal(designTokens(host, true, settings, 'light')['--rb-panel-border'],
+      designTokens(hostWith(), false, settings)['--rb-panel-border']);
+  }
+  const darkStore = hostWith({ '--color-background': '#23242a', '--color-primary': '#983560' });
+  const lightStore = hostWith({ '--color-primary': '#983560' });
+  assert.equal(designTokens(darkStore, true, {}, 'light')['--rb-panel-border'],
+    designTokens(lightStore, false)['--rb-panel-border']);
+});
+
 test('saved charcoal-gray copy becomes off-white in dark mode and restores on returning to light', () => {
   const host = hostWith();
   const settings = { section_color_mode: 'custom', section_text_color: '#585961', section_button_color: '#a14f36' };
