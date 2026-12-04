@@ -72,7 +72,9 @@ The FAQ stays hidden until at least one complete question and answer is availabl
 Add your questions in **الأسئلة**. Question rows have a flat fill and a fine border.
 
 Page Start and Page End offer **المظهر**. **كامل الصفحة** colors the full section.
-FAQ and Featured Cards span the available section width with responsive side spacing.
+FAQ, Featured Cards and Product Features share the same side spacing as contained Page Start, Page End
+and Hero Banner. The spacing follows the width available to the component, including when embedded in a theme.
+Product feature cards have a flat fill and use the Page Start border in both modes.
 Their **خلفية القسم** picker colors the full section in light mode. Dark mode uses Rihanna charcoal.
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode

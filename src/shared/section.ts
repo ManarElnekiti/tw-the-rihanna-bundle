@@ -118,19 +118,20 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   static styles: CSSResultGroup = css`
     :host { display: block; font: inherit; }
     *, *::before, *::after { box-sizing: border-box; }
-    section { color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(0.875rem, 4vw, 3rem); }
+    section { color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(.875rem, 4%, 3rem); }
     .inner {
-      max-inline-size: 72rem; margin-inline: auto; padding-block: .75rem;
+      padding-block: .75rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;
       overflow-wrap: anywhere;
     }
+    section[data-mode="light"] { --rb-panel-border: color-mix(in srgb, var(--rb-accent) 18%, var(--rb-surface)); }
+    section[data-mode="dark"] { --rb-panel-border: rgb(0 0 0 / .28); }
     [data-glass] { padding-block: .5rem; }
     [data-glass][data-mode="light"] { background-color: #fff; }
     [data-glass] .inner {
-      padding-inline: clamp(.5rem, 2.5vw, 2rem); border: 1px solid currentColor; border-radius: 1.25rem;
+      padding-inline: clamp(.5rem, 2.5vw, 2rem); border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;
     }
     [data-glass][data-mode="light"] .inner {
-      border-color: color-mix(in srgb, var(--rb-accent) 18%, var(--rb-surface));
       background-color: var(--rb-surface);
     }
     @supports (backdrop-filter: blur(16px)) {
@@ -140,7 +141,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       }
     }
     [data-glass][data-mode="dark"] .inner {
-      background: #1b1c21; border-color: rgb(0 0 0 / .28);
+      background: #1b1c21;
       box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
     }
     .brand-link { display: inline-grid; place-items: center; grid-template-columns: minmax(0, 1fr); min-inline-size: 44px; max-inline-size: 100%; }

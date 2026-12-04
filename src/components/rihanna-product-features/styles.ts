@@ -1,9 +1,7 @@
 import { css } from 'lit';
 
 export const productFeatureStyles = css`
-  .product-features {
-    display: grid; gap: 1rem; max-inline-size: 84rem; margin-inline: auto;
-  }
+  .product-features { display: grid; gap: 1rem; }
   header {
     display: grid; gap: .75rem; justify-items: center; text-align: center; overflow-wrap: anywhere;
   }
@@ -32,17 +30,8 @@ export const productFeatureStyles = css`
     min-inline-size: 0; padding: 0; margin: 0; list-style: none;
   }
   .feature {
-    --feature-edge: color-mix(in srgb, var(--rb-copy) 16%, var(--rb-surface));
     display: flex; align-items: center; gap: .875rem; min-inline-size: 0; padding: 1.25rem 1.375rem;
-    border: 1px solid var(--feature-edge); border-radius: 1.25rem; background: var(--rb-surface);
-    box-shadow: inset 0 1px 0 var(--feature-edge), 0 8px 24px color-mix(in srgb, var(--rb-heading) 4%, transparent);
-  }
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .feature {
-      background: linear-gradient(145deg, color-mix(in srgb, var(--rb-accent) 5%, transparent), transparent 70%),
-        color-mix(in srgb, var(--rb-surface) 72%, transparent);
-      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-    }
+    border: 1px solid var(--rb-panel-border); border-radius: 1.25rem; background-color: var(--rb-surface);
   }
   .feature-image {
     display: grid; place-items: center; overflow: hidden; flex: none;
