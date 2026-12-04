@@ -36,10 +36,8 @@ Save with **حفظ التغييرات**. A CTA needs both a label and a destinat
 Card borders, glass container edges, footer dividers and carousel arrow rims share a subtle one-pixel tint.
 In **ألوان المتجر** the tint comes from the store primary color. In **ألوان مخصصة** it uses the saved
 heading color first, then the button color, then the text color (icon color in Page Start).
-The store primary is the fallback. Page Start and Page End keep their light border tint when switching to dark mode,
-including the divider above the footer links. Other sections adjust the tint to their current surface.
-On a first visit in dark mode, a storefront exposing only dark colors uses a white base for these two borders
-until its light palette becomes available. A custom light background takes precedence.
+The store primary is the fallback. All sections mix the tint with their current surface in light and dark mode,
+including the Page Start and Page End frames and the divider above the footer links.
 
 | Section | Merchant settings |
 |---|---|

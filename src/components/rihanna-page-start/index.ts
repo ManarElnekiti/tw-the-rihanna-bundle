@@ -88,7 +88,6 @@ export default class PageStart extends RihannaSection<StartSettings> {
     // The original opening palette stored its icon color under section_text_color.
     return this.frame(content, openingLabels[this.language].section, {
       design: { ...this.config, section_icon_color: this.config?.section_text_color },
-      borderMode: 'light',
     });
   }
 }

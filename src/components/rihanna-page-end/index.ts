@@ -78,6 +78,6 @@ export default class PageEnd extends RihannaSection<EndSettings> {
         </nav>` : nothing}
         ${contact ? detailLink(contact.channel, labels[contact.channel], contact.href) : nothing}
       </div>` : nothing}
-    `, labels.section, { borderMode: 'light' });
+    `, labels.section);
   }
 }

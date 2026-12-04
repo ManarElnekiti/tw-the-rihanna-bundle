@@ -57,10 +57,9 @@ export async function checkSectionEdges() {
         if (mode === 'light') lightBorder = adaptiveBorder;
         else if (adaptiveBorder === lightBorder) throw new Error('FAQ should adapt its border to the dark surface');
         for (const [component, , , selectors] of sections) {
-          const expected = component === start || component === end ? lightBorder : adaptiveBorder;
           for (const selector of selectors) {
             const border = getComputedStyle(component.shadowRoot.querySelector(selector)).borderTop;
-            if (border !== expected) throw new Error(`${component.localName} ${selector} border differs in ${mode}/${palette}`);
+            if (border !== adaptiveBorder) throw new Error(`${component.localName} ${selector} border differs in ${mode}/${palette}`);
           }
         }
         for (const width of [360, 1920]) {

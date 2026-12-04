@@ -112,12 +112,12 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
   }
 
-  protected frame(content: unknown, label: string, options: { design?: SectionDesign; fullWidth?: boolean; borderMode?: 'light' } = {}) {
-    const { design = this.config, fullWidth = false, borderMode } = options;
+  protected frame(content: unknown, label: string, options: { design?: SectionDesign; fullWidth?: boolean } = {}) {
+    const { design = this.config, fullWidth = false } = options;
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
       aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${!fullWidth && selected(design?.surface) === 'glass'}
       ?data-outline=${selected(design?.section_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, design, borderMode))}>
+      style=${styleMap(designTokens(this, this.dark, design))}>
       ${fullWidth ? content : html`<div class="inner">${content}</div>`}
     </section>`;
   }
