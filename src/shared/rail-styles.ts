@@ -53,7 +53,7 @@ export const sliderArrowStyles = css`
     padding: 0;
     border-radius: 50%;
     cursor: pointer;
-    border: 1px solid color-mix(in srgb, var(--rb-icon) 35%, var(--rb-surface));
+    border: 1px solid var(--rb-panel-border);
     color: var(--rb-icon); background: var(--rb-surface);
   }
   @supports (backdrop-filter: blur(12px)) {

@@ -13,6 +13,11 @@ export function selected(input?: Choice) {
   return typeof value === 'string' ? value : value?.value;
 }
 
+export function imageFocus(input?: Choice) {
+  const position = selected(input);
+  return position === 'left' || position === 'right' ? position : 'center';
+}
+
 export function translated(input: Translation | undefined, lang: Language) {
   if (typeof input === 'string') return input.trim();
   for (const locale of [lang, lang === 'ar' ? 'en' : 'ar'] as const) {
@@ -44,9 +49,11 @@ export function webUrl(input: unknown, base: string) {
 export function actionUrl(value: unknown, base: string) {
   if (typeof value === 'string' && /^(?:redirect\/[a-z_]+\/[a-zA-Z0-9_-]+|offers|brands|blog)$/.test(value)) {
     const host = window as Window & { Salla?: { url?: { get: (path: string) => string } } };
-    return webUrl(host.Salla?.url?.get(value) || '/' + value, base);
+    value = host.Salla?.url?.get(value) || '/' + value;
   }
-  return webUrl(value, base);
+  const url = webUrl(value, base);
+  // The preview SDK can resolve a cleared native picker to an empty redirect.
+  return /\/redirect\/[a-z_]+\/(?:null|undefined)?\/?(?:[?#].*)?$/i.test(url) ? '' : url;
 }
 
 const record = (value: unknown): Record<string, unknown> =>
@@ -58,14 +65,16 @@ export function collectionRowFields(collection: unknown, name: string) {
   if (!Array.isArray(rows)) return [];
   return rows.map(raw => {
     const row = record(raw);
-    const nested = record(row[name]);
+    const payload = row[name];
+    const nested = record(Array.isArray(payload) ? payload[0] : payload);
     return (key: string) => row[key] ?? row[name + '.' + key] ?? nested[key];
   });
 }
 
 export function collectionImage(media: unknown, lang: Language, base: string) {
-  const obj = record(media);
-  const src = typeof media === 'string' ? media : obj.url || obj.src || obj.original;
+  const upload = Array.isArray(media) ? media[0] : media;
+  const obj = record(upload);
+  const src = typeof upload === 'string' ? upload : obj.url || obj.src || obj.original;
   return {
     src: typeof src === 'string' && !src.trim().startsWith('#') ? webUrl(src, base) : '',
     alt: translated(obj.alt as Translation | undefined, lang),
@@ -90,9 +99,7 @@ export function collectionDestination(raw: unknown, type: unknown, base: string)
       value = 'redirect/' + source + '/' + value;
     }
   }
-  const url = actionUrl(value, base);
-  // The preview SDK can resolve a cleared native picker to an empty redirect.
-  return /\/redirect\/[a-z_]+\/(?:null|undefined)?\/?(?:[?#].*)?$/i.test(url) ? '' : url;
+  return actionUrl(value, base);
 }
 
 export type LogoImage = string | { url?: string; original?: string };

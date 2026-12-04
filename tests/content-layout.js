@@ -44,6 +44,60 @@ export async function checkContentLayouts() {
     cards.remove();
   }
   await checkHeroLayout();
+  await checkProductFeatures();
+  const { checkSectionEdges } = await import('./section-edges.js');
+  await checkSectionEdges();
+}
+
+async function checkProductFeatures() {
+  const { default: ProductFeatures } = await import('../src/components/rihanna-product-features/index.ts');
+  const withImage = new ProductFeatures();
+  const textOnly = new ProductFeatures();
+  const photo = { url: '/assets/previews/rihanna-page-start.webp', alt: 'Product photograph' };
+  withImage.config = { image: photo, preset: 'media-start-list',
+    features: [{ title: 'First benefit', image: photo }, { title: 'Second benefit' }] };
+  textOnly.config = { features: [{ description: 'Independent section' }] };
+  document.body.append(withImage, textOnly);
+  try {
+    await Promise.all([withImage.updateComplete, textOnly.updateComplete]);
+    const root = withImage.shadowRoot;
+    const image = root.querySelector('figure img');
+    if (image?.alt !== photo.alt || getComputedStyle(image).objectFit !== 'contain') {
+      throw new Error('Expected an uncropped product photograph with the merchant’s description');
+    }
+    if (textOnly.shadowRoot.querySelector('figure') || textOnly.shadowRoot.querySelectorAll('li').length !== 1) {
+      throw new Error('Features must render independently without a product photograph');
+    }
+    const oldThumbnail = root.querySelector('li img');
+    const replacement = { url: '/assets/previews/rihanna-page-end.webp', alt: 'Replacement image' };
+    withImage.config = { ...withImage.config, image: replacement,
+      features: [{ title: 'First benefit', image: replacement }, { title: 'Second benefit' }] };
+    await withImage.updateComplete;
+    for (const img of [image, oldThumbnail]) img.dispatchEvent(new Event('error'));
+    await withImage.updateComplete;
+    if (root.querySelector('figure img')?.alt !== replacement.alt || root.querySelector('li img')?.alt !== replacement.alt) {
+      throw new Error('A late error from a replaced image must not hide the new photograph or thumbnail');
+    }
+    root.querySelector('figure img').dispatchEvent(new Event('error'));
+    await withImage.updateComplete;
+    if (root.querySelector('figure') || root.querySelectorAll('li').length !== 2) {
+      throw new Error('A failed product photograph should leave both text callouts visible');
+    }
+    withImage.config = { image: replacement, features: [{ title: 'Single benefit' }] };
+    await withImage.updateComplete;
+    const product = root.querySelector('figure').getBoundingClientRect();
+    const benefit = root.querySelector('li').getBoundingClientRect();
+    if (Math.abs(product.left + product.width / 2 - benefit.left - benefit.width / 2) > 1 ||
+        benefit.top < product.bottom - 1) {
+      throw new Error('A single centered callout belongs below the centered product image');
+    }
+    textOnly.config = { features: [{}] };
+    await textOnly.updateComplete;
+    if (textOnly.shadowRoot.querySelector('section')) throw new Error('Empty feature rows should leave no section');
+  } finally {
+    withImage.remove();
+    textOnly.remove();
+  }
 }
 
 async function checkHeroLayout() {

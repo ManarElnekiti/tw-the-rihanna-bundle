@@ -2,10 +2,11 @@ import { css } from 'lit';
 
 export const heroStyles = css`
   :host { container-type: inline-size; }
-  section { padding: 0; --shade-angle: 90deg; }
+  section { --shade-angle: 90deg; }
   section[dir="rtl"] { --shade-angle: 270deg; }
+  section:has(> [data-width="full"]) { padding-inline: 0; }
   section:has(> [data-width="contained"]) {
-    padding: clamp(.5rem, 1.5cqi, 1.25rem) clamp(.875rem, 4cqi, 3rem);
+    padding-block: clamp(.5rem, 1.5cqi, 1.25rem);
   }
   section[data-mode="light"]:has(> [data-width="contained"]) { background: #fff; }
   .hero {
@@ -20,7 +21,7 @@ export const heroStyles = css`
     background: var(--rb-surface);
   }
   .hero[data-width="contained"] {
-    max-inline-size: 72rem; margin-inline: auto; border-radius: 1.25rem; overflow: clip;
+    border-radius: 1.25rem; overflow: clip;
   }
 
   /* The tallest slide reserves the track height, including inactive wrapped copy. */

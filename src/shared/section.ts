@@ -15,7 +15,7 @@ type Appearance = { mode?: Mode; openings: Set<HTMLElement>; canvas?: DarkLandin
 export abstract class RihannaSection<T extends ActionSettings> extends LitElement {
   static properties = { config: { type: Object } };
   declare config?: T & SectionDesign;
-  private readonly unavailableLogos = new Set<string>();
+  protected readonly failedImages = new Set<string>();
   private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
   private readonly refresh = () => this.requestUpdate();
   private readonly observer = new MutationObserver(records => {
@@ -76,18 +76,25 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   }
 
   protected willUpdate(changes: PropertyValues) {
-    if (changes.has('config')) this.unavailableLogos.clear();
+    if (changes.has('config')) this.failedImages.clear();
+  }
+
+  protected handleImageError(event: Event) {
+    const image = event.currentTarget as HTMLImageElement;
+    if (!this.renderRoot.contains(image)) return;
+    this.failedImages.add(image.currentSrc || image.src);
+    this.requestUpdate();
   }
 
   protected renderStoreLogo(store: Store | undefined, loading: 'eager' | 'lazy', overrides: (LogoImage | undefined)[] = []) {
     const src = [...overrides, store?.logo]
       .map(image => logoUrl(image, this.ownerDocument.baseURI))
-      .find(url => url && !this.unavailableLogos.has(url));
+      .find(url => url && !this.failedImages.has(url));
     if (!src) return nothing;
 
     const alt = translated(store?.name, this.language) || storeLogoLabel[this.language];
     const logo = keyed(src, html`<img class="brand-logo" src=${src} alt=${alt} loading=${loading} decoding="async"
-      @error=${() => { this.unavailableLogos.add(src); this.requestUpdate(); }}>`);
+      @error=${this.handleImageError}>`);
 
     const url = store?.url;
     const home = typeof url === 'string' && /^https?:\/\//i.test(url.trim())
@@ -118,19 +125,18 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   static styles: CSSResultGroup = css`
     :host { display: block; font: inherit; }
     *, *::before, *::after { box-sizing: border-box; }
-    section { color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(0.875rem, 4vw, 3rem); }
+    section { color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(.875rem, 4%, 3rem); }
     .inner {
-      max-inline-size: 72rem; margin-inline: auto; padding-block: .75rem;
+      padding-block: .75rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;
       overflow-wrap: anywhere;
     }
     [data-glass] { padding-block: .5rem; }
     [data-glass][data-mode="light"] { background-color: #fff; }
     [data-glass] .inner {
-      padding-inline: clamp(.5rem, 2.5vw, 2rem); border: 1px solid currentColor; border-radius: 1.25rem;
+      padding-inline: clamp(.5rem, 2.5vw, 2rem); border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;
     }
     [data-glass][data-mode="light"] .inner {
-      border-color: color-mix(in srgb, var(--rb-accent) 18%, var(--rb-surface));
       background-color: var(--rb-surface);
     }
     @supports (backdrop-filter: blur(16px)) {
@@ -140,7 +146,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       }
     }
     [data-glass][data-mode="dark"] .inner {
-      background: #1b1c21; border-color: rgb(0 0 0 / .28);
+      background: #1b1c21;
       box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
     }
     .brand-link { display: inline-grid; place-items: center; grid-template-columns: minmax(0, 1fr); min-inline-size: 44px; max-inline-size: 100%; }

@@ -34,7 +34,7 @@ export default class PageEnd extends RihannaSection<EndSettings> {
     .brand { display: grid; gap: .625rem; justify-items: start; max-inline-size: min(100%, 56ch); }
     .brand img { display: block; inline-size: auto; block-size: 3.5rem; max-inline-size: min(100%, 10rem); object-fit: contain; }
     .closing .action, .contact { margin-inline-start: auto; }
-    .closing + .details { border-block-start: 1px solid color-mix(in srgb, var(--rb-copy) 24%, transparent); padding-block-start: .5rem; }
+    .closing + .details { border-block-start: 1px solid var(--rb-panel-border); padding-block-start: .5rem; }
     nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
     .details a { display: inline-flex; align-items: center; gap: .45rem; min-block-size: 44px; max-inline-size: 100%;
       color: var(--rb-link); text-decoration: none; }
