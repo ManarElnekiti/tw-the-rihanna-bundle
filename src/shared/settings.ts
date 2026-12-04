@@ -13,6 +13,11 @@ export function selected(input?: Choice) {
   return typeof value === 'string' ? value : value?.value;
 }
 
+export function imageFocus(input?: Choice) {
+  const position = selected(input);
+  return position === 'left' || position === 'right' ? position : 'center';
+}
+
 export function translated(input: Translation | undefined, lang: Language) {
   if (typeof input === 'string') return input.trim();
   for (const locale of [lang, lang === 'ar' ? 'en' : 'ar'] as const) {

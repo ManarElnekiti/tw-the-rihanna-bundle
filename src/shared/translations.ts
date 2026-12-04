@@ -2,6 +2,8 @@ export const storeLogoLabel = { ar: 'شعار المتجر', en: 'Store logo' } 
 
 export const storeHomeLabel = { ar: 'الصفحة الرئيسية للمتجر', en: 'Store homepage' } as const;
 
+export const productFeaturesLabel = { ar: 'مزايا المنتج', en: 'Product features' } as const;
+
 export const openingLabels = {
   ar: {
     section: 'بداية الصفحة',

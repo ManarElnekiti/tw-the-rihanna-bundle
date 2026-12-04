@@ -68,12 +68,22 @@ async function checkProductFeatures() {
     if (textOnly.shadowRoot.querySelector('figure') || textOnly.shadowRoot.querySelectorAll('li').length !== 1) {
       throw new Error('Features must render independently without a product photograph');
     }
-    image.dispatchEvent(new Event('error'));
+    const oldThumbnail = root.querySelector('li img');
+    const replacement = { url: '/assets/previews/rihanna-page-end.webp', alt: 'Replacement image' };
+    withImage.config = { ...withImage.config, image: replacement,
+      features: [{ title: 'First benefit', image: replacement }, { title: 'Second benefit' }] };
+    await withImage.updateComplete;
+    for (const img of [image, oldThumbnail]) img.dispatchEvent(new Event('error'));
+    await withImage.updateComplete;
+    if (root.querySelector('figure img')?.alt !== replacement.alt || root.querySelector('li img')?.alt !== replacement.alt) {
+      throw new Error('A late error from a replaced image must not hide the new photograph or thumbnail');
+    }
+    root.querySelector('figure img').dispatchEvent(new Event('error'));
     await withImage.updateComplete;
     if (root.querySelector('figure') || root.querySelectorAll('li').length !== 2) {
       throw new Error('A failed product photograph should leave both text callouts visible');
     }
-    withImage.config = { image: photo, features: [{ title: 'Single benefit' }] };
+    withImage.config = { image: replacement, features: [{ title: 'Single benefit' }] };
     await withImage.updateComplete;
     const product = root.querySelector('figure').getBoundingClientRect();
     const benefit = root.querySelector('li').getBoundingClientRect();

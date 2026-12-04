@@ -16,7 +16,7 @@ export const productFeatureStyles = css`
     overflow: hidden; border-radius: 1.25rem;
   }
   .product-image img {
-    position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: contain;
+    position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain;
   }
   [data-focus="left"] .product-image img { object-position: left center; }
   [data-focus="right"] .product-image img { object-position: right center; }
@@ -26,7 +26,7 @@ export const productFeatureStyles = css`
   [data-layout="centered-features"] .product-image img { padding: clamp(.875rem, 2cqi, 2rem); }
 
   .features {
-    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1rem;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
     min-inline-size: 0; padding: 0; margin: 0; list-style: none;
   }
   .feature {
@@ -38,7 +38,7 @@ export const productFeatureStyles = css`
     inline-size: 3.625rem; block-size: 3.625rem; border-radius: .75rem;
     background-color: color-mix(in srgb, var(--rb-accent) 9%, var(--rb-surface));
   }
-  .feature-image img { display: block; inline-size: 68%; block-size: 68%; object-fit: contain; }
+  .feature-image img { inline-size: 68%; block-size: 68%; object-fit: contain; }
   .feature-copy { min-inline-size: 0; overflow-wrap: anywhere; }
   .feature h3 {
     margin: 0; color: var(--rb-heading); font-size: clamp(1rem, 1.25cqi, 1.18rem);

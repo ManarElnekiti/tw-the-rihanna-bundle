@@ -1,4 +1,4 @@
-import { html, nothing, type PropertyValues } from 'lit';
+import { html, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { renderSliderArrows, sliderArrowStyles } from '../../shared/rail-styles';
@@ -25,7 +25,6 @@ function imageInk(color?: string | null) {
 export default class HeroBanner extends RihannaSection<HeroSettings> {
   static styles = [RihannaSection.styles, sliderArrowStyles, heroStyles];
   private readonly carousel = new HeroCarousel(this);
-  private readonly failedImages = new Set<string>();
   private firstImageAboveFold?: boolean;
   private mobileArt?: MediaQueryList;
   private readonly updateImageAlt = () => this.requestUpdate();
@@ -41,16 +40,9 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
     super.disconnectedCallback();
   }
 
-  protected willUpdate(changes: PropertyValues) {
-    super.willUpdate(changes);
-    if (changes.has('config')) this.failedImages.clear();
-  }
-
-  private imageFailed = async (event: Event) => {
-    const image = event.currentTarget as HTMLImageElement;
+  protected override async handleImageError(event: Event) {
     const focused = this.shadowRoot?.activeElement;
-    this.failedImages.add(image.currentSrc || image.src);
-    this.requestUpdate();
+    super.handleImageError(event);
     if (focused?.matches('button')) {
       await this.updateComplete;
       if (!focused.isConnected && this.ownerDocument.activeElement === this.ownerDocument.body) {
@@ -62,7 +54,7 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
         }
       }
     }
-  };
+  }
 
   private renderMedia({ image, mobileImage, alt, mobileAlt }: HeroSlide, first: boolean) {
     if (this.firstImageAboveFold === undefined) {
@@ -73,7 +65,7 @@ export default class HeroBanner extends RihannaSection<HeroSettings> {
     return keyed(JSON.stringify([image, mobileImage]), html`<picture class="media">
       ${mobileImage && mobileImage !== image ? html`<source media=${mobileArtQuery} srcset=${mobileImage}>` : nothing}
       <img src=${image} alt=${mobileImage && this.mobileArt?.matches ? mobileAlt : alt} width="1920" height="1080" decoding="async"
-        loading=${first && !priority ? 'lazy' : 'eager'} fetchpriority=${priority ? 'high' : 'auto'} @error=${this.imageFailed}>
+        loading=${first && !priority ? 'lazy' : 'eager'} fetchpriority=${priority ? 'high' : 'auto'} @error=${this.handleImageError}>
     </picture>`);
   }
 

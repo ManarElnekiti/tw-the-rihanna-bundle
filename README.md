@@ -48,6 +48,7 @@ The store primary is the fallback. The tint adjusts to the section surface in li
 | مزايا المنتج · `rihanna-product-features` | Up to four bilingual features with optional thumbnails, a product image, and one optional button. Choose features around the product, a grid beside it, or a list beside it. |
 
 In **مزايا المنتج → المزايا**, fill the first feature to show the section. The product image fits in full.
+For a feature that consists only of an image, describe the benefit in the upload’s alt text so screen readers can announce it.
 Leaving it empty lets the features use the available width. The centered layout places up to two features on
 either side of the image on desktop. On mobile the image appears first, followed by the features in the order you saved.
 

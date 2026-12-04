@@ -15,7 +15,7 @@ type Appearance = { mode?: Mode; openings: Set<HTMLElement>; canvas?: DarkLandin
 export abstract class RihannaSection<T extends ActionSettings> extends LitElement {
   static properties = { config: { type: Object } };
   declare config?: T & SectionDesign;
-  private readonly unavailableLogos = new Set<string>();
+  protected readonly failedImages = new Set<string>();
   private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
   private readonly refresh = () => this.requestUpdate();
   private readonly observer = new MutationObserver(records => {
@@ -76,18 +76,25 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   }
 
   protected willUpdate(changes: PropertyValues) {
-    if (changes.has('config')) this.unavailableLogos.clear();
+    if (changes.has('config')) this.failedImages.clear();
+  }
+
+  protected handleImageError(event: Event) {
+    const image = event.currentTarget as HTMLImageElement;
+    if (!this.renderRoot.contains(image)) return;
+    this.failedImages.add(image.currentSrc || image.src);
+    this.requestUpdate();
   }
 
   protected renderStoreLogo(store: Store | undefined, loading: 'eager' | 'lazy', overrides: (LogoImage | undefined)[] = []) {
     const src = [...overrides, store?.logo]
       .map(image => logoUrl(image, this.ownerDocument.baseURI))
-      .find(url => url && !this.unavailableLogos.has(url));
+      .find(url => url && !this.failedImages.has(url));
     if (!src) return nothing;
 
     const alt = translated(store?.name, this.language) || storeLogoLabel[this.language];
     const logo = keyed(src, html`<img class="brand-logo" src=${src} alt=${alt} loading=${loading} decoding="async"
-      @error=${() => { this.unavailableLogos.add(src); this.requestUpdate(); }}>`);
+      @error=${this.handleImageError}>`);
 
     const url = store?.url;
     const home = typeof url === 'string' && /^https?:\/\//i.test(url.trim())

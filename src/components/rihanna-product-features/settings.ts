@@ -1,5 +1,5 @@
 import {
-  collectionImage, collectionRowFields, selected, translated,
+  collectionImage, collectionRowFields, imageFocus, selected, translated,
   type ActionSettings, type Choice, type Language, type Translation,
 } from '../../shared/settings';
 
@@ -36,10 +36,9 @@ export function readProductFeatures(
   }
   const preset = selected(settings?.preset);
   const layout = preset === 'media-start-grid' || preset === 'media-start-list' ? preset : 'centered-features';
-  const focus = selected(settings?.image_focus);
   return {
     layout,
-    focus: focus === 'left' || focus === 'right' ? focus : 'center',
+    focus: imageFocus(settings?.image_focus),
     title: translated(settings?.title, lang),
     description: translated(settings?.description, lang),
     image: readImage(settings?.image),
