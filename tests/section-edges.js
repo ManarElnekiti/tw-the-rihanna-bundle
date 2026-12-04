@@ -11,20 +11,20 @@ export async function checkSectionEdges() {
   const originalMode = root.getAttribute('data-theme');
   const faq = new Faq(), start = new PageStart(), features = new ProductFeatures();
   const sections = [
-    [faq, '.faq', { questions: [{ question: 'Size?', answer: 'One size' }] }],
-    [start, '.inner', { surface: 'glass', show_mode_toggle: true }],
-    [new PageEnd(), '.inner', { surface: 'glass', message: 'Contact us' }],
-    [new Hero(), '.hero', { width_mode: 'contained', slides: [{ title: 'Shop' }] }],
-    [new FeaturedCards(), '.featured', { links: [{ title: 'Scarves' }, { title: 'Gloves' }] }],
-    [features, '.product-features', { features: [{ title: 'Soft' }, { title: 'Warm' }] }],
+    [faq, '.faq', { questions: [{ question: 'Size?', answer: 'One size' }] }, ['details']],
+    [start, '.inner', { surface: 'glass', show_mode_toggle: true }, ['.inner']],
+    [new PageEnd(), '.inner', { surface: 'glass', message: 'Contact us',
+      links_count: 1, link_1_label: 'Help', link_1_url: '#help' }, ['.inner', '.details']],
+    [new Hero(), '.hero', { width_mode: 'contained', slides: [{ title: 'Shop' }, { title: 'Sale' }] }, ['.rb-slider-arrow']],
+    [new FeaturedCards(), '.featured', { links: [{ title: 'Scarves' }, { title: 'Gloves' }] }, ['.card']],
+    [features, '.product-features', { features: [{ title: 'Soft' }, { title: 'Warm' }] }, ['.feature']],
   ];
   const fullHero = new Hero();
-  fullHero.config = { width_mode: 'full', slides: [{ title: 'Sale' }] };
-  for (const [component, , config] of sections) {
-    component.config = { ...config, section_color_mode: 'custom', section_light_background: '#f0eada' };
-    host.append(component);
-  }
+  fullHero.config = { width_mode: 'full', slides: [{ title: 'Sale' }, { title: 'New' }] };
+  for (const [component] of sections) host.append(component);
   host.append(fullHero);
+  host.style.setProperty('--color-primary', '#195a89');
+  host.style.setProperty('--color-background', '#f0eada');
   host.style.position = 'absolute';
   document.body.append(host);
 
@@ -39,7 +39,30 @@ export async function checkSectionEdges() {
       root.dataset.theme = mode;
       for (const [component] of sections) component.lang = lang;
       await Promise.resolve(); // Let the hosts observe mode and language before reading layout.
-      await Promise.all(sections.map(([component]) => component.updateComplete));
+      await fullHero.updateComplete;
+      const storeBorder = getComputedStyle(fullHero.shadowRoot.querySelector('.rb-slider-arrow')).borderTop;
+      for (const palette of ['auto', 'custom']) {
+        for (const [component, , config] of sections) {
+          const colorField = component instanceof PageStart || component instanceof PageEnd
+            ? 'section_button_color' : 'section_heading_color';
+          component.config = { ...config, section_color_mode: palette, [colorField]: '#a52667',
+            section_light_background: '#f0eada' };
+        }
+        await Promise.all(sections.map(([component]) => component.updateComplete));
+        const expected = getComputedStyle(start.shadowRoot.querySelector('.inner')).borderTop;
+        if (!expected.startsWith('1px solid ') || (expected === storeBorder) !== (palette === 'auto')) {
+          throw new Error(`Page Start did not follow its ${palette} border palette in ${mode} mode`);
+        }
+        for (const [component, , , selectors] of sections) {
+          for (const selector of selectors) {
+            const border = getComputedStyle(component.shadowRoot.querySelector(selector)).borderTop;
+            if (border !== expected) throw new Error(`${component.localName} ${selector} border differs in ${mode}/${palette}`);
+          }
+        }
+        if (getComputedStyle(fullHero.shadowRoot.querySelector('.rb-slider-arrow')).borderTop !== storeBorder) {
+          throw new Error('A custom section changed its neighboring store-themed banner');
+        }
+      }
       for (const width of [360, 1920]) {
         host.style.width = width + 'px';
         const expected = faq.shadowRoot.querySelector('.faq').getBoundingClientRect();
@@ -48,11 +71,9 @@ export async function checkSectionEdges() {
         }
         compareEdges(host.getBoundingClientRect(), fullHero.shadowRoot.querySelector('.hero').getBoundingClientRect(), 'Full-width Hero');
       }
-      const frame = getComputedStyle(start.shadowRoot.querySelector('.inner'));
       const surface = getComputedStyle(features.shadowRoot.querySelector('.feature'));
-      if (frame.borderTopStyle !== 'solid' || surface.borderTop !== frame.borderTop ||
-          surface.backgroundImage !== 'none' || surface.boxShadow !== 'none') {
-        throw new Error('Feature cards should have the Page Start border and a flat surface in ' + mode + ' mode');
+      if (surface.backgroundImage !== 'none' || surface.boxShadow !== 'none') {
+        throw new Error('Feature cards should have a flat surface in ' + mode + ' mode');
       }
     }
   } finally {

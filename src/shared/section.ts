@@ -124,8 +124,6 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;
       overflow-wrap: anywhere;
     }
-    section[data-mode="light"] { --rb-panel-border: color-mix(in srgb, var(--rb-accent) 18%, var(--rb-surface)); }
-    section[data-mode="dark"] { --rb-panel-border: rgb(0 0 0 / .28); }
     [data-glass] { padding-block: .5rem; }
     [data-glass][data-mode="light"] { background-color: #fff; }
     [data-glass] .inner {

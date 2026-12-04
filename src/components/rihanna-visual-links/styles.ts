@@ -23,10 +23,9 @@ export const visualLinkStyles = css`
   }
   .rb-slider { padding-block: 6px 14px; margin-block: -6px -14px; }
   .card {
-    --card-border: color-mix(in srgb, var(--rb-copy) 20%, var(--rb-surface));
     position: relative; display: grid; grid-template-columns: minmax(0, 1fr); block-size: 100%;
     overflow: hidden; isolation: isolate; text-decoration: none; color: var(--rb-copy);
-    border: 1px solid var(--card-border);
+    border: 1px solid var(--rb-panel-border);
     border-radius: .875rem; background: var(--rb-surface);
   }
   a.card:focus-visible::after {
@@ -35,12 +34,11 @@ export const visualLinkStyles = css`
   }
   @media (hover: hover) {
     a.card:is(:hover, :focus-visible) {
-      border-color: color-mix(in srgb, var(--rb-accent) 42%, var(--card-border));
       box-shadow: 0 5px 12px rgb(0 0 0 / .14);
     }
     @media (prefers-reduced-motion: no-preference) {
       a.card, a.card img, a.card .cta svg { transition: transform .22s ease; }
-      a.card { transition-property: transform, border-color, box-shadow; }
+      a.card { transition-property: transform, box-shadow; }
       a.card:is(:hover, :focus-visible) { transform: translateY(-4px); }
       a.card:is(:hover, :focus-visible) img { transform: scale(1.045); }
       a.card:is(:hover, :focus-visible) .cta svg { transform: rotate(var(--arrow-angle, 0deg)) translateX(3px); }

@@ -94,6 +94,8 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   const storePrimary = hostColor('--color-primary');
   const defaultPrimary: RGB = dark ? [235, 229, 239] : [50, 43, 56];
   const primary = storePrimary ?? defaultPrimary;
+  const borderAccent = parseColor(custom?.section_heading_color) ?? customButton
+    ?? parseColor(custom?.section_text_color) ?? primary;
   const foreground = (value: string | null | undefined, fallback: RGB, darkContrast = 7) => {
     const color = parseColor(value);
     return hex(readable(color ?? fallback, surface, dark && color ? darkContrast : 4.5));
@@ -105,6 +107,7 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   const onButton = reverse && contrast(reverse, button) >= 4.5 ? reverse : contrast(white, button) >= contrast(black, button) ? white : black;
   return {
     '--rb-surface': hex(surface),
+    '--rb-panel-border': `color-mix(in srgb, ${hex(readable(borderAccent, surface))} 18%, var(--rb-surface))`,
     '--rb-accent': hex(readable(primary, surface)),
     '--rb-heading': foreground(custom?.section_heading_color, primary),
     '--rb-question': foreground(custom?.section_question_color, primary),

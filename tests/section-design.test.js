@@ -45,6 +45,43 @@ test('custom colors are scoped to the instance and readable in dark mode', () =>
   assert.equal(designTokens(host, false, { ...settings, section_button_color: 'invalid' })['--rb-button'], '#226655');
 });
 
+test('panel borders follow the store or the first available custom heading, button or text color', () => {
+  const store = hostWith({ '--color-primary': '#27664c' });
+  const saved = { section_heading_color: '#80324d', section_button_color: '#314a88', section_text_color: '#776021' };
+  for (const dark of [false, true]) {
+    const border = settings => designTokens(store, dark, settings)['--rb-panel-border'];
+    const custom = settings => border({ section_color_mode: [{ value: 'custom' }], ...settings });
+    const storeBorder = border({});
+    const headingBorder = custom({ section_heading_color: saved.section_heading_color });
+    const buttonBorder = custom({ section_button_color: saved.section_button_color });
+    const textBorder = custom({ section_text_color: saved.section_text_color });
+    assert.equal(new Set([storeBorder, headingBorder, buttonBorder, textBorder]).size, 4);
+    assert.equal(custom(saved), headingBorder);
+    assert.equal(custom({ ...saved, section_heading_color: null }), buttonBorder);
+    assert.equal(custom({ ...saved, section_heading_color: 'invalid', section_button_color: '' }), textBorder);
+    assert.equal(custom({}), storeBorder);
+    assert.equal(border({ ...saved, section_color_mode: 'auto' }), storeBorder);
+    assert.equal(border(saved), storeBorder);
+    assert.equal(headingBorder,
+      designTokens(hostWith({ '--color-primary': saved.section_heading_color }), dark)['--rb-panel-border']);
+  }
+});
+
+test('a border seed matching its surface receives the same contrast correction in either color mode', () => {
+  for (const dark of [false, true]) {
+    const surface = dark ? '#23242a' : '#ffffff';
+    const host = hostWith({ '--color-primary': surface, '--color-background': surface });
+    const storePalette = designTokens(host, dark);
+    const adjusted = storePalette['--rb-accent'];
+    assert.notEqual(adjusted, surface);
+    const borderFor = color => designTokens(host, dark, {
+      section_color_mode: 'custom', section_heading_color: color,
+    })['--rb-panel-border'];
+    assert.equal(borderFor(adjusted), storePalette['--rb-panel-border']);
+    assert.equal(borderFor(surface), borderFor(adjusted));
+  }
+});
+
 test('saved charcoal-gray copy becomes off-white in dark mode and restores on returning to light', () => {
   const host = hostWith();
   const settings = { section_color_mode: 'custom', section_text_color: '#585961', section_button_color: '#a14f36' };
@@ -142,9 +179,7 @@ test('FAQ heading and question colors can each override the primary independentl
     const palette = settings => designTokens(store, dark, { section_color_mode: 'custom', ...settings });
     assert.deepEqual(designTokens(store, dark, { section_color_mode: 'auto', ...heading, ...question }), defaults);
     assert.deepEqual(palette({ section_heading_color: null, section_question_color: '' }), defaults);
-    assert.deepEqual(palette({ ...heading, ...question }), {
-      ...defaults, '--rb-heading': palette(heading)['--rb-heading'], '--rb-question': palette(question)['--rb-question'],
-    });
+    assert.deepEqual(palette({ ...heading, ...question }), { ...palette(heading), '--rb-question': palette(question)['--rb-question'] });
     assert.equal(palette(heading)['--rb-question'], defaults['--rb-accent']);
     assert.equal(palette(question)['--rb-heading'], defaults['--rb-accent']);
     if (!dark) {

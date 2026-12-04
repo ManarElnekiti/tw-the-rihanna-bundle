@@ -33,6 +33,11 @@ Sections with a standalone CTA also offer **نمط الزر** for a filled or ou
 Turning off the CTA in Page Start or FAQ also hides its color picker and preserves its saved color.
 Save with **حفظ التغييرات**. A CTA needs both a label and a destination.
 
+Card borders, glass container edges, footer dividers and carousel arrow rims share a subtle one-pixel tint.
+In **ألوان المتجر** the tint comes from the store primary color. In **ألوان مخصصة** it uses the saved
+heading color first, then the button color, then the text color (icon color in Page Start).
+The store primary is the fallback. The tint adjusts to the section surface in light and dark mode.
+
 | Section | Merchant settings |
 |---|---|
 | بداية الصفحة · `rihanna-page-start` | Regular and dark logos at the start or center, optional CTA, language and appearance controls, and section colors. An empty logo upload falls back to the store logo. |
@@ -74,7 +79,7 @@ Add your questions in **الأسئلة**. Question rows have a flat fill and a f
 Page Start and Page End offer **المظهر**. **كامل الصفحة** colors the full section.
 FAQ, Featured Cards and Product Features share the same side spacing as contained Page Start, Page End
 and Hero Banner. The spacing follows the width available to the component, including when embedded in a theme.
-Product feature cards have a flat fill and use the Page Start border in both modes.
+Product feature cards have a flat fill.
 Their **خلفية القسم** picker colors the full section in light mode. Dark mode uses Rihanna charcoal.
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
