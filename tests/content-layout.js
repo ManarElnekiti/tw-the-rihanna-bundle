@@ -47,6 +47,8 @@ export async function checkContentLayouts() {
   await checkProductFeatures();
   const { checkSectionEdges } = await import('./section-edges.js');
   await checkSectionEdges();
+  const { checkTestimonials } = await import('./testimonials-layout.js');
+  await checkTestimonials();
 }
 
 async function checkProductFeatures() {

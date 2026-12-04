@@ -46,6 +46,11 @@ The store primary is the fallback. The tint adjusts to the section surface in li
 | بطاقــات مميزة · `rihanna-visual-links` | Two to eight cards with bilingual copy, an optional image, link label and destination. Seven card layouts share the same collection. |
 | بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
 | مزايا المنتج · `rihanna-product-features` | Up to four bilingual features with optional thumbnails, a product image, and one optional button. Choose features around the product, a grid beside it, or a list beside it. |
+| قالوا عنا · `rihanna-testimonials` | Up to twelve customer quotes with names, optional photos and a short line of context. Includes optional glass cards and a section button. |
+
+In **قالوا عنا → آراء العملاء**, enter **اسم العميل** and **رأي العميل** to display the first card. Add a second complete quote to enable the rail.
+Cards stay in the order you enter them. Shoppers can swipe or use the keyboard when the cards overflow.
+Autoplay is off by default. To link to more reviews, set both **نص الزر** and **رابط الزر**.
 
 In **مزايا المنتج → المزايا**, fill the first feature to show the section. The product image fits in full.
 For a feature that consists only of an image, describe the benefit in the upload’s alt text so screen readers can announce it.
