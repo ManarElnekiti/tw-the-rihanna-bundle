@@ -82,6 +82,23 @@ test('a border seed matching its surface receives the same contrast correction i
   }
 });
 
+test('a dark-first render and a mode switch use the same current border palette', () => {
+  const light = { '--color-primary': '#4a7043', '--color-background': '#fcf7e7' };
+  const dark = { '--color-primary': '#ccaaee', '--color-background': '#202124' };
+  for (const settings of [undefined, { section_color_mode: 'custom', section_button_color: '#ad3970',
+    section_light_background: '#e9e6cf' }]) {
+    const colors = { ...light };
+    const host = hostWith(colors);
+    const lightBorder = designTokens(host, false, settings)['--rb-panel-border'];
+    Object.assign(colors, dark);
+    const switched = designTokens(host, true, settings)['--rb-panel-border'];
+    assert.notEqual(switched, lightBorder);
+    assert.equal(switched, designTokens(hostWith(dark), true, settings)['--rb-panel-border']);
+    Object.assign(colors, light);
+    assert.equal(designTokens(host, false, settings)['--rb-panel-border'], lightBorder);
+  }
+});
+
 test('saved charcoal-gray copy becomes off-white in dark mode and restores on returning to light', () => {
   const host = hostWith();
   const settings = { section_color_mode: 'custom', section_text_color: '#585961', section_button_color: '#a14f36' };

@@ -29,7 +29,7 @@ function detailLink(icon: keyof typeof iconPaths, label: string, href: string) {
 
 export default class PageEnd extends RihannaSection<EndSettings> {
   static styles = [RihannaSection.styles, css`
-    .inner { display: grid; justify-content: stretch; gap: .75rem; padding-block: clamp(1rem, 3vw, 2rem); }
+    .inner { display: grid; justify-content: stretch; gap: .75rem; padding-block: clamp(1.25rem, 3.5vw, 2.25rem); }
     .closing, .details { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 2rem; }
     .brand { display: grid; gap: .625rem; justify-items: start; max-inline-size: min(100%, 56ch); }
     .brand img { display: block; inline-size: auto; block-size: 3.5rem; max-inline-size: min(100%, 10rem); object-fit: contain; }

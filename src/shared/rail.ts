@@ -119,7 +119,7 @@ export function renderRail(rail: BundleRail, cards: TemplateResult[], id: string
   const canScroll = rail.previous || rail.next;
   return html`<div class="rail rb-slider-frame" @pointerenter=${rail.schedule} @pointerleave=${rail.schedule}
     @focusin=${rail.stopAutoplay} @pointerdown=${rail.stopAutoplay}>
-    <ul id="${id}" class="rb-slider" tabindex=${canScroll ? 0 : -1}
+    <ul id="${id}" class="rb-slider" role="list" tabindex=${canScroll ? 0 : -1}
       aria-label=${labels.group} @keydown=${rail.keydown} @scroll=${rail.measure}>${cards}</ul>
     ${canScroll ? renderSliderArrows(id, {
       previous: { label: labels.prev, available: rail.previous },
