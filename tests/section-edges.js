@@ -5,6 +5,7 @@ import Faq from '../src/components/rihanna-faq/index.ts';
 import FeaturedCards from '../src/components/rihanna-visual-links/index.ts';
 import ProductFeatures from '../src/components/rihanna-product-features/index.ts';
 import ProcessSteps from '../src/components/rihanna-process-steps/index.ts';
+import StoreBenefits from '../src/components/rihanna-benefits/index.ts';
 import Testimonials from '../src/components/rihanna-testimonials/index.ts';
 
 export async function checkSectionEdges() {
@@ -14,6 +15,7 @@ export async function checkSectionEdges() {
   const faq = new Faq(), start = new PageStart(), end = new PageEnd(), features = new ProductFeatures();
   const steps = new ProcessSteps();
   const testimonials = new Testimonials();
+  const benefits = new StoreBenefits();
   const sections = [
     [faq, '.faq', { open_first: true, questions: [
       { question: 'Size?', answer: 'One size' }, { question: 'Material?', answer: 'Cotton' },
@@ -25,6 +27,7 @@ export async function checkSectionEdges() {
     [new FeaturedCards(), '.featured', { links: [{ title: 'Scarves' }, { title: 'Gloves' }] }, ['.card']],
     [features, '.product-features', { features: [{ title: 'Soft' }, { title: 'Warm' }] }, ['.feature']],
     [steps, '.composition', { steps: [{ title: 'Choose' }] }, ['.step-number']],
+    [benefits, '.benefits', { benefits: [{ title: 'Delivery', image: '/assets/previews/rihanna-page-start.webp' }] }, ['.card']],
     [testimonials, '.testimonials', { testimonials: [{ name: 'Sara', quote: 'Lovely' }] }, ['figure']],
   ];
   const fullHero = new Hero();
@@ -80,6 +83,7 @@ export async function checkSectionEdges() {
         if (!badgeShadow.includes('inset')) throw new Error('Step badges should have an inset shadow');
         for (const surface of [
           features.shadowRoot.querySelector('.feature'), testimonials.shadowRoot.querySelector('.card'),
+          benefits.shadowRoot.querySelector('.card'),
           faq.shadowRoot.querySelector('details[open]'), faq.shadowRoot.querySelector('details:not([open])'),
         ]) {
           const style = getComputedStyle(surface);

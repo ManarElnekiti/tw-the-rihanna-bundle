@@ -49,6 +49,12 @@ including the Page Start and Page End frames and the divider above the footer li
 | مزايا المنتج · `rihanna-product-features` | Up to four bilingual features with optional thumbnails, a product image, and one optional button. Choose features around the product, a grid beside it, or a list beside it. |
 | قالوا عنا · `rihanna-testimonials` | Up to twelve customer quotes with names, optional photos, a short line of context and an optional section button. |
 | خطوات · `rihanna-process-steps` | Three to six numbered steps with bilingual titles, optional descriptions, an optional supporting image and one section button. |
+| مزايـــا المتجر · `rihanna-benefits` | Three to six store benefits, each with a title, optional description, detail link and image or icon. The four layouts share the same list. |
+
+In **مزايـــا المتجر**, edit the four starter benefits or add your own. Choose the icon row, image with benefits,
+editorial cards or balanced grid. The image layout uses the grid when its main photo is unavailable.
+An uploaded thumbnail takes priority over its card’s icon. A detail link makes the whole card clickable.
+The optional glass treatment applies to individual cards, using the bundle’s shared colors and borders.
 
 In **خطوات**, edit the heading to suit a product, booking or service. The connected layout runs horizontally
 on tablet and desktop and vertically on mobile. The image layout keeps the steps in a list and places the photo

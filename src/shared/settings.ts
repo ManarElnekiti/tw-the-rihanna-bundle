@@ -67,7 +67,11 @@ export function collectionRowFields(collection: unknown, name: string) {
     const row = record(raw);
     const payload = row[name];
     const nested = record(Array.isArray(payload) ? payload[0] : payload);
-    return (key: string) => row[key] ?? row[name + '.' + key] ?? nested[key];
+    return (key: string) => {
+      const field = name + '.' + key;
+      // An explicitly cleared editor field takes precedence over an older unscoped value.
+      return Object.hasOwn(row, field) ? row[field] : row[key] ?? nested[key];
+    };
   });
 }
 
@@ -89,7 +93,8 @@ function firstValue(value: unknown) {
 export function collectionDestination(raw: unknown, type: unknown, base: string) {
   // Live renders supply the URL. Saved template rows may still contain the native picker selection.
   const source = firstValue(type);
-  let value = firstValue(record(raw).url ?? raw);
+  const entry = Array.isArray(raw) ? raw[0] : raw;
+  let value = firstValue(record(entry).url ?? entry);
   if (source === 'offers_link' || source === 'brands_link' || source === 'blog_link') {
     return actionUrl(source.replace('_link', ''), base);
   }
