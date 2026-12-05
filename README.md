@@ -48,6 +48,11 @@ including the Page Start and Page End frames and the divider above the footer li
 | بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
 | مزايا المنتج · `rihanna-product-features` | Up to four bilingual features with optional thumbnails, a product image, and one optional button. Choose features around the product, a grid beside it, or a list beside it. |
 | قالوا عنا · `rihanna-testimonials` | Up to twelve customer quotes with names, optional photos, a short line of context and an optional section button. |
+| كيف يتم الطلب؟ · `rihanna-process-steps` | Three to five numbered steps with bilingual titles, optional descriptions, an optional supporting image and one section button. |
+
+In **كيف يتم الطلب؟**, edit the heading to suit a product, booking or service. The connected layout runs horizontally
+on tablet and desktop and vertically on mobile. The image layout keeps the steps in a list and places the photo
+beside them on desktop. Clearing the image restores the connected layout. Blank step titles are skipped.
 
 In **قالوا عنا → آراء العملاء**, enter **اسم العميل** and **رأي العميل** to display the first card. Add a second complete quote to enable the rail.
 Cards stay in the order you enter them. Shoppers can swipe or use the keyboard when the cards overflow.
