@@ -22,7 +22,7 @@ export const processStepsStyles = css`
     display: grid; place-items: center; inline-size: var(--step-number-size); block-size: var(--step-number-size);
     border: 1px solid var(--rb-panel-border); border-radius: 50%;
     background: var(--rb-surface);
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rb-panel-border) 25%, transparent);
+    box-shadow: var(--rb-panel-inset-shadow);
     color: var(--rb-heading); font-weight: 700; font-variant-numeric: tabular-nums;
   }
   .step-title { margin: 0; color: var(--rb-heading); font-size: clamp(1rem, 1.2cqi, 1.2rem); line-height: 1.5; }

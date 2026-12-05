@@ -19,7 +19,7 @@ export function readProcessSteps(
     const title = translated(get('title') as Translation | undefined, lang);
     if (!title) continue;
     steps.push({ title, description: translated(get('description') as Translation | undefined, lang) });
-    if (steps.length === 5) break;
+    if (steps.length === 6) break;
   }
   const media = selected(config?.preset) === 'image' ? collectionImage(config?.image, lang, base) : undefined;
   return {

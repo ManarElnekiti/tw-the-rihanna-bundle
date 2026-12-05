@@ -5,7 +5,7 @@ import { RihannaSection } from '../../shared/section';
 import { readProcessSteps, type ProcessStepsSettings } from './settings';
 import { processStepsStyles } from './styles';
 
-const sectionLabel = { ar: 'كيف يتم الطلب؟', en: 'How to Order' };
+const sectionLabel = { ar: 'خطوات', en: 'Steps' };
 const numbers = { ar: new Intl.NumberFormat('ar-u-nu-arab'), en: new Intl.NumberFormat('en') };
 
 export default class ProcessSteps extends RihannaSection<ProcessStepsSettings> {

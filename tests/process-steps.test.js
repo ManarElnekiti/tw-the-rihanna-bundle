@@ -20,12 +20,15 @@ test('new instances offer two layouts and three editable bilingual steps', () =>
   const field = id => definition.fields.find(item => item.id === id);
   const collection = field('steps');
   assert.equal(collection.minLength, 3);
-  assert.equal(collection.maxLength, 5);
+  assert.equal(collection.maxLength, 6);
+  assert.equal(definition.title, 'خطوات');
   assert.equal(field('preset').value, 'sequence');
   assert.deepEqual(field('preset').options.map(option => option.value), ['sequence', 'image']);
   const defaults = Object.fromEntries(definition.fields.map(item => [item.id, item.value]));
   const ar = readProcessSteps(defaults, 'ar', base);
   const en = readProcessSteps(defaults, 'en', base);
+  assert.equal(ar.title, 'خطوات');
+  assert.equal(en.title, 'Steps');
   assert.equal(ar.image, undefined);
   assert.equal(ar.steps.length, 3);
   assert.equal(en.steps.length, 3);
@@ -35,20 +38,20 @@ test('new instances offer two layouts and three editable bilingual steps', () =>
   }
 });
 
-test('only titled rows count toward the first five steps in merchant order', () => {
+test('only titled rows count toward the first six steps in merchant order', () => {
   const rows = [
     { title: { ar: 'تأكيد', en: 'Confirm' } },
     null,
     { 'steps.title': { en: '  Select  ' }, 'steps.description': { ar: 'اختر منتجك' } },
     { title: '  ', description: 'An untitled description' },
     { steps: [{ title: 'Receive', description: { en: 'Track delivery' } }] },
-    { title: 'Fourth' }, { title: 'Fifth' }, { title: 'Sixth' },
+    { title: 'Fourth' }, { title: 'Fifth' }, { title: 'Sixth' }, { title: 'Seventh' },
   ];
   const result = readProcessSteps({ steps: { steps: rows } }, 'en', base);
   assert.deepEqual(result.steps, [
     { title: 'Confirm', description: '' }, { title: 'Select', description: 'اختر منتجك' },
     { title: 'Receive', description: 'Track delivery' }, { title: 'Fourth', description: '' },
-    { title: 'Fifth', description: '' },
+    { title: 'Fifth', description: '' }, { title: 'Sixth', description: '' },
   ]);
   assert.deepEqual(readProcessSteps({ steps: [rows[0]] }, 'ar', base).steps,
     [{ title: 'تأكيد', description: '' }]);
