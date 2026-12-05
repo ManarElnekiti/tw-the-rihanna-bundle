@@ -2803,6 +2803,330 @@
           "class": "rb-testimonials-custom-color"
         }
       ]
+    },
+    {
+      "title": "خطوات",
+      "icon": "sicon-format-fill",
+      "name": "rihanna-process-steps",
+      "key": "fb7feaf5-7f1c-485a-935a-126f017cbde9",
+      "image": "https://manarstudio.com/wp-content/uploads/2026/09/Steps.jpg",
+      "fields": [
+        {
+          "id": "section_settings",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<style>form:has(.rb-process-steps-layout input[value=sequence]:checked) .rb-process-steps-image,form:has(.rb-process-steps-palette input[value=auto]:checked) .rb-process-steps-custom-color{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>خطوات</span></strong></span>"
+        },
+        {
+          "id": "title",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "عنوان القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 80,
+          "value": {
+            "ar": "خطوات",
+            "en": "Steps"
+          }
+        },
+        {
+          "id": "description",
+          "type": "string",
+          "format": "textarea",
+          "icon": "sicon-typography",
+          "label": "وصف القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 180,
+          "value": null
+        },
+        {
+          "id": "preset",
+          "type": "items",
+          "format": "radio-list",
+          "source": "Manual",
+          "label": "طريقة عرض الخطوات",
+          "required": false,
+          "options": [
+            {
+              "label": "خطوات متصلة",
+              "value": "sequence",
+              "key": "rihanna-process-steps-preset-sequence"
+            },
+            {
+              "label": "صورة مع خطوات",
+              "value": "image",
+              "key": "rihanna-process-steps-preset-image"
+            }
+          ],
+          "selected": [
+            {
+              "label": "خطوات متصلة",
+              "value": "sequence",
+              "key": "rihanna-process-steps-preset-sequence"
+            }
+          ],
+          "value": "sequence",
+          "class": "rb-process-steps-layout"
+        },
+        {
+          "id": "image",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image",
+          "label": "صورة توضيحية — اختيارية",
+          "required": false,
+          "value": null,
+          "class": "rb-process-steps-image"
+        },
+        {
+          "id": "steps",
+          "type": "collection",
+          "format": "collection",
+          "label": "الخطوات",
+          "item_label": "خطوة",
+          "required": true,
+          "minLength": 3,
+          "maxLength": 6,
+          "value": [
+            {
+              "steps.title": {
+                "ar": "اختر ما يناسبك",
+                "en": "Choose your items"
+              },
+              "steps.description": {
+                "ar": "تصفّح المجموعة واختر منتجاتك المفضلة.",
+                "en": "Browse the collection and choose your favourites."
+              }
+            },
+            {
+              "steps.title": {
+                "ar": "أكمل طلبك",
+                "en": "Place your order"
+              },
+              "steps.description": {
+                "ar": "أضف بياناتك وحدّد طريقة الدفع والتوصيل.",
+                "en": "Enter your details and choose your payment and delivery options."
+              }
+            },
+            {
+              "steps.title": {
+                "ar": "استلم طلبك",
+                "en": "Receive your order"
+              },
+              "steps.description": {
+                "ar": "استقبل منتجاتك واستمتع بتجربتك.",
+                "en": "Receive your items and enjoy your purchase."
+              }
+            }
+          ],
+          "fields": [
+            {
+              "id": "steps.title",
+              "type": "string",
+              "format": "text",
+              "icon": "sicon-format-text-alt",
+              "label": "عنوان الخطوة",
+              "multilanguage": true,
+              "required": true,
+              "minLength": 1,
+              "maxLength": 60,
+              "value": null
+            },
+            {
+              "id": "steps.description",
+              "type": "string",
+              "format": "textarea",
+              "icon": "sicon-typography",
+              "label": "وصف الخطوة — اختياري",
+              "multilanguage": true,
+              "required": false,
+              "minLength": 0,
+              "maxLength": 180,
+              "value": null
+            }
+          ]
+        },
+        {
+          "id": "action_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الزر — اختياري",
+          "required": false,
+          "value": null,
+          "maxLength": 40
+        },
+        {
+          "id": "action_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "رابط الزر",
+          "required": false,
+          "value": null,
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-process-steps-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-process-steps-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-process-steps-button-filled"
+            }
+          ],
+          "value": "filled"
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "radio-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-process-steps-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-process-steps-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-process-steps-palette-auto"
+            }
+          ],
+          "value": "auto",
+          "class": "rb-process-steps-palette"
+        },
+        {
+          "id": "section_heading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون العنوان",
+          "required": false,
+          "value": null,
+          "class": "rb-process-steps-custom-color"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص",
+          "required": false,
+          "value": "#585961",
+          "class": "rb-process-steps-custom-color"
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "class": "rb-process-steps-custom-color"
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم",
+          "required": false,
+          "value": "#ffffff",
+          "class": "rb-process-steps-custom-color"
+        }
+      ]
     }
   ],
   "features": [

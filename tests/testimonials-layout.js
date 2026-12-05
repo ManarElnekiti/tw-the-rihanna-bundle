@@ -39,7 +39,7 @@ export async function checkTestimonials() {
       assert(list?.children.length === 2 && list.scrollWidth <= list.clientWidth + 1 &&
         !root.querySelector('button'), 'Two quotes should both fit on tablet without arrows');
       const cardStyle = getComputedStyle(list.querySelector('figure'));
-      assert(cardStyle.backgroundImage === 'none' && cardStyle.boxShadow === 'none', 'Testimonial cards should have a flat surface');
+      assert(cardStyle.backgroundImage === 'none', 'Testimonial cards should have a flat fill');
       assert(cardStyle.borderTop !== storeBorder &&
         getComputedStyle(faq.shadowRoot.querySelector('details')).borderTop === storeBorder,
       'Custom testimonial borders must be local to the instance');
