@@ -3127,6 +3127,352 @@
           "class": "rb-process-steps-custom-color"
         }
       ]
+    },
+    {
+      "title": "مزايـــا المتجر",
+      "icon": "sicon-format-fill",
+      "name": "rihanna-benefits",
+      "key": "b163afca-1edd-48db-b813-4d05af0c6200",
+      "image": "https://manarstudio.com/wp-content/uploads/2026/09/Benefits.jpg",
+      "fields": [
+        {
+          "id": "section_settings",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<style>form:has(.rb-benefits-layout input:checked:not([value=image])) .rb-benefits-image,form:has(.rb-benefits-palette input[value=auto]:checked) .rb-benefits-custom-color{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>مزايـــا المتجر</span></strong></span>"
+        },
+        {
+          "id": "title",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "عنوان القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 80,
+          "value": {
+            "ar": "مزايـــا المتجر",
+            "en": "Store Benefits"
+          }
+        },
+        {
+          "id": "description",
+          "type": "string",
+          "format": "textarea",
+          "icon": "sicon-typography",
+          "label": "وصف القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 180,
+          "value": null
+        },
+        {
+          "id": "preset",
+          "type": "items",
+          "format": "radio-list",
+          "source": "Manual",
+          "label": "طريقة عرض المزايا",
+          "required": false,
+          "options": [
+            {
+              "label": "صف أيقونات أو صور",
+              "value": "row",
+              "key": "rihanna-benefits-preset-row"
+            },
+            {
+              "label": "صورة مع المزايا",
+              "value": "image",
+              "key": "rihanna-benefits-preset-image"
+            },
+            {
+              "label": "بطاقات بتنسيق متنوع",
+              "value": "editorial",
+              "key": "rihanna-benefits-preset-editorial"
+            },
+            {
+              "label": "شبكة متوازنة",
+              "value": "grid",
+              "key": "rihanna-benefits-preset-grid"
+            }
+          ],
+          "selected": [
+            {
+              "label": "صف أيقونات أو صور",
+              "value": "row",
+              "key": "rihanna-benefits-preset-row"
+            }
+          ],
+          "value": "row",
+          "class": "rb-benefits-layout"
+        },
+        {
+          "id": "image",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image",
+          "label": "الصورة الرئيسية — اختيارية",
+          "required": false,
+          "value": null,
+          "class": "rb-benefits-image",
+          "settings": {
+            "width": 960,
+            "height": 1200
+          }
+        },
+        {
+          "id": "benefits",
+          "type": "collection",
+          "format": "collection",
+          "label": "مزايا المتجر",
+          "item_label": "ميزة",
+          "required": true,
+          "minLength": 3,
+          "maxLength": 6,
+          "value": [
+            {
+              "benefits.title": {
+                "ar": "تفاصيل المنتجات",
+                "en": "Product details"
+              },
+              "benefits.description": {
+                "ar": "تعرّف على مواصفات المنتج قبل اختيارك.",
+                "en": "Explore product information before making your choice."
+              },
+              "benefits.icon": "sicon-box-bankers"
+            },
+            {
+              "benefits.title": {
+                "ar": "الدفع والتوصيل",
+                "en": "Payment and delivery"
+              },
+              "benefits.description": {
+                "ar": "اطّلع على خيارات الدفع والتوصيل المتاحة.",
+                "en": "Explore the available payment and delivery options."
+              },
+              "benefits.icon": "sicon-shipping-fast"
+            },
+            {
+              "benefits.title": {
+                "ar": "سياسات المتجر",
+                "en": "Store policies"
+              },
+              "benefits.description": {
+                "ar": "تعرّف على سياسة الاستبدال والاسترجاع.",
+                "en": "Read our exchange and return policy."
+              },
+              "benefits.icon": "sicon-check-circle"
+            },
+            {
+              "benefits.title": {
+                "ar": "تواصل معنا",
+                "en": "Contact us"
+              },
+              "benefits.description": {
+                "ar": "يمكنك التواصل معنا عبر قنوات المتجر.",
+                "en": "Find out how to get in touch."
+              },
+              "benefits.icon": "sicon-chat"
+            }
+          ],
+          "fields": [
+            {
+              "id": "benefits.title",
+              "type": "string",
+              "format": "text",
+              "icon": "sicon-format-text-alt",
+              "label": "عنوان الميزة",
+              "multilanguage": true,
+              "required": true,
+              "minLength": 1,
+              "maxLength": 60,
+              "value": null
+            },
+            {
+              "id": "benefits.description",
+              "type": "string",
+              "format": "textarea",
+              "icon": "sicon-typography",
+              "label": "وصف قصير — اختياري",
+              "multilanguage": true,
+              "required": false,
+              "minLength": 0,
+              "maxLength": 140,
+              "value": null
+            },
+            {
+              "id": "benefits.url",
+              "type": "items",
+              "format": "variable-list",
+              "icon": "sicon-link",
+              "label": "رابط التفاصيل — اختياري",
+              "source": "custom",
+              "sources": [
+                {
+                  "label": "منتج",
+                  "key": "products",
+                  "value": "products"
+                },
+                {
+                  "label": "تصنيف",
+                  "key": "categories",
+                  "value": "categories"
+                },
+                {
+                  "label": "علامة تجارية",
+                  "key": "brands",
+                  "value": "brands"
+                },
+                {
+                  "label": "صفحة تعريفية",
+                  "key": "pages",
+                  "value": "pages"
+                },
+                {
+                  "label": "مقالة",
+                  "key": "blog_articles",
+                  "value": "blog_articles"
+                },
+                {
+                  "label": "تصنيف في المدونة",
+                  "key": "blog_categories",
+                  "value": "blog_categories"
+                },
+                {
+                  "label": "التخفيضات",
+                  "key": "offers_link",
+                  "value": "offers_link"
+                },
+                {
+                  "label": "جميع العلامات التجارية",
+                  "key": "brands_link",
+                  "value": "brands_link"
+                },
+                {
+                  "label": "المدونة",
+                  "key": "blog_link",
+                  "value": "blog_link"
+                },
+                {
+                  "label": "رابط مخصص",
+                  "key": "custom",
+                  "value": "custom"
+                }
+              ],
+              "searchable": true,
+              "required": false,
+              "value": null,
+              "selected": null
+            },
+            {
+              "id": "benefits.image",
+              "type": "string",
+              "format": "image",
+              "icon": "sicon-image",
+              "label": "صورة الميزة — اختيارية",
+              "required": false,
+              "value": null,
+              "settings": {
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "id": "benefits.icon",
+              "type": "string",
+              "format": "icon",
+              "label": "أيقونة الميزة",
+              "description": "تظهر عند ترك صورة الميزة فارغة.",
+              "required": false,
+              "value": "sicon-check-circle"
+            }
+          ]
+        },
+        {
+          "id": "center_header",
+          "type": "boolean",
+          "format": "switch",
+          "label": "توسيط عنوان القسم",
+          "required": false,
+          "value": false,
+          "selected": false
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "radio-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-benefits-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-benefits-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-benefits-palette-auto"
+            }
+          ],
+          "value": "auto",
+          "class": "rb-benefits-palette"
+        },
+        {
+          "id": "section_heading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون العنوان",
+          "required": false,
+          "value": null,
+          "class": "rb-benefits-custom-color"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص",
+          "required": false,
+          "value": "#585961",
+          "class": "rb-benefits-custom-color"
+        },
+        {
+          "id": "section_icon_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الأيقونات",
+          "required": false,
+          "value": "#776174",
+          "class": "rb-benefits-custom-color"
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم",
+          "required": false,
+          "value": "#ffffff",
+          "class": "rb-benefits-custom-color"
+        }
+      ]
     }
   ],
   "features": [
