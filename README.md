@@ -50,6 +50,12 @@ including the Page Start and Page End frames and the divider above the footer li
 | قالوا عنا · `rihanna-testimonials` | Up to twelve customer quotes with names, optional photos, a short line of context and an optional section button. |
 | خطوات · `rihanna-process-steps` | Three to six numbered steps with bilingual titles, optional descriptions, an optional supporting image and one section button. |
 | مزايـــا المتجر · `rihanna-benefits` | Three to six store benefits, each with a title, optional description, detail link and image or icon. The four layouts share the same list. |
+| حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
+
+In **حكايتنا في أرقام**, enter your own figures under **الأرقام والمؤشرات**. The two story layouts can
+include a button. The image layout accepts a main photo and an optional overlapping photo.
+Choose **إحصائيات** for a full-width grid, and enable centering to align both its heading and its figures.
+Count-up is optional. With reduced motion enabled, shoppers see the saved figures immediately.
 
 In **مزايـــا المتجر**, edit the four starter benefits or add your own. Choose the icon row, image with benefits,
 editorial cards or balanced grid. The image layout uses the grid when its main photo is unavailable.
