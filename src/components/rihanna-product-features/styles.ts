@@ -32,6 +32,7 @@ export const productFeatureStyles = css`
   .feature {
     display: flex; align-items: center; gap: .875rem; min-inline-size: 0; padding: 1.25rem 1.375rem;
     border: 1px solid var(--rb-panel-border); border-radius: 1.25rem; background-color: var(--rb-surface);
+    box-shadow: var(--rb-panel-inset-shadow);
   }
   .feature-image {
     display: grid; place-items: center; overflow: hidden; flex: none;

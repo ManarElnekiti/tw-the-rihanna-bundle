@@ -16,6 +16,7 @@ export const testimonialStyles = css`
     display: flex; flex-direction: column; block-size: 100%; margin: 0;
     padding: clamp(1.25rem, 3cqi, 2.25rem);
     border: 1px solid var(--rb-panel-border); border-radius: 1.25rem; background: var(--rb-surface);
+    box-shadow: var(--rb-panel-inset-shadow);
   }
   .quote-mark { color: var(--rb-heading); font: 3rem/1 Georgia, serif; }
   blockquote { margin: 0 0 1.5rem; max-inline-size: 72ch; }

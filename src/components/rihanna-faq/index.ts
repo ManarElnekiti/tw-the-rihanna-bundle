@@ -28,6 +28,7 @@ export default class RihannaFaq extends RihannaSection<FaqSettings> {
     details {
       min-inline-size: 0; background-color: var(--rb-surface);
       border: 1px solid var(--rb-panel-border); border-radius: .875rem;
+      box-shadow: var(--rb-panel-inset-shadow);
     }
     summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer;
       list-style: none; min-block-size: 3.5rem; padding: .8rem 1.2rem; border-radius: inherit;

@@ -48,6 +48,11 @@ including the Page Start and Page End frames and the divider above the footer li
 | بانر رئيسي · `rihanna-hero-banner` | One static banner, or up to five slides. Each slide has its own desktop image, optional mobile image, bilingual heading and description, and one optional button. |
 | مزايا المنتج · `rihanna-product-features` | Up to four bilingual features with optional thumbnails, a product image, and one optional button. Choose features around the product, a grid beside it, or a list beside it. |
 | قالوا عنا · `rihanna-testimonials` | Up to twelve customer quotes with names, optional photos, a short line of context and an optional section button. |
+| خطوات · `rihanna-process-steps` | Three to six numbered steps with bilingual titles, optional descriptions, an optional supporting image and one section button. |
+
+In **خطوات**, edit the heading to suit a product, booking or service. The connected layout runs horizontally
+on tablet and desktop and vertically on mobile. The image layout keeps the steps in a list and places the photo
+beside them on desktop. Clearing the image restores the connected layout. Blank step titles are skipped.
 
 In **قالوا عنا → آراء العملاء**, enter **اسم العميل** and **رأي العميل** to display the first card. Add a second complete quote to enable the rail.
 Cards stay in the order you enter them. Shoppers can swipe or use the keyboard when the cards overflow.
@@ -86,7 +91,7 @@ Add your questions in **الأسئلة**. Question rows have a flat fill and a f
 Page Start and Page End offer **المظهر**. **كامل الصفحة** colors the full section.
 FAQ, Featured Cards and Product Features share the same side spacing as contained Page Start, Page End
 and Hero Banner. The spacing follows the width available to the component, including when embedded in a theme.
-Product feature cards have a flat fill.
+Product feature cards, testimonial cards and FAQ questions share the inset shadow used by the number badges in **خطوات**.
 Their **خلفية القسم** picker colors the full section in light mode. Dark mode uses Rihanna charcoal.
 
 In **نهاية الصفحة**, enabling **إظهار شعار المتجر** reveals the optional dark-mode
