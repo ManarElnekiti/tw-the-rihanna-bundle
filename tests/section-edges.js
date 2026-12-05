@@ -13,8 +13,11 @@ export async function checkSectionEdges() {
   const originalMode = root.getAttribute('data-theme');
   const faq = new Faq(), start = new PageStart(), end = new PageEnd(), features = new ProductFeatures();
   const steps = new ProcessSteps();
+  const testimonials = new Testimonials();
   const sections = [
-    [faq, '.faq', { questions: [{ question: 'Size?', answer: 'One size' }] }, ['details']],
+    [faq, '.faq', { open_first: true, questions: [
+      { question: 'Size?', answer: 'One size' }, { question: 'Material?', answer: 'Cotton' },
+    ] }, ['details']],
     [start, '.inner', { surface: 'glass', show_mode_toggle: true }, ['.inner']],
     [end, '.inner', { surface: 'glass', message: 'Contact us',
       links_count: 1, link_1_label: 'Help', link_1_url: '#help' }, ['.inner', '.details']],
@@ -22,7 +25,7 @@ export async function checkSectionEdges() {
     [new FeaturedCards(), '.featured', { links: [{ title: 'Scarves' }, { title: 'Gloves' }] }, ['.card']],
     [features, '.product-features', { features: [{ title: 'Soft' }, { title: 'Warm' }] }, ['.feature']],
     [steps, '.composition', { steps: [{ title: 'Choose' }] }, ['.step-number']],
-    [new Testimonials(), '.testimonials', { testimonials: [{ name: 'Sara', quote: 'Lovely' }] }, ['figure']],
+    [testimonials, '.testimonials', { testimonials: [{ name: 'Sara', quote: 'Lovely' }] }, ['figure']],
   ];
   const fullHero = new Hero();
   fullHero.config = { width_mode: 'full', slides: [{ title: 'Sale' }, { title: 'New' }] };
@@ -73,10 +76,16 @@ export async function checkSectionEdges() {
           }
           compareEdges(host.getBoundingClientRect(), fullHero.shadowRoot.querySelector('.hero').getBoundingClientRect(), 'Full-width Hero');
         }
-        const surface = getComputedStyle(features.shadowRoot.querySelector('.feature'));
         const badgeShadow = getComputedStyle(steps.shadowRoot.querySelector('.step-number')).boxShadow;
-        if (surface.backgroundImage !== 'none' || !badgeShadow.includes('inset') || surface.boxShadow !== badgeShadow) {
-          throw new Error(`Feature cards should share the step badge inset shadow in ${mode}/${palette}`);
+        if (!badgeShadow.includes('inset')) throw new Error('Step badges should have an inset shadow');
+        for (const surface of [
+          features.shadowRoot.querySelector('.feature'), testimonials.shadowRoot.querySelector('.card'),
+          faq.shadowRoot.querySelector('details[open]'), faq.shadowRoot.querySelector('details:not([open])'),
+        ]) {
+          const style = getComputedStyle(surface);
+          if (style.backgroundImage !== 'none' || style.boxShadow !== badgeShadow) {
+            throw new Error(`${surface.tagName} should have a flat fill and the step badge shadow in ${mode}/${palette}`);
+          }
         }
       }
     }
