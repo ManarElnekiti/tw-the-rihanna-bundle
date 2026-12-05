@@ -3400,15 +3400,6 @@
           "selected": false
         },
         {
-          "id": "glass_cards",
-          "type": "boolean",
-          "format": "switch",
-          "label": "إظهار إطار زجاجي للمزايا",
-          "required": false,
-          "value": false,
-          "selected": false
-        },
-        {
           "id": "section_color_mode",
           "type": "items",
           "format": "radio-list",

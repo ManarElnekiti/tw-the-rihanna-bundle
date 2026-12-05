@@ -23,7 +23,7 @@ test('four bilingual benefits are editable across four layouts in each new secti
   assert.equal(fields.benefits.maxLength, 6);
   assert.deepEqual(fields.preset.options.map(option => option.value), ['row', 'image', 'editorial', 'grid']);
   assert.equal(fields.center_header.value, false);
-  assert.equal(fields.glass_cards.value, false);
+  assert.equal(Object.hasOwn(fields, 'glass_cards'), false);
   const defaults = Object.fromEntries(definition.fields.map(field => [field.id, field.value]));
   for (const lang of ['ar', 'en']) {
     const { title, layout, benefits } = readStoreBenefits(defaults, lang, base);

@@ -136,17 +136,17 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     [data-glass] .inner {
       padding-inline: clamp(.5rem, 2.5vw, 2rem); border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;
     }
-    [data-glass][data-mode="light"] .inner, [data-mode="light"] .rb-glass-surface {
+    [data-glass][data-mode="light"] .inner {
       background-color: var(--rb-surface);
     }
     @supports (backdrop-filter: blur(16px)) {
-      [data-glass][data-mode="light"] .inner, [data-mode="light"] .rb-glass-surface {
+      [data-glass][data-mode="light"] .inner {
         background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-accent) 4%, transparent), transparent);
         backdrop-filter: blur(16px);
       }
     }
-    [data-glass][data-mode="dark"] .inner, [data-mode="dark"] .rb-glass-surface { background-color: #1b1c21; }
     [data-glass][data-mode="dark"] .inner {
+      background: #1b1c21;
       box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .07);
     }
     .brand-link { display: inline-grid; place-items: center; grid-template-columns: minmax(0, 1fr); min-inline-size: 44px; max-inline-size: 100%; }

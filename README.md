@@ -54,7 +54,7 @@ including the Page Start and Page End frames and the divider above the footer li
 In **مزايـــا المتجر**, edit the four starter benefits or add your own. Choose the icon row, image with benefits,
 editorial cards or balanced grid. The image layout uses the grid when its main photo is unavailable.
 An uploaded thumbnail takes priority over its card’s icon. A detail link makes the whole card clickable.
-The optional glass treatment applies to individual cards, using the bundle’s shared colors and borders.
+The cards use the bundle’s shared colors, adaptive border and inset shadow.
 
 In **خطوات**, edit the heading to suit a product, booking or service. The connected layout runs horizontally
 on tablet and desktop and vertically on mobile. The image layout keeps the steps in a list and places the photo

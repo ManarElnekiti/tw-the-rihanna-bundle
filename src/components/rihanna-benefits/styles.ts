@@ -27,7 +27,7 @@ export const benefitStyles = css`
   :where(.icon i)::before { content: '✓'; }
   .card-title { margin: 0; color: var(--rb-heading); font-size: clamp(1rem, 1.2cqi, 1.2rem); line-height: 1.5; }
   .card p { font-size: .9375rem; line-height: 1.8; white-space: pre-line; }
-  [data-layout="grid"] .card, .card.rb-glass-surface { padding: clamp(1rem, 2.5cqi, 1.75rem); }
+  [data-layout="grid"] .card { padding: clamp(1rem, 2.5cqi, 1.75rem); }
   [data-layout="editorial"] .card { padding: 1.5rem; align-items: flex-start; text-align: start; }
   [data-layout="editorial"] li:first-child .card-title { font-size: clamp(1.25rem, 2cqi, 1.65rem); }
   .media { min-inline-size: 0; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.25rem; }

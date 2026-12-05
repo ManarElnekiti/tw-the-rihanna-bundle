@@ -10,7 +10,6 @@ export interface BenefitSettings extends ActionSettings {
   preset?: Choice;
   image?: unknown;
   center_header?: Switch;
-  glass_cards?: Switch;
 }
 
 interface Benefit {

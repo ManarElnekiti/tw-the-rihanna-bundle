@@ -25,7 +25,6 @@ export default class StoreBenefits extends RihannaSection<BenefitSettings> {
       readStoreBenefits(this.config, lang, this.ownerDocument.baseURI, this.failedImages);
     if (!benefits.length) return nothing;
 
-    const cardClass = enabled(this.config?.glass_cards ?? false) ? 'card rb-glass-surface' : 'card';
     const cards = benefits.map(item => {
       const content = html`<span class="icon" aria-hidden="true">${item.image
         ? keyed(item.image.src, html`<img src=${item.image.src} alt="" width="64" height="64" loading="lazy"
@@ -33,8 +32,8 @@ export default class StoreBenefits extends RihannaSection<BenefitSettings> {
         : html`<i class=${this.iconsReady ? item.icon : nothing}></i>`}</span>
         ${title ? html`<h3 class="card-title">${item.title}</h3>` : html`<h2 class="card-title">${item.title}</h2>`}
         ${item.description ? html`<p>${item.description}</p>` : nothing}`;
-      return html`<li>${item.href ? html`<a class=${cardClass} href=${item.href}>${content}</a>`
-        : html`<div class=${cardClass}>${content}</div>`}</li>`;
+      return html`<li>${item.href ? html`<a class="card" href=${item.href}>${content}</a>`
+        : html`<div class="card">${content}</div>`}</li>`;
     });
 
     return this.frame(html`
