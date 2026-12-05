@@ -3473,6 +3473,393 @@
           "class": "rb-benefits-custom-color"
         }
       ]
+    },
+    {
+      "title": "حكايتنا في أرقام",
+      "icon": "sicon-format-fill",
+      "name": "rihanna-story-metrics",
+      "key": "58f869ef-b07b-4c57-a2af-2c779ba1d23d",
+      "image": "https://manarstudio.com/wp-content/uploads/2026/09/Our-story.jpg",
+      "fields": [
+        {
+          "id": "section_settings",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<style>form:has(.rb-story-metrics-layout input:checked:not([value=composition])) .rb-story-metrics-image,form:has(.rb-story-metrics-layout input:checked:not([value=metrics])) .rb-story-metrics-stats,form:has(.rb-story-metrics-layout input[value=metrics]:checked) .rb-story-metrics-story,form:has(.rb-story-metrics-palette input[value=auto]:checked) .rb-story-metrics-custom-color{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>حكايتنا في أرقام</span></strong></span>"
+        },
+        {
+          "id": "preset",
+          "type": "items",
+          "format": "radio-list",
+          "source": "Manual",
+          "label": "طريقة العرض",
+          "required": false,
+          "options": [
+            {
+              "label": "نص مع أرقام",
+              "value": "story",
+              "key": "rihanna-story-metrics-preset-story"
+            },
+            {
+              "label": "إحصائيات",
+              "value": "metrics",
+              "key": "rihanna-story-metrics-preset-metrics"
+            },
+            {
+              "label": "صورة ونص",
+              "value": "composition",
+              "key": "rihanna-story-metrics-preset-composition"
+            }
+          ],
+          "selected": [
+            {
+              "label": "نص مع أرقام",
+              "value": "story",
+              "key": "rihanna-story-metrics-preset-story"
+            }
+          ],
+          "value": "story",
+          "class": "rb-story-metrics-layout"
+        },
+        {
+          "id": "eyebrow",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "عنوان تمهيدي — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 40,
+          "value": null
+        },
+        {
+          "id": "title",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "عنوان القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 80,
+          "value": {
+            "ar": "حكايتنا في أرقام",
+            "en": "Our story in numbers"
+          }
+        },
+        {
+          "id": "description",
+          "type": "string",
+          "format": "textarea",
+          "icon": "sicon-typography",
+          "label": "وصف القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 500,
+          "value": null
+        },
+        {
+          "id": "image",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image",
+          "label": "الصورة الرئيسية — اختيارية",
+          "required": false,
+          "value": null,
+          "class": "rb-story-metrics-image",
+          "settings": {
+            "width": 960,
+            "height": 720
+          }
+        },
+        {
+          "id": "secondary_image",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image",
+          "label": "صورة إضافية — اختيارية",
+          "required": false,
+          "value": null,
+          "class": "rb-story-metrics-image",
+          "settings": {
+            "width": 400,
+            "height": 400
+          }
+        },
+        {
+          "id": "metrics",
+          "type": "collection",
+          "format": "collection",
+          "label": "الأرقام والمؤشرات",
+          "item_label": "مؤشر",
+          "required": false,
+          "minLength": 0,
+          "maxLength": 4,
+          "value": [
+            {
+              "metrics.value": "—",
+              "metrics.label": {
+                "ar": "عنوان المؤشر الأول",
+                "en": "First metric label"
+              }
+            },
+            {
+              "metrics.value": "—",
+              "metrics.label": {
+                "ar": "عنوان المؤشر الثاني",
+                "en": "Second metric label"
+              }
+            }
+          ],
+          "fields": [
+            {
+              "id": "metrics.value",
+              "type": "string",
+              "format": "text",
+              "icon": "sicon-format-text-alt",
+              "label": "القيمة",
+              "required": false,
+              "minLength": 0,
+              "maxLength": 20,
+              "value": null
+            },
+            {
+              "id": "metrics.suffix",
+              "type": "string",
+              "format": "text",
+              "icon": "sicon-typography",
+              "label": "علامة مثل (+، %) — اختياري",
+              "multilanguage": true,
+              "required": false,
+              "minLength": 0,
+              "maxLength": 16,
+              "value": null
+            },
+            {
+              "id": "metrics.label",
+              "type": "string",
+              "format": "text",
+              "icon": "sicon-typography",
+              "label": "عنوان المؤشر",
+              "multilanguage": true,
+              "required": false,
+              "minLength": 0,
+              "maxLength": 60,
+              "value": null
+            }
+          ],
+          "description": "يظهر المؤشر عند إدخال القيمة والعنوان."
+        },
+        {
+          "id": "center_mobile",
+          "type": "boolean",
+          "format": "switch",
+          "label": "توسيط المحتوى على الجوال",
+          "required": false,
+          "value": false,
+          "selected": false,
+          "class": "rb-story-metrics-story"
+        },
+        {
+          "id": "center_header",
+          "type": "boolean",
+          "format": "switch",
+          "label": "توسيط المحتوى",
+          "required": false,
+          "value": false,
+          "selected": false,
+          "class": "rb-story-metrics-stats"
+        },
+        {
+          "id": "count_up",
+          "type": "boolean",
+          "format": "switch",
+          "label": "تحريك الأرقام",
+          "required": false,
+          "value": false,
+          "selected": false
+        },
+        {
+          "id": "action_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الزر — اختياري",
+          "required": false,
+          "value": null,
+          "maxLength": 40,
+          "class": "rb-story-metrics-story"
+        },
+        {
+          "id": "action_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "رابط الزر",
+          "required": false,
+          "value": null,
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ],
+          "class": "rb-story-metrics-story"
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-story-metrics-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-story-metrics-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-story-metrics-button-filled"
+            }
+          ],
+          "value": "filled",
+          "class": "rb-story-metrics-story"
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "radio-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-story-metrics-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-story-metrics-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-story-metrics-palette-auto"
+            }
+          ],
+          "value": "auto",
+          "class": "rb-story-metrics-palette"
+        },
+        {
+          "id": "section_heading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون العنوان",
+          "required": false,
+          "value": null,
+          "class": "rb-story-metrics-custom-color"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص",
+          "required": false,
+          "value": "#585961",
+          "class": "rb-story-metrics-custom-color"
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "class": "rb-story-metrics-custom-color rb-story-metrics-story"
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم",
+          "required": false,
+          "value": "#ffffff",
+          "class": "rb-story-metrics-custom-color"
+        }
+      ]
     }
   ],
   "features": [
