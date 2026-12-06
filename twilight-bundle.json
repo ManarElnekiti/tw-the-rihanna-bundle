@@ -3900,8 +3900,8 @@
           "minLength": 0,
           "maxLength": 180,
           "value": {
-            "ar": "اضغط على نقطة لاكتشاف التفاصيل.",
-            "en": "Select a point to explore the collection."
+            "ar": "اضغط على نقطة لاستكشاف المنتج.",
+            "en": "Select a point to explore the product."
           }
         },
         {
@@ -3920,72 +3920,41 @@
           "format": "collection",
           "label": "نقاط الصورة",
           "item_label": "نقطة",
-          "description": "أضف من نقطة إلى ست نقاط. تظهر التفاصيل بنفس ترتيب النقاط.",
+          "description": "اختر منتجًا من متجرك لكل نقطة واضبط موضعها على الصورة. يظهر اسم المنتج وسعره ورابطه عند الضغط على النقطة.",
           "required": true,
           "minLength": 1,
           "maxLength": 6,
           "value": [
             {
-              "points.title": {
-                "ar": "كريم الترطيب",
-                "en": "Moisturizing cream"
-              },
-              "points.description": {
-                "ar": "كريم بملمس ناعم ضمن مجموعة العناية.",
-                "en": "A softly textured cream in the skincare collection."
-              },
+              "points.product": [],
               "points.x": 28,
               "points.y": 59
             },
             {
-              "points.title": {
-                "ar": "سيروم الورد",
-                "en": "Rose serum"
-              },
-              "points.description": {
-                "ar": "سيروم خفيف بملمس ناعم.",
-                "en": "A lightweight serum with a silky finish."
-              },
+              "points.product": [],
               "points.x": 53,
               "points.y": 60
             },
             {
-              "points.title": {
-                "ar": "أداة التدليك",
-                "en": "Facial roller"
-              },
-              "points.description": {
-                "ar": "أداة تدليك للوجه من الكوارتز الوردي.",
-                "en": "A rose quartz facial roller."
-              },
+              "points.product": [],
               "points.x": 75,
               "points.y": 52
             }
           ],
           "fields": [
             {
-              "id": "points.title",
-              "type": "string",
-              "format": "text",
-              "icon": "sicon-format-text-alt",
-              "label": "اسم العنصر",
-              "multilanguage": true,
+              "id": "points.product",
+              "type": "items",
+              "format": "dropdown-list",
+              "icon": "sicon-tag",
+              "label": "المنتج",
+              "source": "products",
+              "options": [],
+              "searchable": true,
+              "multichoice": false,
               "required": true,
-              "minLength": 1,
-              "maxLength": 60,
-              "value": null
-            },
-            {
-              "id": "points.description",
-              "type": "string",
-              "format": "textarea",
-              "icon": "sicon-typography",
-              "label": "وصف العنصر",
-              "multilanguage": true,
-              "required": true,
-              "minLength": 1,
-              "maxLength": 240,
-              "value": null
+              "selected": [],
+              "value": []
             },
             {
               "id": "points.x",
@@ -4012,6 +3981,71 @@
               "value": 50
             }
           ]
+        },
+        {
+          "id": "action_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص زر شراء المجموعة",
+          "required": false,
+          "value": {
+            "ar": "شراء المجموعة كاملة",
+            "en": "Shop the full set"
+          },
+          "maxLength": 40
+        },
+        {
+          "id": "action_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "رابط شراء المجموعة — اختياري",
+          "required": false,
+          "value": null,
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ],
+          "description": "اختر منتج المجموعة أو أدخل رابط شرائها. يظهر الزر أسفل الصورة عند تحديد الرابط."
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-collection-hotspots-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-collection-hotspots-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-collection-hotspots-button-filled"
+            }
+          ],
+          "value": "filled"
         },
         {
           "id": "section_color_mode",
@@ -4073,6 +4107,28 @@
           "label": "لون التمييز",
           "required": false,
           "value": "#776174",
+          "class": "rb-collection-hotspots-custom-color"
+        },
+        {
+          "id": "section_link_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون رابط المنتج",
+          "required": false,
+          "value": null,
+          "class": "rb-collection-hotspots-custom-color"
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون زر شراء المجموعة",
+          "required": false,
+          "value": null,
           "class": "rb-collection-hotspots-custom-color"
         },
         {
