@@ -29,21 +29,21 @@ function renderedStorePaths(editor, name) {
 export async function installTemplateSaveCompatibility(editor) {
   let staleDrawer;
   if (import.meta.env?.DEV && editor.customComponentsSchema) {
+    const applyManifest = ({ components }) => {
+      const changed = updateEditorDefinitions(editor, components);
+      const drawer = editor.document.getElementById('componentDrawer');
+      if (changed.has(drawer?.currentComponent)) {
+        // Keep an open form editable. The next open mounts the updated fields.
+        if (drawer.classList.contains('active')) staleDrawer = drawer.currentComponent;
+        else drawer.currentComponent = null;
+      }
+      return changed.size > 0;
+    };
     const { default: manifest } = await import('../twilight-bundle.json');
-    updateEditorDefinitions(editor, manifest.components);
-    if (import.meta.hot) {
-      import.meta.hot.accept('../twilight-bundle.json', next => {
-        if (!next) return;
-        const changed = updateEditorDefinitions(editor, next.default.components);
-        if (!changed.size) return;
-        refreshEditorFields(editor);
-        const drawer = editor.document.getElementById('componentDrawer');
-        if (changed.has(drawer?.currentComponent)) {
-          if (drawer.classList.contains('active')) staleDrawer = drawer.currentComponent;
-          else drawer.currentComponent = null;
-        }
-      });
-    }
+    applyManifest(manifest);
+    if (import.meta.hot) import.meta.hot.accept('../twilight-bundle.json', next => {
+      if (next && applyManifest(next.default)) refreshEditorFields(editor);
+    });
   }
   refreshEditorFields(editor);
   editor.customElements?.whenDefined('salla-demo-layout').then(() => {
