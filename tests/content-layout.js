@@ -45,10 +45,62 @@ export async function checkContentLayouts() {
   }
   await checkHeroLayout();
   await checkProductFeatures();
+  await checkCollectionHotspots();
   const { checkSectionEdges } = await import('./section-edges.js');
   await checkSectionEdges();
   const { checkTestimonials } = await import('./testimonials-layout.js');
   await checkTestimonials();
+}
+
+async function checkCollectionHotspots() {
+  const { default: CollectionHotspots } = await import('../src/components/rihanna-collection-hotspots/index.ts');
+  const config = { points: [
+    { title: 'Cream', description: 'First detail', x: 25, y: 50 },
+    { title: 'Serum', description: 'Second detail', x: 75, y: 50 },
+  ] };
+  const hosts = ['ar', 'en'].map(lang => {
+    const host = new CollectionHotspots();
+    host.lang = lang;
+    host.config = config;
+    document.body.append(host);
+    return host;
+  });
+  function checkSelection(root, expectedTitle) {
+    for (const dot of root.querySelectorAll('.dot')) {
+      const id = dot.getAttribute('aria-controls');
+      const row = root.querySelector(`.row[aria-controls="${id}"]`);
+      const answer = root.getElementById(id);
+      const selected = dot.getAttribute('aria-label') === expectedTitle;
+      if (dot.ariaPressed !== String(selected) || row?.ariaExpanded !== String(selected) ||
+          !answer || answer.hidden === selected) throw new Error('Hotspot selection must match the expanded detail');
+    }
+  }
+  try {
+    await Promise.all(hosts.map(host => host.updateComplete));
+    for (const host of hosts) {
+      const root = host.shadowRoot;
+      const dots = root.querySelectorAll('.dot');
+      const image = root.querySelector('img').getBoundingClientRect();
+      if (dots.length !== 2 || !image.width) throw new Error('Expected two visible collection hotspots');
+      const bounds = dots[0].getBoundingClientRect();
+      if (Math.abs(bounds.left + bounds.width / 2 - image.left - image.width * .25) > 1) {
+        throw new Error('Changing the section language must preserve hotspot positions on the photo');
+      }
+      checkSelection(root, 'Cream');
+    }
+    const [ar, en] = hosts;
+    const select = async element => { element.click(); await ar.updateComplete; };
+    await select(ar.shadowRoot.querySelectorAll('.dot')[1]);
+    checkSelection(ar.shadowRoot, 'Serum');
+    checkSelection(en.shadowRoot, 'Cream');
+    const firstRow = ar.shadowRoot.querySelector('.row');
+    await select(firstRow);
+    checkSelection(ar.shadowRoot, 'Cream');
+    await select(firstRow);
+    checkSelection(ar.shadowRoot, null);
+  } finally {
+    hosts.forEach(host => host.remove());
+  }
 }
 
 async function checkProductFeatures() {

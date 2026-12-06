@@ -51,6 +51,12 @@ including the Page Start and Page End frames and the divider above the footer li
 | خطوات · `rihanna-process-steps` | Three to six numbered steps with bilingual titles, optional descriptions, an optional supporting image and one section button. |
 | مزايـــا المتجر · `rihanna-benefits` | Three to six store benefits, each with a title, optional description, detail link and image or icon. The four layouts share the same list. |
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
+| اكتشف المجموعة · `rihanna-collection-hotspots` | One photo with one to six interactive points. Each point opens its bilingual description in the accordion. |
+
+In **اكتشف المجموعة**, upload a collection photo or use the included skincare gift box. Under **نقاط الصورة**,
+enter each item's name, description and position. Horizontal position is measured from the **left** and
+vertical position from the **top**, as percentages of the photo in both languages. The first item opens
+initially. Selecting an open accordion row closes it.
 
 In **حكايتنا في أرقام**, enter your own figures under **الأرقام والمؤشرات**. The two story layouts can
 include a button. The image layout accepts a main photo and an optional overlapping photo.

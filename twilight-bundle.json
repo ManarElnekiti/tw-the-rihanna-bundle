@@ -3860,6 +3860,233 @@
           "class": "rb-story-metrics-custom-color"
         }
       ]
+    },
+    {
+      "title": "اكتشف المجموعة",
+      "icon": "sicon-image",
+      "name": "rihanna-collection-hotspots",
+      "key": "3f7793e7-ba40-4852-8842-26fb93491526",
+      "fields": [
+        {
+          "id": "section_settings",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<style>form:has(.rb-collection-hotspots-palette input[value=auto]:checked) .rb-collection-hotspots-custom-color{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-image' aria-hidden='true'></i><span>اكتشف المجموعة</span></strong></span>"
+        },
+        {
+          "id": "title",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "عنوان القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 80,
+          "value": {
+            "ar": "اكتشف المجموعة",
+            "en": "Explore the Collection"
+          }
+        },
+        {
+          "id": "description",
+          "type": "string",
+          "format": "textarea",
+          "icon": "sicon-typography",
+          "label": "وصف القسم — اختياري",
+          "multilanguage": true,
+          "required": false,
+          "minLength": 0,
+          "maxLength": 180,
+          "value": {
+            "ar": "اضغط على نقطة لاكتشاف التفاصيل.",
+            "en": "Select a point to explore the collection."
+          }
+        },
+        {
+          "id": "image",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image",
+          "label": "صورة المجموعة — اختيارية",
+          "description": "عند ترك الصورة فارغة تظهر صورة علبة العناية التجريبية. بعد رفع صورتك، اضبط مواضع النقاط لتطابق عناصرها.",
+          "required": false,
+          "value": null
+        },
+        {
+          "id": "points",
+          "type": "collection",
+          "format": "collection",
+          "label": "نقاط الصورة",
+          "item_label": "نقطة",
+          "description": "أضف من نقطة إلى ست نقاط. تظهر التفاصيل بنفس ترتيب النقاط.",
+          "required": true,
+          "minLength": 1,
+          "maxLength": 6,
+          "value": [
+            {
+              "points.title": {
+                "ar": "كريم الترطيب",
+                "en": "Moisturizing cream"
+              },
+              "points.description": {
+                "ar": "كريم بملمس ناعم ضمن مجموعة العناية.",
+                "en": "A softly textured cream in the skincare collection."
+              },
+              "points.x": 28,
+              "points.y": 59
+            },
+            {
+              "points.title": {
+                "ar": "سيروم الورد",
+                "en": "Rose serum"
+              },
+              "points.description": {
+                "ar": "سيروم خفيف بملمس ناعم.",
+                "en": "A lightweight serum with a silky finish."
+              },
+              "points.x": 53,
+              "points.y": 60
+            },
+            {
+              "points.title": {
+                "ar": "أداة التدليك",
+                "en": "Facial roller"
+              },
+              "points.description": {
+                "ar": "أداة تدليك للوجه من الكوارتز الوردي.",
+                "en": "A rose quartz facial roller."
+              },
+              "points.x": 75,
+              "points.y": 52
+            }
+          ],
+          "fields": [
+            {
+              "id": "points.title",
+              "type": "string",
+              "format": "text",
+              "icon": "sicon-format-text-alt",
+              "label": "اسم العنصر",
+              "multilanguage": true,
+              "required": true,
+              "minLength": 1,
+              "maxLength": 60,
+              "value": null
+            },
+            {
+              "id": "points.description",
+              "type": "string",
+              "format": "textarea",
+              "icon": "sicon-typography",
+              "label": "وصف العنصر",
+              "multilanguage": true,
+              "required": true,
+              "minLength": 1,
+              "maxLength": 240,
+              "value": null
+            },
+            {
+              "id": "points.x",
+              "type": "number",
+              "format": "integer",
+              "inputType": "number",
+              "label": "الموضع الأفقي من اليسار (%)",
+              "description": "٠ عند الحافة اليسرى و١٠٠ عند الحافة اليمنى، في اللغتين.",
+              "required": true,
+              "minimum": 0,
+              "maximum": 100,
+              "value": 50
+            },
+            {
+              "id": "points.y",
+              "type": "number",
+              "format": "integer",
+              "inputType": "number",
+              "label": "الموضع الرأسي من الأعلى (%)",
+              "description": "٠ عند الحافة العلوية و١٠٠ عند الحافة السفلية.",
+              "required": true,
+              "minimum": 0,
+              "maximum": 100,
+              "value": 50
+            }
+          ]
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "radio-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-collection-hotspots-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-collection-hotspots-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-collection-hotspots-palette-auto"
+            }
+          ],
+          "value": "auto",
+          "class": "rb-collection-hotspots-palette"
+        },
+        {
+          "id": "section_heading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون العنوان",
+          "required": false,
+          "value": null,
+          "class": "rb-collection-hotspots-custom-color"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص",
+          "required": false,
+          "value": "#585961",
+          "class": "rb-collection-hotspots-custom-color"
+        },
+        {
+          "id": "section_icon_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون التمييز",
+          "required": false,
+          "value": "#776174",
+          "class": "rb-collection-hotspots-custom-color"
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم",
+          "required": false,
+          "value": "#ffffff",
+          "class": "rb-collection-hotspots-custom-color"
+        }
+      ]
     }
   ],
   "features": [
