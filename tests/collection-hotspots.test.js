@@ -5,14 +5,14 @@ import { createServer } from 'vite';
 import { restoreEditorFields } from '../preview/editor-fields.js';
 import { installTemplateSaveCompatibility } from '../preview/template-save.js';
 
-let definition, readCollectionPoints, readCollectionAction, loadHotspotProduct, server;
+let definition, readCollectionPoints, readCollectionGroup, loadHotspotProduct, server;
 
 before(async () => {
   const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
   definition = manifest.components.find(component => component.name === 'rihanna-collection-hotspots');
   server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, ws: false, hmr: false, watch: null } });
-  ({ readCollectionPoints, readCollectionAction } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/settings.ts'));
+  ({ readCollectionPoints, readCollectionGroup } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/settings.ts'));
   ({ loadHotspotProduct } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/product.ts'));
 });
 after(() => server?.close());
@@ -20,8 +20,8 @@ after(() => server?.close());
 test('the editor exposes the collection under its approved name with up to six positioned points', () => {
   assert.equal(definition.title, 'اكتشف المجموعة');
   const field = id => definition.fields.find(item => item.id === id);
-  assert.equal(field('title').value.ar, definition.title);
-  assert.match(field('title').value.en, /collection/i);
+  assert.equal(field('title'), undefined);
+  assert.equal(field('description'), undefined);
   const points = field('points');
   assert.equal(points.maxLength, 6);
   const child = key => points.fields.find(item => item.id === 'points.' + key);
@@ -41,6 +41,8 @@ test('the editor exposes the collection under its approved name with up to six p
   assert.ok(!product.multichoice);
   assert.ok(!child('price') && !child('description'));
   assert.equal(field('action_url').format, 'variable-list');
+  assert.equal(field('action_url').source, 'products');
+  assert.deepEqual(field('action_url').sources.map(option => option.value), ['products', 'custom']);
   assert.ok(field('action_label').multilanguage);
 });
 
@@ -105,6 +107,18 @@ test('editing, saving and reopening a template preserves the selected product, g
   assert.equal(reopened.action_url, '/set/p100');
   const [point] = readCollectionPoints(reopened.points, 'ar');
   assert.deepEqual([point.productId, point.x, point.y], [52, 0, 100]);
+
+  // Previously configured templates retain their link source and gain the new product label.
+  const oldUrl = { ...fields.find(field => field.id === 'action_url'), label: 'رابط شراء المجموعة', source: 'custom', selected: '', value: '' };
+  storage.setItem('form-builder::' + name, JSON.stringify([oldUrl, { id: 'title', value: 'Old section title' }]));
+  storage.setItem(dataKey, JSON.stringify({ action_url: '', title: 'Old section title' }));
+  restoreEditorFields(name, fields, storage);
+  const migrated = JSON.parse(storage.getItem('form-builder::' + name));
+  const chooser = migrated.find(field => field.id === 'action_url');
+  assert.equal(chooser.label, 'منتج المجموعة');
+  assert.equal(chooser.source, 'custom');
+  assert.ok(chooser.sources.some(option => option.value === 'products'));
+  assert.ok(!migrated.some(field => field.id === 'title'));
 });
 
 function installStorefront(t, getDetails, money) {
@@ -116,18 +130,29 @@ function installStorefront(t, getDetails, money) {
   });
 }
 
-test('the separate collection link resolves product selections, saved routes and custom destinations', t => {
+test('the collection uses the chosen catalogue item or a saved store product URL for its details', t => {
   installStorefront(t, async () => undefined);
   const base = 'https://shop.example/';
-  const read = (action_url, action_url__type) =>
-    readCollectionAction({ action_label: { en: 'Shop the set', ar: 'شراء المجموعة' }, action_url, action_url__type }, 'en', base);
+  const read = (action_url, action_url__type, label = 'Shop the set') =>
+    readCollectionGroup({ action_label: { en: label }, action_url, action_url__type }, 'en', base);
   for (const selection of [47, [{ value: 47, label: 'Full set' }]]) {
     const action = read(selection, [{ value: 'products' }]);
-    assert.deepEqual(action, { label: 'Shop the set', href: base + 'redirect/products/47' });
+    assert.equal(action.label, 'Shop the set');
+    assert.equal(action.href, base + 'redirect/products/47');
+    assert.equal(action.productId, 47);
   }
-  assert.equal(read('redirect/products/47').href, base + 'redirect/products/47');
-  assert.equal(read('/my-set', 'custom').href, base + 'my-set');
+  assert.equal(read([{ value: 47, label: 'Full set' }]).title, 'Full set');
+  assert.equal(read('redirect/products/47').productId, 47);
+  assert.equal(read(47, 'products', '').productId, 47);
+  assert.equal(read('/my-set/p47?offer=true', 'custom').productId, 47);
+  assert.deepEqual(read('/my-set', 'custom'), { href: base + 'my-set', label: 'Shop the set', productId: undefined, title: '' });
+  assert.equal(read('/my-set', 'custom', ''), undefined);
+  assert.equal(read('https://another-shop.example/redirect/products/47', 'custom').productId, undefined);
   for (const invalid of [[], null, 'javascript:void(0)']) assert.equal(read(invalid, 'custom'), undefined);
+  // In the bundle editor the iframe and store have different origins.
+  globalThis.window.Salla = { url: { get: path => 'https://salla.sa/demo/' + path } };
+  assert.equal(read('https://salla.sa/demo/redirect/products/47').productId, 47);
+  assert.equal(read('https://salla.sa/another-shop/product/p47', 'custom').productId, undefined);
 });
 
 test('the card uses the selected catalogue product, current price and canonical storefront link', async t => {
@@ -150,6 +175,42 @@ test('the card uses the selected catalogue product, current price and canonical 
   assert.equal((await load()).price, 'From 45 SAR');
 });
 
+test('collection pricing and review counts follow the catalogue, including variants and hidden zero prices', async t => {
+  const base = 'https://shop.example/';
+  const sale = {
+    id: 52, name: 'Full set', url: '/set/p52', currency: 'SAR', price: 93.5, sale_price: 93.5,
+    is_on_sale: true, regular_price: 110, rating: { stars: 4.5, count: '2' },
+  };
+  let data = sale;
+  installStorefront(t, async () => ({ data }), ({ amount, currency }) => amount + ' ' + currency);
+  const load = () => loadHotspotProduct(52, 'en', base);
+  assert.deepEqual(await load(), {
+    name: 'Full set', url: base + 'set/p52', price: '93.5 SAR', regularPrice: '110 SAR',
+    discountPercent: 15, rating: { value: 4.5, count: 2 },
+  });
+  data = { ...sale, sale_price: 99.9, regular_price: 100 };
+  assert.ok(Math.abs((await load()).discountPercent - 0.1) < 1e-9);
+  for (const patch of [{ is_on_sale: false }, { regular_price: 93.5 }, { regular_price: null }]) {
+    data = { ...sale, ...patch, rating: { stars: 0, count: 0 } };
+    const group = await load();
+    assert.equal(group.price, '93.5 SAR');
+    assert.equal(group.regularPrice, undefined);
+    assert.equal(group.discountPercent, undefined);
+    assert.equal(group.rating, undefined);
+  }
+  data = { ...sale, starting_price: 50 };
+  const variant = await load();
+  assert.equal(variant.price, 'From 50 SAR');
+  assert.equal(variant.regularPrice, undefined);
+  assert.equal(variant.discountPercent, undefined);
+  globalThis.window.salla.config = { get: key => key === 'store.settings.product.show_price_as_dash' };
+  data = { ...sale, price: 0, sale_price: 0 };
+  const hidden = await load();
+  assert.equal(hidden.price, '–');
+  assert.equal(hidden.regularPrice, undefined);
+  assert.equal(hidden.discountPercent, undefined);
+});
+
 test('hidden or mismatched products, unusable destinations and failed lookups supply no purchase data', async t => {
   const info = { id: 52, name: 'Rose serum', url: '/rose/p52', price: 90, currency: 'SAR' };
   let data;
@@ -163,4 +224,30 @@ test('hidden or mismatched products, unusable destinations and failed lookups su
   }
   data = undefined;
   assert.equal(await loadHotspotProduct(52, 'ar', 'https://shop.example/'), undefined);
+});
+
+test('rectangular photos keep dots aligned through a crop, image replacement and resize', async () => {
+  const { positionImagePoints } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/image.ts');
+  const element = (values = {}) => ({ style: {
+    getPropertyValue: key => values[key] || '', setProperty: (key, value) => { values[key] = value; },
+  } });
+  const image = { naturalWidth: 1200, naturalHeight: 400 };
+  const bounds = { width: 400, height: 200 };
+  const dots = [element({ '--x': '20%', '--y': '25%' })];
+  const stage = { ...element(), querySelector: () => image, querySelectorAll: () => dots, getBoundingClientRect: () => bounds };
+  const projection = () => {
+    positionImagePoints(stage);
+    return [stage.style.getPropertyValue('--hotspot-fit'), ...dots.map(({ style }) =>
+      ['--display-x', '--display-y'].map(key => Math.round(parseFloat(style.getPropertyValue(key)) * 100) / 100))];
+  };
+  assert.deepEqual(projection(), ['cover', [5, 25]]);
+  dots.push(element({ '--x': '0%', '--y': '100%' }));
+  assert.deepEqual(projection(), ['contain', [20, 33.33], [0, 83.33]]);
+  image.naturalWidth = 0;
+  assert.deepEqual(projection(), ['cover', [20, 25], [0, 100]]);
+  image.naturalWidth = 200;
+  assert.deepEqual(projection(), ['contain', [42.5, 25], [37.5, 100]]);
+  bounds.width = 100;
+  assert.deepEqual(projection(), ['cover', [20, 25], [0, 100]]);
+  assert.equal(dots[0].style.getPropertyValue('--x'), '20%');
 });

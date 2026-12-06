@@ -51,17 +51,18 @@ including the Page Start and Page End frames and the divider above the footer li
 | خطوات · `rihanna-process-steps` | Three to six numbered steps with bilingual titles, optional descriptions, an optional supporting image and one section button. |
 | مزايـــا المتجر · `rihanna-benefits` | Three to six store benefits, each with a title, optional description, detail link and image or icon. The four layouts share the same list. |
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
-| اكتشف المجموعة · `rihanna-collection-hotspots` | One shoppable photo with up to six product hotspots and an optional link to the complete set. |
+| اكتشف المجموعة · `rihanna-collection-hotspots` | A landscape photo with up to six product hotspots beside the complete set’s catalogue details and purchase button. |
 
 In **اكتشف المجموعة**, upload a photo or use the included skincare gift box. Under **نقاط الصورة**,
 choose a store product for each point. Coordinates are percentages from the photo’s physical left and top
 in both languages. An existing template keeps its photo and coordinates. Pick the corresponding product
 for each point that previously had a manually entered title.
 
-Selecting a dot opens a card with the store’s product name, available price, and product link. The halo
-pulses around idle dots and stays still when the shopper prefers reduced motion. To show
-**شراء المجموعة كاملة** below the photo, set **رابط شراء المجموعة** to the product or page where
-shoppers can buy the full set.
+Selecting a dot opens a card with that product’s name, available price, and link. Idle dots pulse gently
+when motion is enabled. Under **منتج المجموعة**, choose **منتج** and select the product that represents
+the complete set. Its name, rating and review count (when available), price, and purchase button appear
+beside the photo. A sale with a comparable regular price also shows the original price and savings.
+An existing custom purchase URL still works. On mobile the photo appears above the collection details.
 
 In **حكايتنا في أرقام**, enter your own figures under **الأرقام والمؤشرات**. The two story layouts can
 include a button. The image layout accepts a main photo and an optional overlapping photo.
