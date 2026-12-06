@@ -32,7 +32,12 @@ test('the editor exposes the collection under its approved name with up to six p
   }
   const product = child('product');
   assert.equal(product.source, 'products');
-  assert.equal(product.required, true);
+  assert.equal(product.required, false);
+  const [firstSlot, ...emptySlots] = points.value;
+  const selection = { ...firstSlot, 'points.product': [{ value: 52, label: 'Serum' }] };
+  assert.deepEqual(readCollectionPoints([selection, ...emptySlots], 'en'), [
+    { productId: 52, title: 'Serum', x: firstSlot['points.x'], y: firstSlot['points.y'] },
+  ]);
   assert.ok(!product.multichoice);
   assert.ok(!child('price') && !child('description'));
   assert.equal(field('action_url').format, 'variable-list');
