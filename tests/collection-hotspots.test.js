@@ -20,8 +20,14 @@ after(() => server?.close());
 test('the editor exposes the collection under its approved name with up to six positioned points', () => {
   assert.equal(definition.title, 'اكتشف المجموعة');
   const field = id => definition.fields.find(item => item.id === id);
+  assert.equal(definition.icon, 'sicon-format-fill');
+  assert.match(field('section_settings').value, /selected-icon sicon-format-fill/);
   assert.equal(field('title'), undefined);
   assert.equal(field('description'), undefined);
+  assert.equal(field('image').format, 'image');
+  assert.equal(field('image').required, true);
+  assert.equal(field('image').value, null);
+  assert.equal(field('action_url').description, undefined);
   const points = field('points');
   assert.equal(points.maxLength, 6);
   const child = key => points.fields.find(item => item.id === 'points.' + key);
@@ -31,6 +37,7 @@ test('the editor exposes the collection under its approved name with up to six p
     assert.equal(child(key).maximum, 100);
   }
   const product = child('product');
+  assert.equal(product.label, 'اختر منتج');
   assert.equal(product.source, 'products');
   assert.equal(product.required, false);
   const [firstSlot, ...emptySlots] = points.value;

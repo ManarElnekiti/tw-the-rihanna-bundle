@@ -53,16 +53,18 @@ including the Page Start and Page End frames and the divider above the footer li
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
 | اكتشف المجموعة · `rihanna-collection-hotspots` | A landscape photo with up to six product hotspots beside the complete set’s catalogue details and purchase button. |
 
-In **اكتشف المجموعة**, upload a photo or use the included skincare gift box. Under **نقاط الصورة**,
+In **اكتشف المجموعة**, upload the required collection photo. Under **نقاط الصورة**,
 choose a store product for each point. Coordinates are percentages from the photo’s physical left and top
 in both languages. An existing template keeps its photo and coordinates. Pick the corresponding product
 for each point that previously had a manually entered title.
 
-Selecting a dot opens a card with that product’s name, available price, and link. Idle dots pulse gently
+Hover over a dot with a mouse or select it with touch or a keyboard to open the product card inside
+the photo. The card shows the product’s name, available price, and link. Idle dots pulse gently
 when motion is enabled. Under **منتج المجموعة**, choose **منتج** and select the product that represents
 the complete set. Its name, rating and review count (when available), price, and purchase button appear
 beside the photo. A sale with a comparable regular price also shows the original price and savings.
-An existing custom purchase URL still works. On mobile the photo appears above the collection details.
+An existing custom purchase URL still works. The section is centered, and the background color applies to the
+collection details panel. On mobile the photo appears above the panel.
 
 In **حكايتنا في أرقام**, enter your own figures under **الأرقام والمؤشرات**. The two story layouts can
 include a button. The image layout accepts a main photo and an optional overlapping photo.

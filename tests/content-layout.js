@@ -60,6 +60,7 @@ async function checkCollectionHotspots() {
   const cream = new Promise(resolve => { releaseCream = resolve; });
   const serum = { id: 32, name: 'Rose serum', price: 29, currency: 'SAR', url: '/serum/p32' };
   sdk.product = { async getDetails(id) {
+    if (Number(id) === 100) return { data: { id: 100, name: 'Gift set', price: 59, currency: 'SAR', url: '/collection/p100' } };
     if (Number(id) === 32) return { data: serum };
     creamRequested = true;
     return cream;
@@ -71,7 +72,8 @@ async function checkCollectionHotspots() {
       await new Promise(resolve => requestAnimationFrame(resolve));
     }
   }
-  const config = { action_label: 'Shop the set', action_url: '/set/p100', points: [
+  const config = { image: { url: '/assets/previews/rihanna-page-end.webp', alt: 'Gift collection' },
+    action_label: 'Shop the set', action_url: '/set/p100?campaign=spring', points: [
     { product: 21, x: 25, y: 50 }, { product: 32, x: 75, y: 50 },
   ] };
   const hosts = ['ar', 'en'].map(lang => {
@@ -81,17 +83,27 @@ async function checkCollectionHotspots() {
     document.body.append(host);
     return host;
   });
+  const inside = (a, b) => a.left >= b.left - 1 && a.top >= b.top - 1 &&
+    a.right <= b.right + 1 && a.bottom <= b.bottom + 1;
   try {
     await Promise.all(hosts.map(host => host.updateComplete));
     for (const host of hosts) {
       const root = host.shadowRoot;
       const dots = root.querySelectorAll('.dot');
-      const image = root.querySelector('img').getBoundingClientRect();
+      const upload = root.querySelector('img');
+      await upload.decode();
+      const image = upload.getBoundingClientRect();
+      const panel = root.querySelector('.collection-info').getBoundingClientRect();
       const group = root.querySelector('.group-action a');
-      if (dots.length !== 2 || !image.width || root.querySelector('.product-card') ||
-          root.querySelector('.row, .answer') || group?.pathname !== '/set/p100' ||
-          group.getBoundingClientRect().top < image.bottom - 1) {
-        throw new Error('The initial view should show two dots and a separate group link below the photo');
+      if (dots.length !== 2 || !image.width || upload.alt !== config.image.alt || root.querySelector('.product-card') ||
+          group?.getAttribute('href') !== new URL(config.action_url, document.baseURI).href) {
+        throw new Error('The collection should use the uploaded photo, two dots and the configured group link');
+      }
+      if (host.clientWidth >= 768) {
+        const separate = host.lang === 'ar' ? image.right <= panel.left + 1 : panel.right <= image.left + 1;
+        if (!separate || Math.abs(image.width - panel.width * 3) > 2) throw new Error('Expected a 75/25 collection layout');
+      } else if (panel.top < image.bottom - 1) {
+        throw new Error('The collection image should come first on mobile');
       }
       const bounds = dots[0].getBoundingClientRect();
       if (Math.abs(bounds.left + bounds.width / 2 - image.left - image.width * .25) > 1) {
@@ -101,8 +113,15 @@ async function checkCollectionHotspots() {
     const [ar, en] = hosts;
     const root = ar.shadowRoot;
     const [first, second] = root.querySelectorAll('.dot');
-    first.click();
-    await waitFor(() => creamRequested, 'Selecting a product should load its catalogue details');
+    first.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+    await ar.updateComplete;
+    if (root.querySelector('.product-card')) throw new Error('Touch hotspots should wait for a tap');
+    first.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    await waitFor(() => creamRequested, 'Hovering a dot should open the card and load its product');
+    first.dispatchEvent(new MouseEvent('click', { detail: 1 }));
+    root.querySelector('.photo').dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    await ar.updateComplete;
+    if (first.ariaExpanded !== 'true') throw new Error('Clicking a hovered dot should keep its product open');
     second.focus();
     second.click();
     await waitFor(() => root.querySelector('.product-name')?.textContent.trim() === serum.name,
@@ -117,6 +136,9 @@ async function checkCollectionHotspots() {
         en.shadowRoot.querySelector('.product-card')) {
       throw new Error('Only the newly selected product may fill the active card in its own component');
     }
+    if (!inside(card.getBoundingClientRect(), root.querySelector('.image-stage').getBoundingClientRect())) {
+      throw new Error('The open product card must fit inside the uploaded image frame');
+    }
     card.querySelector('.close').focus();
     card.querySelector('.close').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
     await ar.updateComplete;
@@ -130,6 +152,14 @@ async function checkCollectionHotspots() {
     if (root.querySelector('.product-card') || root.activeElement !== first) {
       throw new Error('Closing the card should restore focus to its dot');
     }
+    ar.config = { ...config, image: null };
+    await ar.updateComplete;
+    if (root.querySelector('section')) throw new Error('A missing collection photo must omit the section');
+    ar.config = config;
+    await ar.updateComplete;
+    root.querySelector('img').dispatchEvent(new Event('error'));
+    await ar.updateComplete;
+    if (root.querySelector('section')) throw new Error('A failed collection photo must omit the section');
   } finally {
     if (original) sdk.product = original;
     else delete sdk.product;

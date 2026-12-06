@@ -12,19 +12,18 @@ import { collectionHotspotStyles } from './styles';
 
 const copy = {
   ar: {
-    section: 'اكتشف المجموعة', photo: 'علبة عناية تحتوي على كريم ترطيب وسيروم ورد وأداة تدليك',
+    section: 'اكتشف المجموعة',
     product: 'المنتج', view: 'عرض المنتج', close: 'إغلاق', loading: 'جارٍ تحميل المنتج…',
     unavailable: 'تفاصيل المنتج غير متاحة حاليًا.',
     outOfFive: 'من ٥ نجوم', save: 'وفر',
   },
   en: {
-    section: 'Explore the Collection', photo: 'A skincare gift box with moisturizer, rose serum and a facial roller',
+    section: 'Explore the Collection',
     product: 'Product', view: 'View product', close: 'Close', loading: 'Loading product…',
     unavailable: 'Product details are currently unavailable.',
     outOfFive: 'out of 5 stars', save: 'Save',
   },
 };
-const samplePhoto = new URL('./sample.webp', import.meta.url).href;
 
 function reviewCount(count: number, lang: Language) {
   const number = count.toLocaleString(lang);
@@ -45,6 +44,7 @@ function savingsLabel(percent: number, lang: Language) {
 interface Selection {
   index: number;
   language: Language;
+  openedBy: 'hover' | 'press' | 'keyboard';
   product?: HotspotProduct;
   loading: boolean;
 }
@@ -69,8 +69,9 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     if (this.groupRequest?.id !== this.group?.productId || this.groupRequest?.language !== this.language) {
       this.groupRequest = undefined;
     }
-    if (this.selection && (this.selection.language !== this.language ||
-      (changes.has('config') && changes.get('config')?.points !== this.config?.points))) this.selection = undefined;
+    const previous = changes.get('config');
+    if (this.selection && (this.selection.language !== this.language || (changes.has('config') &&
+      (previous?.points !== this.config?.points || previous?.image !== this.config?.image)))) this.selection = undefined;
   }
 
   private positionPhoto = () => {
@@ -82,8 +83,9 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
 
   protected updated() {
     super.updated();
+    const stage = this.renderRoot.querySelector<HTMLElement>('.image-stage');
     const id = this.group?.productId;
-    if (id && !this.groupRequest && this.isConnected) {
+    if (stage && id && !this.groupRequest && this.isConnected) {
       const request: GroupRequest = { id, language: this.language };
       this.groupRequest = request;
       void loadHotspotProduct(id, request.language, this.ownerDocument.baseURI).then(product => {
@@ -96,7 +98,6 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     this.resize?.disconnect();
     this.positionPhoto();
     const card = this.renderRoot.querySelector<HTMLElement>('.product-card');
-    const stage = this.renderRoot.querySelector<HTMLElement>('.image-stage');
     if (stage) {
       this.resize ??= new ResizeObserver(this.positionPhoto);
       this.resize.observe(stage);
@@ -104,34 +105,56 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     }
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    this.ownerDocument.addEventListener('keydown', this.dismissHoveredOnEscape);
+  }
+
   disconnectedCallback() {
+    this.ownerDocument.removeEventListener('keydown', this.dismissHoveredOnEscape);
     this.resize?.disconnect();
     this.groupRequest = undefined;
     this.selection = undefined;
     super.disconnectedCallback();
   }
 
-  private closeCard() {
-    const trigger = this.renderRoot.querySelector<HTMLButtonElement>('.photo button[aria-expanded="true"]');
+  private closeCard(restoreFocus = true) {
+    const trigger = restoreFocus && this.renderRoot.querySelector<HTMLButtonElement>('.dot[aria-expanded="true"]');
     this.selection = undefined;
-    trigger?.focus({ preventScroll: true });
+    if (trigger) trigger.focus({ preventScroll: true });
   }
 
-  private async selectPoint(index: number, id: number | undefined, keyboard: boolean) {
+  private dismissHoveredOnEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !event.defaultPrevented && this.selection?.openedBy === 'hover') this.closeCard(false);
+  };
+
+  private leavePhoto() {
+    if (this.selection?.openedBy === 'hover' && !this.renderRoot.querySelector('.product-card:focus-within')) {
+      this.closeCard(false);
+    }
+  }
+
+  private async selectPoint(index: number, id: number | undefined, openedBy: Selection['openedBy']) {
     if (this.selection?.index === index) {
-      this.closeCard();
-      return;
+      if (openedBy === 'hover') return;
+      if (this.selection.openedBy !== 'hover') {
+        this.closeCard();
+        return;
+      }
+      // Clicking a hover preview pins it while keeping its pending catalogue request.
+      this.selection.openedBy = openedBy;
+    } else {
+      const selection: Selection = { index, openedBy, language: this.language, loading: id !== undefined };
+      this.selection = selection;
+      if (id !== undefined) {
+        void loadHotspotProduct(id, selection.language, this.ownerDocument.baseURI).then(product => {
+          if (this.selection === selection) this.selection = { ...selection, product, loading: false };
+        });
+      }
     }
-    const selection: Selection = { index, language: this.language, loading: id !== undefined };
-    this.selection = selection;
-    if (keyboard) {
+    if (openedBy === 'keyboard') {
       await this.updateComplete;
-      if (this.selection === selection) this.renderRoot.querySelector<HTMLButtonElement>('.close')?.focus({ preventScroll: true });
-    }
-    if (id !== undefined && this.selection === selection) {
-      const product = await loadHotspotProduct(id, selection.language, this.ownerDocument.baseURI);
-      // A later selection or dismissal takes precedence over a slower catalogue response.
-      if (this.selection === selection) this.selection = { ...selection, product, loading: false };
+      if (this.selection?.index === index) this.renderRoot.querySelector<HTMLButtonElement>('.close')?.focus({ preventScroll: true });
     }
   }
 
@@ -164,12 +187,9 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     const config = this.config;
     if (!config) return nothing;
     const lang = this.language, words = copy[lang], base = this.ownerDocument.baseURI;
+    const photo = collectionImage(config.image, lang, base);
+    if (!photo.src || this.failedImages.has(photo.src)) return nothing;
     const points = readCollectionPoints(config.points, lang);
-    const upload = collectionImage(config.image, lang, base);
-    const photo = upload.src ? upload : { src: samplePhoto, alt: words.photo };
-    const failed = this.failedImages.has(photo.src);
-    const group = this.renderGroup(lang);
-    if (failed && !points.length && group === nothing) return nothing;
 
     const selected = this.selection;
     const point = selected && points[selected.index];
@@ -178,19 +198,24 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     const href = details?.url || (point?.productId && !selected?.loading ? actionUrl('redirect/products/' + point.productId, base) : '');
 
     return this.frame(html`<div class="collection">
-      ${!failed || points.length ? html`<figure class="photo" ?data-failed=${failed}
-        @keydown=${(event: KeyboardEvent) => {
-          if (this.selection && event.key === 'Escape') { event.stopPropagation(); this.closeCard(); }
-        }}>
+      <figure class="photo" @pointerleave=${this.leavePhoto} @keydown=${(event: KeyboardEvent) => {
+        if (event.key === 'Escape' && this.selection) {
+          event.stopPropagation();
+          this.closeCard();
+        }
+      }}>
         <div class="image-stage">
-          ${failed ? nothing : keyed(photo.src, html`<img src=${photo.src} alt=${photo.alt} width="960" height="682"
+          ${keyed(photo.src, html`<img src=${photo.src} alt=${photo.alt} width="960" height="540"
             loading="lazy" decoding="async" @load=${this.positionPhoto} @error=${this.handleImageError}>`)}
-          ${points.map((item, i) => html`<button type="button" class=${failed ? 'fallback-point' : 'dot'}
+          ${points.map((item, i) => html`<button type="button" class="dot"
             style=${styleMap({ '--x': item.x + '%', '--y': item.y + '%' })}
             aria-label=${selected?.index === i && details ? details.name : productLabel(i)}
             aria-haspopup="dialog" aria-expanded=${selected?.index === i} aria-controls=${selected?.index === i ? 'product-card' : nothing}
-            @click=${(event: MouseEvent) => this.selectPoint(i, item.productId, event.detail === 0)}>
-            ${failed ? productLabel(i) : html`<span class="pulse" aria-hidden="true"></span>`}
+            @pointerenter=${(event: PointerEvent) => {
+              if (event.pointerType === 'mouse') void this.selectPoint(i, item.productId, 'hover');
+            }}
+            @click=${(event: MouseEvent) => this.selectPoint(i, item.productId, event.detail === 0 ? 'keyboard' : 'press')}>
+            <span class="pulse" aria-hidden="true"></span>
           </button>`)}
         </div>
         ${selected && point ? html`<div class="product-card" id="product-card" role="dialog" aria-labelledby="product-name">
@@ -200,10 +225,10 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
             ${details ? nothing : html`<p class="status">${selected.loading ? words.loading : words.unavailable}</p>`}
             ${href ? html`<a class="product-link" href=${href}>${words.view}<span aria-hidden="true">${lang === 'ar' ? '←' : '→'}</span></a>` : nothing}
           </div>
-          <button type="button" class="close" aria-label=${words.close} @click=${this.closeCard}>×</button>
+          <button type="button" class="close" aria-label=${words.close} @click=${() => this.closeCard()}>×</button>
         </div>` : nothing}
-      </figure>` : nothing}
-      ${group}
-    </div>`, this.groupRequest?.product?.name || this.group?.title || words.section, { fullWidth: true });
+      </figure>
+      ${this.renderGroup(lang)}
+    </div>`, this.groupRequest?.product?.name || this.group?.title || words.section);
   }
 }
