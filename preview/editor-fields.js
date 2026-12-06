@@ -87,3 +87,21 @@ export function refreshEditorFields(editor) {
     restoreEditorFields(name, component.fields, editor.localStorage);
   }
 }
+
+// The SDK embeds a startup snapshot in its HTML. A running editor must use the
+// current bundle fields for both the drawer and Salla's schema-injector request.
+export function updateEditorDefinitions(editor, components) {
+  const changed = new Set();
+  for (const { name, fields } of components) {
+    const current = editor.customComponentsRaw?.[name];
+    if (!current || !Array.isArray(fields)) continue;
+    const identity = current.fields?.find(field => field.id === 'twilight-bundles-component-name');
+    const definitions = identity && !fields.some(field => field.id === identity.id) ? [...fields, identity] : fields;
+    const serialized = JSON.stringify(definitions);
+    if (editor.customComponentsSchema[name] === serialized) continue;
+    editor.customComponentsSchema[name] = serialized;
+    current.fields = definitions;
+    changed.add(name);
+  }
+  return changed;
+}

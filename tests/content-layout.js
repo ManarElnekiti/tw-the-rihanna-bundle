@@ -45,10 +45,96 @@ export async function checkContentLayouts() {
   }
   await checkHeroLayout();
   await checkProductFeatures();
+  await checkCollectionHotspots();
   const { checkSectionEdges } = await import('./section-edges.js');
   await checkSectionEdges();
   const { checkTestimonials } = await import('./testimonials-layout.js');
   await checkTestimonials();
+}
+
+async function checkCollectionHotspots() {
+  const { default: CollectionHotspots } = await import('../src/components/rihanna-collection-hotspots/index.ts');
+  const sdk = window.Salla;
+  const original = sdk.product;
+  let releaseCream, creamRequested = false;
+  const cream = new Promise(resolve => { releaseCream = resolve; });
+  const serum = { id: 32, name: 'Rose serum', price: 29, currency: 'SAR', url: '/serum/p32' };
+  sdk.product = { async getDetails(id) {
+    if (Number(id) === 32) return { data: serum };
+    creamRequested = true;
+    return cream;
+  } };
+  async function waitFor(predicate, failure) {
+    const deadline = performance.now() + 1500;
+    while (!predicate()) {
+      if (performance.now() >= deadline) throw new Error(failure);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+  }
+  const config = { action_label: 'Shop the set', action_url: '/set/p100', points: [
+    { product: 21, x: 25, y: 50 }, { product: 32, x: 75, y: 50 },
+  ] };
+  const hosts = ['ar', 'en'].map(lang => {
+    const host = new CollectionHotspots();
+    host.lang = lang;
+    host.config = config;
+    document.body.append(host);
+    return host;
+  });
+  try {
+    await Promise.all(hosts.map(host => host.updateComplete));
+    for (const host of hosts) {
+      const root = host.shadowRoot;
+      const dots = root.querySelectorAll('.dot');
+      const image = root.querySelector('img').getBoundingClientRect();
+      const group = root.querySelector('.group-action a');
+      if (dots.length !== 2 || !image.width || root.querySelector('.product-card') ||
+          root.querySelector('.row, .answer') || group?.pathname !== '/set/p100' ||
+          group.getBoundingClientRect().top < image.bottom - 1) {
+        throw new Error('The initial view should show two dots and a separate group link below the photo');
+      }
+      const bounds = dots[0].getBoundingClientRect();
+      if (Math.abs(bounds.left + bounds.width / 2 - image.left - image.width * .25) > 1) {
+        throw new Error('Changing the section language must preserve hotspot positions on the photo');
+      }
+    }
+    const [ar, en] = hosts;
+    const root = ar.shadowRoot;
+    const [first, second] = root.querySelectorAll('.dot');
+    first.click();
+    await waitFor(() => creamRequested, 'Selecting a product should load its catalogue details');
+    second.focus();
+    second.click();
+    await waitFor(() => root.querySelector('.product-name')?.textContent.trim() === serum.name,
+      'The newly selected product should open while the first lookup is pending');
+    releaseCream({ data: { id: 21, name: 'Cream', price: 10, currency: 'SAR', url: '/cream/p21' } });
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await ar.updateComplete;
+    const card = root.querySelector('.product-card');
+    if (card?.querySelector('.product-name')?.textContent.trim() !== serum.name ||
+        card.querySelector('.product-link')?.pathname !== serum.url || !card.querySelector('.price')?.textContent ||
+        first.ariaExpanded !== 'false' || second.ariaExpanded !== 'true' ||
+        en.shadowRoot.querySelector('.product-card')) {
+      throw new Error('Only the newly selected product may fill the active card in its own component');
+    }
+    card.querySelector('.close').focus();
+    card.querySelector('.close').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+    await ar.updateComplete;
+    if (root.querySelector('.product-card') || root.activeElement !== second || !root.querySelector('.group-action a')) {
+      throw new Error('Escape should dismiss the product, restore focus and preserve the group link');
+    }
+    first.click();
+    await ar.updateComplete;
+    root.querySelector('.close').click();
+    await ar.updateComplete;
+    if (root.querySelector('.product-card') || root.activeElement !== first) {
+      throw new Error('Closing the card should restore focus to its dot');
+    }
+  } finally {
+    if (original) sdk.product = original;
+    else delete sdk.product;
+    hosts.forEach(host => host.remove());
+  }
 }
 
 async function checkProductFeatures() {

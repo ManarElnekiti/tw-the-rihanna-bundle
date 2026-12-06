@@ -70,7 +70,8 @@ export function collectionRowFields(collection: unknown, name: string) {
     return (key: string) => {
       const field = name + '.' + key;
       // An explicitly cleared editor field takes precedence over an older unscoped value.
-      return Object.hasOwn(row, field) ? row[field] : row[key] ?? nested[key];
+      if (Object.hasOwn(row, field)) return row[field];
+      return Object.hasOwn(row, key) ? row[key] : nested[key];
     };
   });
 }
