@@ -6,8 +6,8 @@ import { readBoardTiles, type BoardSettings, type BoardTile } from './settings';
 import { inspirationBoardStyles } from './styles';
 
 const labels = {
-  ar: { section: 'لوحة الإلهام', tiles: 'بطاقات لوحة الإلهام' },
-  en: { section: 'Inspiration Board', tiles: 'Inspiration board cards' },
+  ar: { section: 'لوحة الإلهام', tiles: 'بطاقات لوحة الإلهام', gallery: 'العنوان والصور', editorial: 'القصة والعرض' },
+  en: { section: 'Inspiration Board', tiles: 'Inspiration board cards', gallery: 'Headline and photos', editorial: 'Feature, story and offer' },
 };
 
 export default class InspirationBoard extends RihannaSection<BoardSettings> {
@@ -45,14 +45,33 @@ export default class InspirationBoard extends RihannaSection<BoardSettings> {
       : html`<div class="tile" data-slot=${slot} ?data-media=${!!image}>${content}</div>`;
   }
 
+  private renderPanel(kind: 'gallery' | 'editorial', tiles: BoardTile[]) {
+    if (!tiles.length) return nothing;
+    const complete = tiles.length === (kind === 'gallery' ? 3 : 4);
+    return html`<div class="panel" data-panel=${kind} ?data-complete=${complete}
+      role="group" aria-label=${labels[this.language][kind]}>
+      ${tiles.map(tile => this.renderTile(tile))}
+    </div>`;
+  }
+
   protected render() {
     const lang = this.language;
     const tiles = readBoardTiles(this.config, lang, this.ownerDocument.baseURI, this.failedImages);
     if (!tiles.length) return nothing;
     const words = labels[lang];
+    const gallery: BoardTile[] = [];
+    const editorial: BoardTile[] = [];
+    for (const tile of tiles) {
+      if (tile.slot === 'intro' || tile.slot === 'photo-1' || tile.slot === 'photo-2') {
+        gallery.push(tile);
+      } else {
+        editorial.push(tile);
+      }
+    }
     return this.frame(html`<div class="board" ?data-complete=${tiles.length === 7}
-      role="group" aria-label=${words.tiles} tabindex=${tiles.length > 1 ? '0' : nothing}>
-      ${tiles.map(tile => this.renderTile(tile))}
+      role="group" aria-label=${words.tiles} tabindex=${gallery.length && editorial.length ? '0' : nothing}>
+      ${this.renderPanel('gallery', gallery)}
+      ${this.renderPanel('editorial', editorial)}
     </div>`, tiles.find(tile => tile.slot === 'intro')?.title || words.section, { fullWidth: true });
   }
 }

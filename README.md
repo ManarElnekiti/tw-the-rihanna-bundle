@@ -52,10 +52,12 @@ including the Page Start and Page End frames and the divider above the footer li
 | مزايـــا المتجر · `rihanna-benefits` | Three to six store benefits, each with a title, optional description, detail link and image or icon. The four layouts share the same list. |
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
 | اكتشف المجموعة · `rihanna-collection-hotspots` | A landscape photo with up to six product hotspots beside the complete set’s catalogue details and purchase button. |
-| لوحة الإلهام · `rihanna-inspiration-board` | A headline, feature photo, story, offer and three gallery photos arranged in a desktop mosaic. On phones, swipe horizontally through the cards. |
+| لوحة الإلهام · `rihanna-inspiration-board` | A seven-tile desktop mosaic. On phones, swipe horizontally between two full-width sections. |
 
 In **لوحة الإلهام**, use **الصورة الأولى** for the wider photo below the headline, **الصورة الثانية**
 for the narrower photo beside it, and **الصورة الثالثة** for the tall photo below the offer.
+On mobile, the first section keeps the headline above the first two photos. The second pairs the feature
+with its story and the offer with its tall photo. A section appears when it has content.
 The feature, story and offer can each link to their own destination. Empty tiles are omitted.
 
 In **اكتشف المجموعة**, upload the required collection photo. Under **نقاط الصورة**,
