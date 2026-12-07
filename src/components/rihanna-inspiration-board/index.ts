@@ -6,8 +6,8 @@ import { boardPalette, readBoardTiles, type BoardSettings, type BoardTile } from
 import { inspirationBoardStyles } from './styles';
 
 const labels = {
-  ar: { section: 'شبكة الصور والعروض', tiles: 'بطاقات الصور والعروض', gallery: 'العنوان والصور', editorial: 'القصة والعرض' },
-  en: { section: 'Photo & Offer Grid', tiles: 'Photos and offers', gallery: 'Headline and photos', editorial: 'Feature, story and offer' },
+  ar: { section: 'شبكة الصور', tiles: 'بطاقات شبكة الصور', gallery: 'العنوان والصور', editorial: 'التفاصيل والعرض' },
+  en: { section: 'Photo Grid', tiles: 'Photo grid cards', gallery: 'Headline and photos', editorial: 'Feature, details and offer' },
 };
 
 export default class InspirationBoard extends RihannaSection<BoardSettings> {
@@ -34,7 +34,7 @@ export default class InspirationBoard extends RihannaSection<BoardSettings> {
         </div>` : nothing}`;
         break;
       case 'offer':
-        content = html`${tile.value ? html`<bdi class="offer-value">${tile.value}</bdi>` : nothing}
+        content = html`${tile.value ? html`<div class="offer-value"><bdi>${tile.value}</bdi></div>` : nothing}
           ${tile.caption ? html`<p class="offer-caption">${tile.caption}</p>` : nothing}`;
         break;
       default:

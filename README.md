@@ -52,13 +52,13 @@ including the Page Start and Page End frames and the divider above the footer li
 | مزايـــا المتجر · `rihanna-benefits` | Three to six store benefits, each with a title, optional description, detail link and image or icon. The four layouts share the same list. |
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
 | اكتشف المجموعة · `rihanna-collection-hotspots` | A landscape photo with up to six product hotspots beside the complete set’s catalogue details and purchase button. |
-| شبكة الصور والعروض · `rihanna-inspiration-board` | A seven-tile desktop mosaic. On phones, swipe between two sections. A small edge of the adjacent section shows where to swipe. |
+| شبكة الصور · `rihanna-inspiration-board` | A seven-tile desktop mosaic. On phones, swipe between two sections. A small edge of the adjacent section shows where to swipe. |
 
-In **شبكة الصور والعروض**, use **الصورة الأولى** for the wider photo below the headline, **الصورة الثانية**
+In **شبكة الصور**, use **الصورة الأولى** for the wider photo below the headline, **الصورة الثانية**
 for the narrower photo beside it, and **الصورة الثالثة** for the tall photo below the offer.
 On mobile, the first section keeps the headline above the first two photos. The second pairs the feature
-with its story and the offer with its tall photo. A section appears when it has content.
-The feature, story and offer can each link to their own destination. The headline, story and offer cards
+with its details card and the offer with its tall photo. A section appears when it has content.
+The feature, details and offer cards can each link to their own destination. The headline, details and offer cards
 use shades of the store’s primary color. Under **ألوان القسم → ألوان مخصصة**, set the three backgrounds
 individually or leave a field empty to keep its theme shade. Dark mode blends the card colors with
 charcoal and adjusts the text and link colors for contrast.

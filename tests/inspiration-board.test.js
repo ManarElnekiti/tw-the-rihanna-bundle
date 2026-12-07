@@ -51,13 +51,15 @@ test('the seven board tiles localize their content and keep the same reading ord
     assert.deepEqual(tiles[1].image, { src: base + 'routine.webp', alt: config.feature_image[0].alt[lang] });
     assert.equal(tiles[2].linkLabel, config.story_link_label[lang]);
     assert.equal(tiles[2].href, base + 'story');
+    const [details] = readBoardTiles({ story_title: 'Ingredients', story_url: '/story' }, lang, base);
+    assert.equal(details.linkLabel, lang === 'ar' ? 'عرض التفاصيل' : 'View details');
     assert.equal(tiles[5].value, '15%');
     assert.equal(tiles[5].href, base + 'rewards');
   }
 });
 
 test('incomplete or failed media leaves only tiles with usable content', () => {
-  assert.equal(definition.title, 'شبكة الصور والعروض');
+  assert.equal(definition.title, 'شبكة الصور');
   const defaults = Object.fromEntries(definition.fields.map(field => [field.id, field.value]));
   assert.deepEqual(readBoardTiles(defaults, 'ar', base), []);
   const tiles = readBoardTiles({

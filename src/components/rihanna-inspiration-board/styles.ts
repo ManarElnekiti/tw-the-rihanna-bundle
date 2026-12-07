@@ -26,7 +26,7 @@ export const inspirationBoardStyles = css`
   [data-slot="feature"] { justify-content: flex-end; padding: 0; }
   [data-slot="feature"] .caption { position: relative; padding: var(--tile-pad); }
   [data-slot="feature"][data-media] .caption {
-    color: #fff; background: linear-gradient(to top, rgb(0 0 0 / 72%), rgb(0 0 0 / 58%) calc(100% - 1rem), transparent);
+    color: #fff; background: linear-gradient(to top, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.2) calc(100% - 1rem), transparent);
   }
   [data-slot="story"] {
     flex-direction: row; align-items: center; justify-content: flex-start; gap: clamp(.65rem, 1.5cqi, 1.5rem);

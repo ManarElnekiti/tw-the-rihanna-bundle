@@ -82,6 +82,21 @@ export async function checkInspirationBoard() {
           throw new Error('The two desktop mosaics should share one row');
         }
       }
+      for (const value of ['١٥٪', '15%', 'خصم', 'Sale']) {
+        host.config = { offer_value: value };
+        await host.updateComplete;
+        const offer = root.querySelector('[data-slot="offer"]');
+        const amount = offer.querySelector('bdi');
+        const range = document.createRange();
+        range.selectNodeContents(amount);
+        const text = range.getBoundingClientRect();
+        const card = offer.getBoundingClientRect();
+        const padding = parseFloat(getComputedStyle(offer).paddingInlineStart);
+        const inset = rtl ? card.right - text.right : text.left - card.left;
+        if (amount.textContent !== value || !close(inset, padding)) {
+          throw new Error('Expected the isolated offer value ' + value + ' at the ' + lang + ' reading edge');
+        }
+      }
       host.config = { story_title: 'Ingredients', story_link_label: 'Read more', story_url: 'javascript:void(0)' };
       await host.updateComplete;
       const single = root.querySelector('.board');

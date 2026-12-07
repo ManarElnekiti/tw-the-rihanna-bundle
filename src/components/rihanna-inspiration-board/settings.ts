@@ -84,7 +84,7 @@ export function readBoardTiles(config: BoardSettings | undefined, lang: Language
   const storyHref = link('story_url'), linkLabel = text('story_link_label');
   if (storyTitle || storyImage || (storyHref && linkLabel)) {
     tiles.push({ slot: 'story', title: storyTitle, image: storyImage, href: storyHref,
-      linkLabel: storyHref ? linkLabel || (lang === 'ar' ? 'اقرأ القصة' : 'Read the story') : undefined });
+      linkLabel: storyHref ? linkLabel || (lang === 'ar' ? 'عرض التفاصيل' : 'View details') : undefined });
   }
 
   addPhoto('photo-1', 'photo_1');
