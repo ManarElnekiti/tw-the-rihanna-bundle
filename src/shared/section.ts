@@ -113,13 +113,13 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   }
 
   protected frame(content: unknown, label: string, options: {
-    design?: SectionDesign; fullWidth?: boolean; colorDefaults?: SectionColorDefaults;
+    design?: SectionDesign; fullWidth?: boolean; colorDefaults?: SectionColorDefaults; palette?: ReturnType<typeof designTokens>;
   } = {}) {
     const { design = this.config, fullWidth = false } = options;
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
       aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${!fullWidth && selected(design?.surface) === 'glass'}
       ?data-outline=${selected(design?.section_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, design, options.colorDefaults))}>
+      style=${styleMap(options.palette ?? designTokens(this, this.dark, design, options.colorDefaults))}>
       ${fullWidth ? content : html`<div class="inner">${content}</div>`}
     </section>`;
   }
