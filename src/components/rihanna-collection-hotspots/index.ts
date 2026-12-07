@@ -188,9 +188,11 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
       </div>` : nothing}
       ${product?.price ? html`<div class="collection-prices">
         <bdi class="current-price">${collectionPrice(product.price, lang)}</bdi>
-        ${product.regularPrice ? html`<del class="original-price"><bdi>${collectionPrice(product.regularPrice, lang)}</bdi></del>` : nothing}
-        ${product.discountPercent ? html`<span class="discount">${words.save}
-          <bdi>${savingsLabel(product.discountPercent, lang)}</bdi></span>` : nothing}
+        ${product.regularPrice || product.discountPercent ? html`<div class="price-comparison">
+          ${product.regularPrice ? html`<del class="original-price"><bdi>${collectionPrice(product.regularPrice, lang)}</bdi></del>` : nothing}
+          ${product.discountPercent ? html`<span class="discount">${words.save}
+            <bdi>${savingsLabel(product.discountPercent, lang)}</bdi></span>` : nothing}
+        </div>` : nothing}
       </div>` : nothing}
       ${group.label ? html`<div class="group-action">${this.renderAction(group)}</div>` : nothing}
     </div>`;
@@ -232,7 +234,7 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
           </button>`)}
         </div>
         ${selected && point ? html`<div class="product-card" id="product-card" role="dialog" aria-labelledby="product-name">
-          <div class="card-content" aria-live="polite" aria-atomic="true">
+          <div class="card-content" aria-live="polite" aria-atomic="true" aria-busy=${selected.loading ? 'true' : 'false'}>
             <h3 class="product-name" id="product-name">${details?.name || productLabel(selected.index)}</h3>
             ${details?.price ? html`<p class="price"><bdi>${details.price}</bdi></p>` : nothing}
             ${details ? nothing : html`<p class="status">${selected.loading ? words.loading : words.unavailable}</p>`}
@@ -243,6 +245,8 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
       </figure>
       ${this.renderGroup(lang)}
     </div>`, this.groupRequest?.product?.name || this.group?.title || words.section, {
+      // Saved templates may still include the former accent override.
+      design: { ...config, section_icon_color: undefined },
       colorDefaults: { lightBackground: '#ffffff', iconColor: '#8b4156' },
     });
   }

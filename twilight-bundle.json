@@ -4069,18 +4069,6 @@
           "class": "rb-collection-hotspots-custom-color"
         },
         {
-          "id": "section_icon_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون التمييز",
-          "required": false,
-          "value": "#8b4156",
-          "description": "لون سعر المجموعة وشارة التوفير وإطار النقطة المحددة.",
-          "class": "rb-collection-hotspots-custom-color"
-        },
-        {
           "id": "section_link_color",
           "type": "string",
           "format": "color",

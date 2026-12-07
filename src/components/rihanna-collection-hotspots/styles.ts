@@ -4,9 +4,15 @@ export const collectionHotspotStyles = css`
   section[data-mode='light'] { background: #fff; }
   section > .inner { display: block; padding: 0; }
   .collection {
+    position: relative; isolation: isolate;
     display: grid; grid-template-columns: minmax(0, 1fr); align-items: start;
     overflow-wrap: anywhere; overflow: clip;
     border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;
+  }
+  /* Paint the shared inset shadow above the photo and the solid details panel. */
+  .collection::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border-radius: inherit; box-shadow: var(--rb-panel-inset-shadow);
   }
   .collection-info {
     display: grid; align-content: start; gap: clamp(.875rem, 1.5cqi, 1.5rem);
@@ -14,9 +20,10 @@ export const collectionHotspotStyles = css`
     align-self: stretch; background: var(--rb-surface);
   }
   .collection-title { font-size: clamp(1.3rem, 2.1cqi, 2.1rem); line-height: 1.4; }
-  .collection-rating, .collection-prices {
-    display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .6rem;
+  .collection-rating, .price-comparison {
+    display: flex; align-items: center; gap: .3rem .6rem;
   }
+  .collection-rating { flex-wrap: wrap; }
   .stars {
     position: relative; display: inline-block; direction: ltr; white-space: nowrap;
     color: var(--rb-panel-border); font-size: 1.15rem; line-height: 1.2;
@@ -28,13 +35,17 @@ export const collectionHotspotStyles = css`
   [dir='rtl'] .stars-fill { left: auto; right: 0; direction: rtl; }
   [data-mode='dark'] .stars-fill { color: #f6c458; }
   .review-count { color: var(--rb-copy); font-size: .9rem; }
-  .collection-prices { gap: .35rem clamp(.45rem, 1cqi, .9rem); font-variant-numeric: tabular-nums; }
+  .collection-prices {
+    display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start;
+    gap: .35rem; font-variant-numeric: tabular-nums;
+  }
+  .collection-prices > * { max-inline-size: 100%; }
   .current-price {
     color: var(--rb-icon); font-size: clamp(1.65rem, 2.75cqi, 2.65rem);
     font-weight: 750; line-height: 1.2;
   }
   .original-price {
-    position: relative;
+    position: relative; min-inline-size: 0;
     color: color-mix(in srgb, var(--rb-copy) 85%, var(--rb-surface));
     font-size: clamp(1rem, 1.5cqi, 1.35rem); line-height: 1.3; text-decoration: none;
   }
@@ -43,6 +54,7 @@ export const collectionHotspotStyles = css`
     border-block-start: .09em solid currentColor; pointer-events: none;
   }
   .sar-amount { white-space: nowrap; }
+  .sar-amount .amount-number { white-space: normal; }
   .sar-symbol { vertical-align: -.09em; }
   .discount {
     display: inline-flex; align-items: center; gap: .22em; padding: .25em .78em; border-radius: 999px;
@@ -109,7 +121,11 @@ export const collectionHotspotStyles = css`
   }
   .card-content {
     display: grid; grid-auto-rows: max-content; align-content: start; justify-items: start; gap: .25rem;
-    min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain;
+    min-inline-size: 0; min-block-size: 0; overflow: hidden auto; overscroll-behavior: contain;
+  }
+  .card-content[aria-busy='true'] { overflow: hidden; }
+  .card-content[aria-busy='true'] .product-name {
+    max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
   .product-name { margin: 0; font: inherit; font-size: 1.06rem; font-weight: 700; line-height: 1.4; }
   .price { font-variant-numeric: tabular-nums; }

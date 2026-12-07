@@ -60,7 +60,9 @@ async function checkCollectionHotspots() {
   const cream = new Promise(resolve => { releaseCream = resolve; });
   const serum = { id: 32, name: 'Rose serum', price: 29, currency: 'SAR', url: '/serum/p32' };
   sdk.product = { async getDetails(id) {
-    if (Number(id) === 100) return { data: { id: 100, name: 'Gift set', price: 59, currency: 'SAR', url: '/collection/p100' } };
+    if (Number(id) === 100) return { data: { id: 100, name: 'Gift set', price: 59, currency: 'SAR',
+      is_on_sale: true, sale_price: 59, regular_price: 80, url: '/collection/p100' } };
+    if (Number(id) === 101) return { data: { id: 101, name: 'Regular set', price: 80, currency: 'SAR', url: '/collection/p101' } };
     if (Number(id) === 32) return { data: serum };
     creamRequested = true;
     return cream;
@@ -74,7 +76,7 @@ async function checkCollectionHotspots() {
   }
   const config = { image: { url: '/assets/previews/rihanna-page-end.webp', alt: 'Gift collection' },
     action_label: 'Shop the set', action_url: '/set/p100?campaign=spring', points: [
-    { product: 21, x: 25, y: 50 }, { product: 32, x: 75, y: 50 },
+    { product: [{ value: 21, label: 'Moisturizing cream '.repeat(40) }], x: 25, y: 50 }, { product: 32, x: 75, y: 50 },
   ] };
   const hosts = ['ar', 'en'].map(lang => {
     const host = new CollectionHotspots();
@@ -92,6 +94,13 @@ async function checkCollectionHotspots() {
       const dots = root.querySelectorAll('.dot');
       const upload = root.querySelector('img');
       await upload.decode();
+      await waitFor(() => root.querySelector('.discount'), 'The discounted collection should display its savings');
+      const sale = root.querySelector('.current-price').getBoundingClientRect();
+      const list = root.querySelector('.original-price').getBoundingClientRect();
+      const savings = root.querySelector('.discount').getBoundingClientRect();
+      if (sale.bottom > Math.min(list.top, savings.top) + 1 || Math.min(list.bottom, savings.bottom) <= Math.max(list.top, savings.top)) {
+        throw new Error('The original price and savings should share the row below the current price');
+      }
       const image = upload.getBoundingClientRect();
       const panel = root.querySelector('.collection-info').getBoundingClientRect();
       const group = root.querySelector('.group-action a');
@@ -128,6 +137,11 @@ async function checkCollectionHotspots() {
     if (root.querySelector('.product-card')) throw new Error('Touch hotspots should wait for a tap');
     first.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     await waitFor(() => creamRequested, 'Hovering a dot should open the card and load its product');
+    await ar.updateComplete;
+    const loading = root.querySelector('.card-content[aria-busy="true"]');
+    if (!loading || getComputedStyle(loading).overflowY !== 'hidden' || loading.offsetWidth !== loading.clientWidth) {
+      throw new Error('A long picker label should not show a scrollbar while the hover card loads');
+    }
     first.dispatchEvent(new MouseEvent('click', { detail: 1 }));
     root.querySelector('.photo').dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
     await ar.updateComplete;
@@ -161,6 +175,12 @@ async function checkCollectionHotspots() {
     await ar.updateComplete;
     if (root.querySelector('.product-card') || root.activeElement !== first) {
       throw new Error('Closing the card should restore focus to its dot');
+    }
+    en.config = { ...config, action_url: '/set/p101' };
+    await waitFor(() => en.shadowRoot.querySelector('.collection-title')?.textContent === 'Regular set',
+      'Changing the collection should load its current price');
+    if (en.shadowRoot.querySelector('.collection-prices').childElementCount !== 1) {
+      throw new Error('A regular-price collection should show only one price row');
     }
     ar.config = { ...config, image: null };
     await ar.updateComplete;

@@ -62,11 +62,12 @@ Hover over a dot with a mouse or select it with touch or a keyboard to open the 
 the photo. The card shows the product’s name, available price, and link. Idle dots pulse gently
 when motion is enabled. Under **منتج المجموعة**, choose **منتج** and select the product that represents
 the complete set. Its name, rating and review count (when available), price, and purchase button appear
-beside the photo. A sale with a comparable regular price also shows the original price and savings.
+beside the photo. For a sale, the current price appears on its own line, with the original price and
+savings together beneath it when the catalogue provides a comparable regular price.
 An existing custom purchase URL still works. The collection uses the same side spacing as the other bundle sections.
 On desktop, the photo occupies 65% of the bordered card and the collection details occupy 35%. On mobile
-the photo appears above the details. The default light background is white. The panel background and the accent
-for the collection price, savings badge, and selected point can be customized in the section colors.
+the photo appears above the details. The default light background is white, and the section colors
+include a background setting for the collection information panel.
 
 In **حكايتنا في أرقام**, enter your own figures under **الأرقام والمؤشرات**. The two story layouts can
 include a button. The image layout accepts a main photo and an optional overlapping photo.

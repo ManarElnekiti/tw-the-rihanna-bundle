@@ -17,6 +17,7 @@ export async function checkSectionEdges() {
   const steps = new ProcessSteps();
   const testimonials = new Testimonials();
   const benefits = new StoreBenefits();
+  const collection = new CollectionHotspots();
   const sections = [
     [faq, '.faq', { open_first: true, questions: [
       { question: 'Size?', answer: 'One size' }, { question: 'Material?', answer: 'Cotton' },
@@ -30,7 +31,7 @@ export async function checkSectionEdges() {
     [steps, '.composition', { steps: [{ title: 'Choose' }] }, ['.step-number']],
     [benefits, '.benefits', { benefits: [{ title: 'Delivery', image: '/assets/previews/rihanna-page-start.webp' }] }, ['.card']],
     [testimonials, '.testimonials', { testimonials: [{ name: 'Sara', quote: 'Lovely' }] }, ['figure']],
-    [new CollectionHotspots(), '.collection', { image: '/assets/previews/rihanna-page-start.webp' }, []],
+    [collection, '.collection', { image: '/assets/previews/rihanna-page-start.webp' }, []],
   ];
   const fullHero = new Hero();
   fullHero.config = { width_mode: 'full', slides: [{ title: 'Sale' }, { title: 'New' }] };
@@ -83,6 +84,11 @@ export async function checkSectionEdges() {
         }
         const badgeShadow = getComputedStyle(steps.shadowRoot.querySelector('.step-number')).boxShadow;
         if (!badgeShadow.includes('inset')) throw new Error('Step badges should have an inset shadow');
+        const collectionEdge = getComputedStyle(collection.shadowRoot.querySelector('.collection'), '::after');
+        if (collectionEdge.pointerEvents !== 'none' || !collectionEdge.boxShadow.includes('inset') ||
+            ((mode === 'dark' || palette === 'custom') && collectionEdge.boxShadow !== badgeShadow)) {
+          throw new Error('The collection should share the inset shadow without covering its controls');
+        }
         for (const surface of [
           features.shadowRoot.querySelector('.feature'), testimonials.shadowRoot.querySelector('.card'),
           benefits.shadowRoot.querySelector('.card'),

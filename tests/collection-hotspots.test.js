@@ -24,6 +24,7 @@ test('the editor exposes the collection under its approved name with up to six p
   assert.match(field('section_settings').value, /selected-icon sicon-format-fill/);
   assert.equal(field('title'), undefined);
   assert.equal(field('description'), undefined);
+  assert.equal(field('section_icon_color'), undefined);
   assert.equal(field('image').format, 'image');
   assert.equal(field('image').required, true);
   assert.equal(field('image').value, null);
