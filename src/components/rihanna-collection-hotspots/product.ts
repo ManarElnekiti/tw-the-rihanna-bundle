@@ -40,15 +40,33 @@ function amount(value: unknown) {
   return Number.isFinite(numeric) && numeric >= 0 ? numeric : undefined;
 }
 
+// Salla and Intl may put the currency on either side of the localized number.
+// Only replace a recognized Saudi riyal; all other formatted prices pass through.
+export function splitRiyalPrice(price: string) {
+  const clean = price.replace(/[\u061c\u200e\u200f]/g, '').trim();
+  const prefix = clean.match(/^(?:From |ابتداءً من )/)?.[0] ?? '';
+  const money = clean.slice(prefix.length);
+  const parts = money.split(/SAR|ر\s*\.?\s*س\.?|ريال سعودي|⃁/iu);
+  if (parts.length !== 2 || (parts[0].trim() && parts[1].trim())) return;
+  const number = (parts[0] + parts[1]).trim();
+  if (/^\p{Nd}[\p{Nd}.,٬٫\s’']*$/u.test(number)) return { prefix, number };
+}
+
 function formatPrice(value: number, code: ProductData['currency'], sdk: StorefrontSdk, lang: Language) {
   let currency = typeof code === 'string' && /^[a-z]{3}$/i.test(code) ? code.toUpperCase() : '';
   let formatted = '';
   try {
     const money = sdk.money?.(currency ? { amount: value, currency } : value);
     if (typeof money === 'string') {
-      // The Saudi riyal icon may be returned as markup; keep the card's price plain text.
-      if (money.includes('sicon-sar') && !currency) currency = 'SAR';
-      if (!/[<>&]/.test(money)) formatted = money.trim();
+      // Normalize Salla's inline icon to plain text and preserve its number formatting.
+      // Other HTML falls back to Intl; no SDK markup is inserted into the component.
+      let text = money;
+      if (money.includes('sicon-sar') && (!currency || currency === 'SAR')) {
+        currency = 'SAR';
+        text = money.replace(/<(i|span)\b[^<>]*\bclass=["'][^"'<>]*\bsicon-sar\b[^"'<>]*["'][^<>]*>\s*<\/\1>/i,
+          lang === 'ar' ? 'ر.س.' : 'SAR').replace(/&nbsp;/gi, '\u00a0');
+      }
+      if (!/[<>&]/.test(text)) formatted = text.trim();
     }
   } catch { /* The local preview may only implement the catalogue module. */ }
   if (!formatted && currency) {

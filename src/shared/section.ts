@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing, type CSSResultGroup, type PropertyValue
 import { keyed } from 'lit/directives/keyed.js';
 import { storeHomeLabel, storeLogoLabel } from './translations';
 import { styleMap } from 'lit/directives/style-map.js';
-import { designTokens, type SectionDesign } from './section-design';
+import { designTokens, type SectionColorDefaults, type SectionDesign } from './section-design';
 import { DarkLandingCanvas } from './landing-canvas';
 import { selected, translated, actionUrl, logoUrl, webUrl, type ActionSettings, type Language, type LogoImage, type Store } from './settings';
 
@@ -112,12 +112,14 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
   }
 
-  protected frame(content: unknown, label: string, options: { design?: SectionDesign; fullWidth?: boolean } = {}) {
+  protected frame(content: unknown, label: string, options: {
+    design?: SectionDesign; fullWidth?: boolean; colorDefaults?: SectionColorDefaults;
+  } = {}) {
     const { design = this.config, fullWidth = false } = options;
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
       aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${!fullWidth && selected(design?.surface) === 'glass'}
       ?data-outline=${selected(design?.section_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, design))}>
+      style=${styleMap(designTokens(this, this.dark, design, options.colorDefaults))}>
       ${fullWidth ? content : html`<div class="inner">${content}</div>`}
     </section>`;
   }

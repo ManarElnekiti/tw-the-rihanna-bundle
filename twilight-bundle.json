@@ -4076,7 +4076,8 @@
           "icon": "sicon-color-palette",
           "label": "لون التمييز",
           "required": false,
-          "value": "#776174",
+          "value": "#8b4156",
+          "description": "لون سعر المجموعة وشارة التوفير وإطار النقطة المحددة.",
           "class": "rb-collection-hotspots-custom-color"
         },
         {

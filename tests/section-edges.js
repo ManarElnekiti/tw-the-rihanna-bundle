@@ -7,6 +7,7 @@ import ProductFeatures from '../src/components/rihanna-product-features/index.ts
 import ProcessSteps from '../src/components/rihanna-process-steps/index.ts';
 import StoreBenefits from '../src/components/rihanna-benefits/index.ts';
 import Testimonials from '../src/components/rihanna-testimonials/index.ts';
+import CollectionHotspots from '../src/components/rihanna-collection-hotspots/index.ts';
 
 export async function checkSectionEdges() {
   const host = document.createElement('div');
@@ -29,6 +30,7 @@ export async function checkSectionEdges() {
     [steps, '.composition', { steps: [{ title: 'Choose' }] }, ['.step-number']],
     [benefits, '.benefits', { benefits: [{ title: 'Delivery', image: '/assets/previews/rihanna-page-start.webp' }] }, ['.card']],
     [testimonials, '.testimonials', { testimonials: [{ name: 'Sara', quote: 'Lovely' }] }, ['figure']],
+    [new CollectionHotspots(), '.collection', { image: '/assets/previews/rihanna-page-start.webp' }, []],
   ];
   const fullHero = new Hero();
   fullHero.config = { width_mode: 'full', slides: [{ title: 'Sale' }, { title: 'New' }] };

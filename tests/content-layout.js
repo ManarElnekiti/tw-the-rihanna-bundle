@@ -101,9 +101,19 @@ async function checkCollectionHotspots() {
       }
       if (host.clientWidth >= 768) {
         const separate = host.lang === 'ar' ? image.right <= panel.left + 1 : panel.right <= image.left + 1;
-        if (!separate || Math.abs(image.width - panel.width * 3) > 2) throw new Error('Expected a 75/25 collection layout');
+        if (!separate || Math.abs(image.width - (image.width + panel.width) * .65) > 1) {
+          throw new Error('Expected the photo to occupy 65% of the row beside the 35% collection panel');
+        }
       } else if (panel.top < image.bottom - 1) {
         throw new Error('The collection image should come first on mobile');
+      }
+      const label = document.createRange();
+      label.selectNodeContents(group);
+      const css = getComputedStyle(group);
+      const buttonWidth = label.getBoundingClientRect().width + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight) +
+        parseFloat(css.borderLeftWidth) + parseFloat(css.borderRightWidth);
+      if (Math.abs(group.getBoundingClientRect().width - buttonWidth) > 2) {
+        throw new Error('The group purchase button should fit its label and padding');
       }
       const bounds = dots[0].getBoundingClientRect();
       if (Math.abs(bounds.left + bounds.width / 2 - image.left - image.width * .25) > 1) {

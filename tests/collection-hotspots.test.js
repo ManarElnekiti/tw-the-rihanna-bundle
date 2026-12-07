@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 import { restoreEditorFields } from '../preview/editor-fields.js';
 import { installTemplateSaveCompatibility } from '../preview/template-save.js';
 
-let definition, readCollectionPoints, readCollectionGroup, loadHotspotProduct, server;
+let definition, readCollectionPoints, readCollectionGroup, loadHotspotProduct, splitRiyalPrice, server;
 
 before(async () => {
   const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
@@ -13,7 +13,7 @@ before(async () => {
   server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, ws: false, hmr: false, watch: null } });
   ({ readCollectionPoints, readCollectionGroup } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/settings.ts'));
-  ({ loadHotspotProduct } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/product.ts'));
+  ({ loadHotspotProduct, splitRiyalPrice } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/product.ts'));
 });
 after(() => server?.close());
 
@@ -180,6 +180,21 @@ test('the card uses the selected catalogue product, current price and canonical 
   assert.equal((await load()).price, '');
   data = { ...info, starting_price: 45 };
   assert.equal((await load()).price, 'From 45 SAR');
+});
+
+test('the collection riyal symbol preserves SDK digits and appears only on Saudi riyal prices', async t => {
+  for (const price of ['93.5 SAR', 'SAR 93.5', '⃁93.5']) {
+    assert.deepEqual(splitRiyalPrice(price), { prefix: '', number: '93.5' });
+  }
+  assert.deepEqual(splitRiyalPrice('ابتداءً من ‏٩٣٫٥ ر.س.‏'), { prefix: 'ابتداءً من ', number: '٩٣٫٥' });
+  for (const price of ['$93.5', '93.5 QAR', '٩٣ د.إ.', '–', '1SAR5', '93.5']) {
+    assert.equal(splitRiyalPrice(price), undefined);
+  }
+  installStorefront(t, async () => ({ id: 52, name: 'Set', url: '/collection/p52', price: 93.5 }),
+    () => '93.5&nbsp;<i class="sicon-sar"></i>');
+  const product = await loadHotspotProduct(52, 'ar', 'https://shop.example/');
+  assert.deepEqual(splitRiyalPrice(product.price), { prefix: '', number: '93.5' });
+  assert.ok(!product.price.includes('<'));
 });
 
 test('collection pricing and review counts follow the catalogue, including variants and hidden zero prices', async t => {
