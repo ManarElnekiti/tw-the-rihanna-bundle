@@ -11,13 +11,16 @@ export const inspirationBoardStyles = css`
     position: relative; isolation: isolate; overflow: hidden;
     min-inline-size: 0; display: flex; flex-direction: column; justify-content: center;
     border-radius: var(--tile-radius); padding: var(--tile-pad);
-    color: var(--rb-copy); background: color-mix(in srgb, #a58b79 18%, var(--rb-surface));
+    color: var(--rb-copy); background: var(--rb-surface);
     text-align: start; text-decoration: none; overflow-wrap: anywhere;
   }
   .tile :is(h2, h3, p) { margin: 0; }
   .tile h3 { color: var(--rb-heading); font-size: clamp(1.1rem, 1.65cqi, 1.65rem); line-height: 1.4; }
   .photo-img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; object-fit: cover; }
-  [data-slot="intro"] { gap: .6rem; }
+  [data-slot="intro"] {
+    --rb-heading: var(--board-intro-heading);
+    gap: .6rem; color: var(--board-intro-copy); background: var(--board-intro);
+  }
   .eyebrow { font-size: clamp(.8rem, 1.12cqi, 1.1rem); line-height: 1.5; }
   .eyebrow:lang(en) { letter-spacing: .14em; }
   [data-slot="feature"] { justify-content: flex-end; padding: 0; }
@@ -27,17 +30,18 @@ export const inspirationBoardStyles = css`
   }
   [data-slot="story"] {
     flex-direction: row; align-items: center; justify-content: flex-start; gap: clamp(.65rem, 1.5cqi, 1.5rem);
-    background: color-mix(in srgb, #b09c77 18%, var(--rb-surface));
+    --rb-heading: var(--board-story-heading);
+    background: var(--board-story);
   }
   .thumb {
     flex: none; inline-size: min(36%, 8rem); aspect-ratio: 1; object-fit: cover;
     border-radius: 32%; display: block;
   }
   .story-copy { display: grid; gap: .55rem; min-inline-size: 0; }
-  .story-link { display: inline-flex; align-items: center; gap: .4em; color: var(--rb-link); }
+  .story-link { display: inline-flex; align-items: center; gap: .4em; color: var(--board-story-link); }
   [data-slot="offer"] {
     justify-content: flex-end; gap: .6rem;
-    background: linear-gradient(145deg, #4c4046, #30292c); color: #fff;
+    background: var(--board-offer); color: var(--board-offer-ink);
   }
   .offer-value { font-size: clamp(2.1rem, 3.4cqi, 3.75rem); font-weight: 750; line-height: 1.15; }
   .offer-caption { font-size: clamp(.95rem, 1.2cqi, 1.2rem); line-height: 1.55; }
@@ -60,8 +64,10 @@ export const inspirationBoardStyles = css`
       --tile-pad: clamp(.7rem, 3.8cqi, 2rem);
       grid-auto-flow: column; grid-auto-columns: 100%;
       overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline mandatory;
-      scrollbar-width: thin;
+      scrollbar-width: none;
     }
+    .board::-webkit-scrollbar { display: none; }
+    .board:has(> .panel + .panel) { grid-auto-columns: calc(100% - var(--tile-gap) - 1rem); }
     .panel { min-inline-size: 0; gap: var(--tile-gap); scroll-snap-align: start; }
     .panel[data-complete] {
       display: grid;

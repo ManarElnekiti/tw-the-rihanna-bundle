@@ -1,5 +1,6 @@
+import { designTokens, hex, onColor, parseColor, readable, type RGB, type SectionDesign } from '../../shared/section-design';
 import {
-  collectionDestination, collectionImage, translated, type ActionSettings, type Language, type Translation,
+  collectionDestination, collectionImage, selected, translated, type ActionSettings, type Language, type Translation,
 } from '../../shared/settings';
 
 type GallerySlot = 'photo-1' | 'photo-2' | 'photo-3';
@@ -8,6 +9,7 @@ type TextField = 'eyebrow' | 'title' | 'feature_title' | 'story_title' | 'story_
 type ImageField = 'feature_image' | 'story_image' | 'photo_1' | 'photo_2' | 'photo_3';
 
 export type BoardSettings = ActionSettings & Partial<Record<TextField, Translation>>
+  & Partial<Record<'intro_background' | 'story_background' | 'offer_background', string | null>>
   & Partial<Record<ImageField | LinkField | `${LinkField}__type`, unknown>>;
 
 export interface BoardTile {
@@ -19,6 +21,40 @@ export interface BoardTile {
   linkLabel?: string;
   value?: string;
   caption?: string;
+}
+
+export function boardPalette(host: HTMLElement, dark: boolean, config?: BoardSettings & SectionDesign) {
+  const theme = designTokens(host, dark, config);
+  const custom = selected(config?.section_color_mode) === 'custom' ? config : undefined;
+  // designTokens always returns opaque hex colors for the surface and ink tokens.
+  const surface = parseColor(theme['--rb-surface'])!;
+  const primary = theme['--rb-button'];
+  // A primary matching the section surface needs the theme's contrasting shade to produce distinct cards.
+  const accent = parseColor(dark || primary === theme['--rb-surface'] ? theme['--rb-accent'] : primary)!;
+  const heading = parseColor(custom?.section_heading_color) ?? parseColor(theme['--rb-heading'])!;
+  const copy = parseColor(custom?.section_text_color) ?? parseColor(theme['--rb-copy'])!;
+  const link = parseColor(custom?.section_link_color) ?? parseColor(theme['--rb-link'])!;
+  const background = (setting: string | null | undefined, grade: number, darkWeight: number): RGB => {
+    const picked = parseColor(setting);
+    if (picked && !dark) return picked;
+    const color = picked ?? accent;
+    const weight = picked ? darkWeight : grade;
+    return surface.map((channel, i) => Math.round(channel + (color[i] - channel) * weight)) as RGB;
+  };
+  const intro = background(custom?.intro_background, .14, .38);
+  const story = background(custom?.story_background, .07, .38);
+  const offer = background(custom?.offer_background, dark ? .68 : 1, .68);
+  return {
+    ...theme,
+    '--board-intro': hex(intro),
+    '--board-intro-heading': hex(readable(heading, intro)),
+    '--board-intro-copy': hex(readable(copy, intro)),
+    '--board-story': hex(story),
+    '--board-story-heading': hex(readable(heading, story)),
+    '--board-story-link': hex(readable(link, story)),
+    '--board-offer': hex(offer),
+    '--board-offer-ink': hex(onColor(offer, parseColor(theme['--rb-on-button']))),
+  };
 }
 
 export function readBoardTiles(config: BoardSettings | undefined, lang: Language, base: string, failedImages?: ReadonlySet<string>) {

@@ -2,12 +2,12 @@ import { html, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
-import { readBoardTiles, type BoardSettings, type BoardTile } from './settings';
+import { boardPalette, readBoardTiles, type BoardSettings, type BoardTile } from './settings';
 import { inspirationBoardStyles } from './styles';
 
 const labels = {
-  ar: { section: 'لوحة الإلهام', tiles: 'بطاقات لوحة الإلهام', gallery: 'العنوان والصور', editorial: 'القصة والعرض' },
-  en: { section: 'Inspiration Board', tiles: 'Inspiration board cards', gallery: 'Headline and photos', editorial: 'Feature, story and offer' },
+  ar: { section: 'شبكة الصور والعروض', tiles: 'بطاقات الصور والعروض', gallery: 'العنوان والصور', editorial: 'القصة والعرض' },
+  en: { section: 'Photo & Offer Grid', tiles: 'Photos and offers', gallery: 'Headline and photos', editorial: 'Feature, story and offer' },
 };
 
 export default class InspirationBoard extends RihannaSection<BoardSettings> {
@@ -72,6 +72,8 @@ export default class InspirationBoard extends RihannaSection<BoardSettings> {
       role="group" aria-label=${words.tiles} tabindex=${gallery.length && editorial.length ? '0' : nothing}>
       ${this.renderPanel('gallery', gallery)}
       ${this.renderPanel('editorial', editorial)}
-    </div>`, tiles.find(tile => tile.slot === 'intro')?.title || words.section, { fullWidth: true });
+    </div>`, tiles.find(tile => tile.slot === 'intro')?.title || words.section, {
+      fullWidth: true, palette: boardPalette(this, this.dark, this.config),
+    });
   }
 }

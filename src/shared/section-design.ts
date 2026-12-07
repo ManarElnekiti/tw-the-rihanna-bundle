@@ -18,13 +18,13 @@ export interface SectionColorDefaults {
   iconColor?: string;
 }
 
-type RGB = [number, number, number];
-const hex = (rgb: RGB) => '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
+export type RGB = [number, number, number];
+export const hex = (rgb: RGB) => '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
 const charcoal: RGB = [35, 36, 42];
 export const darkPageBackground = hex(charcoal);
 const colorContexts = new WeakMap<Document, CanvasRenderingContext2D>();
 
-function parseColor(input?: string | null): RGB | undefined {
+export function parseColor(input?: string | null): RGB | undefined {
   if (typeof input !== 'string') return;
   const value = input.trim();
   const match = /^#([a-f\d]{3}|[a-f\d]{6})$/i.exec(value);
@@ -76,7 +76,7 @@ function contrast(a: RGB, b: RGB) {
   return Math.max(x, y) / Math.min(x, y);
 }
 
-function readable(color: RGB, surface: RGB, minimumContrast = 4.5) {
+export function readable(color: RGB, surface: RGB, minimumContrast = 4.5) {
   if (contrast(color, surface) >= minimumContrast) return color;
   const target = luminance(surface) > 0.179 ? 0 : 255;
   for (let step = 1; step <= 10; step++) {
@@ -84,6 +84,12 @@ function readable(color: RGB, surface: RGB, minimumContrast = 4.5) {
     if (contrast(mixed, surface) >= minimumContrast) return mixed;
   }
   return [target, target, target] as RGB;
+}
+
+export function onColor(surface: RGB, preferred?: RGB) {
+  if (preferred && contrast(preferred, surface) >= 4.5) return preferred;
+  const black: RGB = [0, 0, 0], white: RGB = [255, 255, 255];
+  return contrast(white, surface) >= contrast(black, surface) ? white : black;
 }
 
 export function designTokens(host: HTMLElement, dark: boolean, section?: SectionDesign, defaults?: SectionColorDefaults) {
@@ -107,9 +113,7 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   };
   const secondary = hostColor('--color-secondary') ?? primary;
   const button = customButton ?? primary;
-  const black: RGB = [0, 0, 0], white: RGB = [255, 255, 255];
   const reverse = customButton ? undefined : hostColor('--color-primary-reverse');
-  const onButton = reverse && contrast(reverse, button) >= 4.5 ? reverse : contrast(white, button) >= contrast(black, button) ? white : black;
   return {
     '--rb-surface': hex(surface),
     '--rb-panel-border': `color-mix(in srgb, ${hex(readable(borderAccent, surface))} 18%, var(--rb-surface))`,
@@ -121,7 +125,7 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
     '--rb-link': foreground(custom?.section_link_color, hostColor('--color-link') ?? secondary),
     '--rb-icon': foreground(custom?.section_icon_color, parseColor(defaults?.iconColor) ?? secondary),
     '--rb-button': hex(button),
-    '--rb-on-button': hex(onButton),
+    '--rb-on-button': hex(onColor(button, reverse)),
     '--rb-outline': hex(readable(button, surface)),
   };
 }

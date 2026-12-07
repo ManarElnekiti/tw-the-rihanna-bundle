@@ -7,16 +7,34 @@ import { installTemplateSaveCompatibility } from '../preview/template-save.js';
 
 const base = 'https://merchant.example/';
 const name = 'rihanna-inspiration-board';
-let definition, readBoardTiles, server;
+let definition, readBoardTiles, boardPalette, server;
 
 before(async () => {
   const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
   definition = manifest.components.find(component => component.name === name);
   server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, ws: false, hmr: false, watch: null } });
-  ({ readBoardTiles } = await server.ssrLoadModule('/src/components/rihanna-inspiration-board/settings.ts'));
+  ({ readBoardTiles, boardPalette } = await server.ssrLoadModule('/src/components/rihanna-inspiration-board/settings.ts'));
 });
 after(() => server?.close());
+
+test('a pale store primary keeps its original offer hue and uses dark offer text', () => {
+  const store = { '--color-primary': '#ccffec' };
+  const host = { ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: key => store[key] ?? '' }) } } };
+  const automatic = boardPalette(host, false, { section_color_mode: 'auto', offer_background: '#660066' });
+  assert.equal(automatic['--board-offer'], '#ccffec');
+  assert.equal(automatic['--board-offer-ink'], '#000000');
+  const custom = { section_color_mode: 'custom', intro_background: '#101316', section_heading_color: '#ffffff' };
+  const palette = boardPalette(host, false, custom);
+  assert.equal(palette['--board-intro-heading'], '#ffffff');
+  assert.equal(palette['--board-story'], automatic['--board-story']);
+  assert.notEqual(boardPalette(host, true, custom)['--board-intro'], palette['--board-intro']);
+  store['--color-primary'] = '#ffffff';
+  const monochrome = boardPalette(host, false);
+  assert.equal(new Set(['--rb-surface', '--board-intro', '--board-story', '--board-offer']
+    .map(key => monochrome[key])).size, 4);
+  assert.equal(boardPalette(host, false, { section_color_mode: 'custom', offer_background: '#fff' })['--board-offer'], '#ffffff');
+});
 
 test('the seven board tiles localize their content and keep the same reading order', () => {
   const config = {
@@ -39,7 +57,7 @@ test('the seven board tiles localize their content and keep the same reading ord
 });
 
 test('incomplete or failed media leaves only tiles with usable content', () => {
-  assert.equal(definition.title, 'لوحة الإلهام');
+  assert.equal(definition.title, 'شبكة الصور والعروض');
   const defaults = Object.fromEntries(definition.fields.map(field => [field.id, field.value]));
   assert.deepEqual(readBoardTiles(defaults, 'ar', base), []);
   const tiles = readBoardTiles({
@@ -60,12 +78,20 @@ test('incomplete or failed media leaves only tiles with usable content', () => {
   assert.ok(!story.href);
 });
 
-test('native board link pickers save and reopen with their distinct sources, uploads and translations', async t => {
+test('board settings retain link sources, uploads, translations and independent tile backgrounds', async t => {
+  const backgrounds = { intro_background: '#cef6ec', story_background: '#e8c9ef', offer_background: '#294454' };
+  for (const id of Object.keys(backgrounds)) {
+    const field = definition.fields.find(field => field.id === id);
+    assert.equal(field.format, 'color');
+    assert.equal(field.value, null);
+    assert.equal(field.class, 'rb-inspiration-board-custom-color');
+  }
   const data = {
     feature_title: 'Morning', feature_image: [{ url: '/brush.webp', alt: 'Brush' }],
     feature_url: [{ value: 41, label: 'Brush' }], feature_url__type: [{ value: 'products' }],
     story_title: { ar: 'القصة', en: 'The story' }, story_url: '/our-story', story_url__type: [{ value: 'custom' }],
     offer_value: '15%', offer_url: [{ value: 52, label: 'Membership' }], offer_url__type: [{ value: 'pages' }],
+    section_color_mode: [{ value: 'custom' }], ...backgrounds,
   };
   const dataKey = 'form-builder::data_' + name;
   const records = new Map([[dataKey, JSON.stringify(data)]]);
@@ -92,6 +118,8 @@ test('native board link pickers save and reopen with their distinct sources, upl
   assert.deepEqual(reopened.story_title, data.story_title);
   for (const id of ['feature_url', 'story_url', 'offer_url']) assert.deepEqual(reopened[id], data[id]);
   for (const config of [values, reopened]) {
+    assert.equal(config.section_color_mode, 'custom');
+    for (const [id, color] of Object.entries(backgrounds)) assert.equal(config[id], color);
     assert.deepEqual(readBoardTiles(config, 'en', base).map(tile => tile.href),
       [base + 'redirect/products/41', base + 'our-story', base + 'redirect/pages/52']);
   }

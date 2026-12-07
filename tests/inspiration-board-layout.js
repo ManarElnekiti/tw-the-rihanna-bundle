@@ -43,8 +43,9 @@ export async function checkInspirationBoard() {
       checkMosaics(board, rtl);
       if (host.clientWidth < 768) {
         const bounds = board.getBoundingClientRect();
-        if (board.scrollWidth <= board.clientWidth || bounds.width > host.clientWidth + 1) {
-          throw new Error('The mobile board should scroll inside its own viewport');
+        if (board.scrollWidth <= board.clientWidth || bounds.width > host.clientWidth + 1 ||
+            getComputedStyle(board).scrollbarWidth !== 'none') {
+          throw new Error('The mobile board should scroll inside its own viewport with the scrollbar hidden');
         }
         board.focus({ preventScroll: true });
         if (root.activeElement !== board || !board.getAttribute('aria-label')) {
@@ -52,14 +53,19 @@ export async function checkInspirationBoard() {
         }
         const checkPage = panel => {
           const page = panel.getBoundingClientRect();
-          if (!close(page.left, bounds.left) || !close(page.right, bounds.right) ||
+          const first = panel === gallery;
+          const edge = first === rtl ? 'right' : 'left';
+          const other = (first ? editorial : gallery).getBoundingClientRect();
+          const visible = Math.min(bounds.right, other.right) - Math.max(bounds.left, other.left);
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          if (!close(page[edge], bounds[edge]) || !close(visible, rem) ||
               getComputedStyle(panel).scrollSnapAlign !== 'start' ||
               ![...panel.children].every(tile => {
                 const box = tile.getBoundingClientRect();
                 return box.left >= page.left - 1 && box.right <= page.right + 1 &&
                   box.top >= page.top - 1 && box.bottom <= page.bottom + 1;
               })) {
-            throw new Error('Expected the entire ' + panel.dataset.panel + ' mosaic to fit at its snap position');
+            throw new Error('Expected a complete ' + panel.dataset.panel + ' mosaic with a small glimpse of its neighbor');
           }
         };
         checkPage(gallery);
@@ -81,7 +87,8 @@ export async function checkInspirationBoard() {
       const single = root.querySelector('.board');
       if (root.querySelector('a, .story-link, [data-complete]') || single?.children.length !== 1 ||
           !single.querySelector('[data-panel="editorial"] [data-slot="story"]:only-child') ||
-          single.scrollWidth > single.clientWidth + 1) {
+          single.scrollWidth > single.clientWidth + 1 || (host.clientWidth < 768 &&
+            !close(single.firstElementChild.getBoundingClientRect().width, single.clientWidth))) {
         throw new Error('A single story should have no empty page, horizontal overflow or invalid link');
       }
     } finally {
