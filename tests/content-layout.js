@@ -59,11 +59,12 @@ async function checkCollectionHotspots() {
   let releaseCream, creamRequested = false;
   const cream = new Promise(resolve => { releaseCream = resolve; });
   const serum = { id: 32, name: 'Rose serum', price: 29, currency: 'SAR', url: '/serum/p32' };
+  let serumData = serum;
   sdk.product = { async getDetails(id) {
     if (Number(id) === 100) return { data: { id: 100, name: 'Gift set', price: 59, currency: 'SAR',
       is_on_sale: true, sale_price: 59, regular_price: 80, url: '/collection/p100' } };
     if (Number(id) === 101) return { data: { id: 101, name: 'Regular set', price: 80, currency: 'SAR', url: '/collection/p101' } };
-    if (Number(id) === 32) return { data: serum };
+    if (Number(id) === 32) return { data: serumData };
     creamRequested = true;
     return cream;
   } };
@@ -176,6 +177,24 @@ async function checkCollectionHotspots() {
     if (root.querySelector('.product-card') || root.activeElement !== first) {
       throw new Error('Closing the card should restore focus to its dot');
     }
+    const enRoot = en.shadowRoot;
+    const serumDot = enRoot.querySelectorAll('.dot')[1];
+    for (const unavailable of [{ ...serum, status: 'hidden' }, null]) {
+      serumData = unavailable;
+      serumDot.click();
+      await waitFor(() => enRoot.querySelector('.card-content[aria-busy="false"]'),
+        'The card should finish checking an unavailable product');
+      const card = enRoot.querySelector('.product-card');
+      if (!card.textContent.includes('Product details are currently unavailable.') || card.querySelector('a')) {
+        throw new Error('A hidden or missing product should show its unavailable message without a product link');
+      }
+      card.querySelector('.close').click();
+      await en.updateComplete;
+    }
+    serumData = serum;
+    serumDot.click();
+    await waitFor(() => enRoot.querySelector('.product-link')?.pathname === serum.url,
+      'Reopening the hotspot after the product becomes available should restore its catalogue link');
     en.config = { ...config, action_url: '/set/p101' };
     await waitFor(() => en.shadowRoot.querySelector('.collection-title')?.textContent === 'Regular set',
       'Changing the collection should load its current price');

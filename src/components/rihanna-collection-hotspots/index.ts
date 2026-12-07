@@ -3,7 +3,7 @@ import { keyed } from 'lit/directives/keyed.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
-import { actionUrl, collectionImage, type Language } from '../../shared/settings';
+import { collectionImage, type Language } from '../../shared/settings';
 import { positionImagePoints } from './image';
 import { positionProductCard } from './position';
 import { loadHotspotProduct, splitRiyalPrice, type HotspotProduct } from './product';
@@ -217,7 +217,6 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     const point = selected && points[selected.index];
     const details = selected?.product;
     const productLabel = (index: number) => points[index].title || words.product + ' ' + (index + 1).toLocaleString(lang);
-    const href = details?.url || (point?.productId && !selected?.loading ? actionUrl('redirect/products/' + point.productId, base) : '');
 
     return this.frame(html`<div class="collection">
       <figure class="photo" @pointerleave=${this.leavePhoto} @keydown=${(event: KeyboardEvent) => {
@@ -244,8 +243,9 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
           <div class="card-content" aria-live="polite" aria-atomic="true" aria-busy=${selected.loading}>
             <h3 class="product-name" id="product-name">${details?.name || productLabel(selected.index)}</h3>
             ${details?.price ? html`<p class="price"><bdi>${details.price}</bdi></p>` : nothing}
-            ${details ? nothing : html`<p>${selected.loading ? words.loading : words.unavailable}</p>`}
-            ${href ? html`<a class="product-link" href=${href}>${words.view}<span aria-hidden="true">${lang === 'ar' ? '←' : '→'}</span></a>` : nothing}
+            ${details
+              ? html`<a class="product-link" href=${details.url}>${words.view}<span aria-hidden="true">${lang === 'ar' ? '←' : '→'}</span></a>`
+              : html`<p>${selected.loading ? words.loading : words.unavailable}</p>`}
           </div>
           <button type="button" class="close" aria-label=${words.close} @click=${() => this.closeCard()}>×</button>
         </div>` : nothing}
