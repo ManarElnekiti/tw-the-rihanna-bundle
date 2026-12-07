@@ -29,7 +29,7 @@ export const heroStyles = css`
   .slide {
     grid-area: 1 / 1; min-inline-size: 0; position: relative; isolation: isolate;
     display: grid; align-items: center;
-    min-block-size: clamp(23rem, 44cqi, 42rem); overflow: clip;
+    min-block-size: var(--rb-banner-min-height); overflow: clip;
   }
   .slide[inert] { visibility: hidden; }
   [data-hero-carousel] [data-hero-viewport] { touch-action: pan-y pinch-zoom; }

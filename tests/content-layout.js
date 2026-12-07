@@ -45,10 +45,221 @@ export async function checkContentLayouts() {
   }
   await checkHeroLayout();
   await checkProductFeatures();
+  await checkCollectionHotspots();
   const { checkSectionEdges } = await import('./section-edges.js');
   await checkSectionEdges();
   const { checkTestimonials } = await import('./testimonials-layout.js');
   await checkTestimonials();
+}
+
+async function checkCollectionHotspots() {
+  const { default: CollectionHotspots } = await import('../src/components/rihanna-collection-hotspots/index.ts');
+  const { default: HeroBanner } = await import('../src/components/rihanna-hero-banner/index.ts');
+  const sdk = window.Salla;
+  const original = sdk.product;
+  let releaseCream, creamRequested = false;
+  const cream = new Promise(resolve => { releaseCream = resolve; });
+  const serum = { id: 32, name: 'Rose serum', price: 29, currency: 'SAR', url: '/serum/p32' };
+  const longSetName = 'Regular set with matching accessories '.repeat(40).trim();
+  let serumData = serum;
+  sdk.product = { async getDetails(id) {
+    if (Number(id) === 100) return { data: { id: 100, name: 'Gift set', price: 59, currency: 'SAR',
+      is_on_sale: true, sale_price: 59, regular_price: 80, url: '/collection/p100' } };
+    if (Number(id) === 101) return { data: { id: 101, name: longSetName, price: 80, currency: 'SAR', url: '/collection/p101' } };
+    if (Number(id) === 32) return { data: serumData };
+    creamRequested = true;
+    return cream;
+  } };
+  async function waitFor(predicate, failure) {
+    const deadline = performance.now() + 1500;
+    while (!predicate()) {
+      if (performance.now() >= deadline) throw new Error(failure);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+  }
+  const config = { image: { url: '/assets/previews/rihanna-page-end.webp', alt: 'Gift collection' },
+    action_label: 'Shop the set', action_url: '/set/p100?campaign=spring', points: [
+    { product: [{ value: 21, label: 'Moisturizing cream '.repeat(40) }], x: 35, y: 35 }, { product: 32, x: 65, y: 65 },
+  ] };
+  const hero = new HeroBanner();
+  hero.config = { width_mode: 'contained', content_layout: 'overlay', slides: [{ image: config.image, title: 'Offer' }] };
+  document.body.append(hero);
+  const hosts = ['ar', 'en'].map(lang => {
+    const host = new CollectionHotspots();
+    host.lang = lang;
+    host.config = config;
+    document.body.append(host);
+    return host;
+  });
+  const inside = (a, b) => a.left >= b.left - 1 && a.top >= b.top - 1 &&
+    a.right <= b.right + 1 && a.bottom <= b.bottom + 1;
+  try {
+    await Promise.all([hero.updateComplete, ...hosts.map(host => host.updateComplete)]);
+    const bannerHeight = hero.shadowRoot.querySelector('.hero').getBoundingClientRect().height;
+    const square = window.matchMedia('(width < 600px)').matches;
+    for (const host of hosts) {
+      const root = host.shadowRoot;
+      const dots = root.querySelectorAll('.dot');
+      const upload = root.querySelector('img');
+      await upload.decode();
+      await waitFor(() => root.querySelector('.discount'), 'The discounted collection should display its savings');
+      if (getComputedStyle(root.querySelector('.current-price')).color !== getComputedStyle(root.querySelector('.discount')).color) {
+        throw new Error('The discounted price should use the sale accent');
+      }
+      const sale = root.querySelector('.current-price').getBoundingClientRect();
+      const list = root.querySelector('.original-price').getBoundingClientRect();
+      const savings = root.querySelector('.discount').getBoundingClientRect();
+      if (sale.bottom > Math.min(list.top, savings.top) + 1 || Math.min(list.bottom, savings.bottom) <= Math.max(list.top, savings.top)) {
+        throw new Error('The original price and savings should share the row below the current price');
+      }
+      const image = upload.getBoundingClientRect();
+      const panel = root.querySelector('.collection-info').getBoundingClientRect();
+      const group = root.querySelector('.group-action a');
+      if (dots.length !== 2 || !image.width || upload.alt !== config.image.alt || root.querySelector('.product-card') ||
+          group?.getAttribute('href') !== new URL(config.action_url, document.baseURI).href) {
+        throw new Error('The collection should use the uploaded photo, two dots and the configured group link');
+      }
+      if (host.clientWidth >= 1024) {
+        const collection = root.querySelector('.collection').getBoundingClientRect();
+        if (Math.abs(collection.height - bannerHeight) > 2 || Math.abs(image.height - panel.height) > 1 ||
+            Math.abs(collection.height - image.height) > 2) {
+          throw new Error('The desktop collection and its photo should fill the height of the contained image banner');
+        }
+      } else if (Math.abs(image.height - (square ? image.width : image.width * 9 / 16)) > 1) {
+        throw new Error('Expected a square mobile photo and a 16:9 tablet photo');
+      }
+      if (host.clientWidth >= 768) {
+        const separate = host.lang === 'ar' ? image.right <= panel.left + 1 : panel.right <= image.left + 1;
+        if (!separate || Math.abs(image.width - (image.width + panel.width) * .65) > 1) {
+          throw new Error('Expected the photo to occupy 65% of the row beside the 35% collection panel');
+        }
+      } else if (panel.top < image.bottom - 1) {
+        throw new Error('The collection image should come first on mobile');
+      }
+      const label = document.createRange();
+      label.selectNodeContents(group);
+      const css = getComputedStyle(group);
+      const buttonWidth = label.getBoundingClientRect().width + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight) +
+        parseFloat(css.borderLeftWidth) + parseFloat(css.borderRightWidth);
+      if (Math.abs(group.getBoundingClientRect().width - buttonWidth) > 2) {
+        throw new Error('The group purchase button should fit its label and padding');
+      }
+      // This wide fixture can fill the landscape frame, but a square crop would cut off both points.
+      const fit = getComputedStyle(upload).objectFit;
+      if (fit !== (square ? 'contain' : 'cover')) throw new Error('Both marked products must stay visible');
+      const scale = square ? image.width / upload.naturalWidth : image.height / upload.naturalHeight;
+      dots.forEach((dot, index) => {
+        const { x, y } = config.points[index];
+        const expectedX = image.left + image.width / 2 + (x / 100 - .5) * upload.naturalWidth * scale;
+        const expectedY = image.top + image.height / 2 + (y / 100 - .5) * upload.naturalHeight * scale;
+        const bounds = dot.getBoundingClientRect();
+        if (Math.abs(bounds.left + bounds.width / 2 - expectedX) > 1 || Math.abs(bounds.top + bounds.height / 2 - expectedY) > 1) {
+          throw new Error('Each hotspot must stay on its marked product in both languages');
+        }
+      });
+    }
+    const [ar, en] = hosts;
+    const root = ar.shadowRoot;
+    const [first, second] = root.querySelectorAll('.dot');
+    first.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+    await ar.updateComplete;
+    if (root.querySelector('.product-card')) throw new Error('Touch hotspots should wait for a tap');
+    first.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    await waitFor(() => creamRequested, 'Hovering a dot should open the card and load its product');
+    await ar.updateComplete;
+    const loading = root.querySelector('.card-content[aria-busy="true"]');
+    if (!loading || getComputedStyle(loading).overflowY !== 'hidden' || loading.offsetWidth !== loading.clientWidth) {
+      throw new Error('A long picker label should not show a scrollbar while the hover card loads');
+    }
+    first.dispatchEvent(new MouseEvent('click', { detail: 1 }));
+    root.querySelector('.photo').dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    await ar.updateComplete;
+    if (first.ariaExpanded !== 'true') throw new Error('Clicking a hovered dot should keep its product open');
+    second.focus();
+    second.click();
+    await waitFor(() => root.querySelector('.product-name')?.textContent.trim() === serum.name,
+      'The newly selected product should open while the first lookup is pending');
+    releaseCream({ data: { id: 21, name: 'Cream', price: 10, currency: 'SAR', url: '/cream/p21' } });
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await ar.updateComplete;
+    const card = root.querySelector('.product-card');
+    if (card?.querySelector('.product-name')?.textContent.trim() !== serum.name ||
+        card.querySelector('.product-link')?.pathname !== serum.url || !card.querySelector('.price')?.textContent ||
+        first.ariaExpanded !== 'false' || second.ariaExpanded !== 'true' ||
+        en.shadowRoot.querySelector('.product-card')) {
+      throw new Error('Only the newly selected product may fill the active card in its own component');
+    }
+    if (!inside(card.getBoundingClientRect(), root.querySelector('.image-stage').getBoundingClientRect())) {
+      throw new Error('The open product card must fit inside the uploaded image frame');
+    }
+    card.querySelector('.close').focus();
+    card.querySelector('.close').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+    await ar.updateComplete;
+    if (root.querySelector('.product-card') || root.activeElement !== second || !root.querySelector('.group-action a')) {
+      throw new Error('Escape should dismiss the product, restore focus and preserve the group link');
+    }
+    first.click();
+    await ar.updateComplete;
+    root.querySelector('.close').click();
+    await ar.updateComplete;
+    if (root.querySelector('.product-card') || root.activeElement !== first) {
+      throw new Error('Closing the card should restore focus to its dot');
+    }
+    const enRoot = en.shadowRoot;
+    const serumDot = enRoot.querySelectorAll('.dot')[1];
+    for (const unavailable of [{ ...serum, status: 'hidden' }, null]) {
+      serumData = unavailable;
+      serumDot.click();
+      await waitFor(() => enRoot.querySelector('.card-content[aria-busy="false"]'),
+        'The card should finish checking an unavailable product');
+      const card = enRoot.querySelector('.product-card');
+      if (!card.textContent.includes('Product details are currently unavailable.') || card.querySelector('a')) {
+        throw new Error('A hidden or missing product should show its unavailable message without a product link');
+      }
+      card.querySelector('.close').click();
+      await en.updateComplete;
+    }
+    serumData = serum;
+    serumDot.click();
+    await waitFor(() => enRoot.querySelector('.product-link')?.pathname === serum.url,
+      'Reopening the hotspot after the product becomes available should restore its catalogue link');
+    en.config = { ...config, action_url: '/set/p101' };
+    await waitFor(() => enRoot.querySelector('.collection-title')?.textContent === longSetName,
+      'Changing the collection should load its current price');
+    if (en.shadowRoot.querySelector('.collection-prices').childElementCount !== 1) {
+      throw new Error('A regular-price collection should show only one price row');
+    }
+    if (getComputedStyle(enRoot.querySelector('.current-price')).color !== getComputedStyle(enRoot.querySelector('.collection-info')).color) {
+      throw new Error('Switching to a regular price should restore the collection text color');
+    }
+    if (en.clientWidth >= 1024) {
+      const image = enRoot.querySelector('img').getBoundingClientRect();
+      const panel = enRoot.querySelector('.collection-info').getBoundingClientRect();
+      if (panel.height <= bannerHeight || Math.abs(image.height - panel.height) > 1) {
+        throw new Error('Long collection details should grow the row and the photo together');
+      }
+    }
+    en.config = { image: config.image, points: config.points };
+    await en.updateComplete;
+    const standalonePhoto = enRoot.querySelector('img').getBoundingClientRect();
+    if (enRoot.querySelector('.collection-info') || Math.abs(standalonePhoto.height -
+        (square ? standalonePhoto.width : standalonePhoto.width * 9 / 16)) > 1) {
+      throw new Error('An image-only collection should keep its square or landscape photo proportions');
+    }
+    ar.config = { ...config, image: null };
+    await ar.updateComplete;
+    if (root.querySelector('section')) throw new Error('A missing collection photo must omit the section');
+    ar.config = config;
+    await ar.updateComplete;
+    root.querySelector('img').dispatchEvent(new Event('error'));
+    await ar.updateComplete;
+    if (root.querySelector('section')) throw new Error('A failed collection photo must omit the section');
+  } finally {
+    hero.remove();
+    if (original) sdk.product = original;
+    else delete sdk.product;
+    hosts.forEach(host => host.remove());
+  }
 }
 
 async function checkProductFeatures() {

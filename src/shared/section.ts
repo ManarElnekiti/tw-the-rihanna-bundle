@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing, type CSSResultGroup, type PropertyValue
 import { keyed } from 'lit/directives/keyed.js';
 import { storeHomeLabel, storeLogoLabel } from './translations';
 import { styleMap } from 'lit/directives/style-map.js';
-import { designTokens, type SectionDesign } from './section-design';
+import { designTokens, type SectionColorDefaults, type SectionDesign } from './section-design';
 import { DarkLandingCanvas } from './landing-canvas';
 import { selected, translated, actionUrl, logoUrl, webUrl, type ActionSettings, type Language, type LogoImage, type Store } from './settings';
 
@@ -112,12 +112,14 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     return link ? html`<a class="action" href=${link.href}>${link.label}</a>` : nothing;
   }
 
-  protected frame(content: unknown, label: string, options: { design?: SectionDesign; fullWidth?: boolean } = {}) {
+  protected frame(content: unknown, label: string, options: {
+    design?: SectionDesign; fullWidth?: boolean; colorDefaults?: SectionColorDefaults;
+  } = {}) {
     const { design = this.config, fullWidth = false } = options;
     return html`<section lang=${this.language} dir=${this.language === 'ar' ? 'rtl' : 'ltr'}
       aria-label=${label} data-mode=${this.dark ? 'dark' : 'light'} ?data-glass=${!fullWidth && selected(design?.surface) === 'glass'}
       ?data-outline=${selected(design?.section_button_style) === 'outlined'}
-      style=${styleMap(designTokens(this, this.dark, design))}>
+      style=${styleMap(designTokens(this, this.dark, design, options.colorDefaults))}>
       ${fullWidth ? content : html`<div class="inner">${content}</div>`}
     </section>`;
   }
@@ -125,7 +127,10 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   static styles: CSSResultGroup = css`
     :host { display: block; font: inherit; }
     *, *::before, *::after { box-sizing: border-box; }
-    section { color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(.875rem, 4%, 3rem); }
+    section {
+      --rb-banner-min-height: clamp(23rem, 44cqi, 42rem);
+      color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(.875rem, 4%, 3rem);
+    }
     .inner {
       padding-block: 1rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;

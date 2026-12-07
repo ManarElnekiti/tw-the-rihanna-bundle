@@ -13,6 +13,11 @@ export interface SectionDesign {
   section_button_style?: Choice;
 }
 
+export interface SectionColorDefaults {
+  lightBackground?: string;
+  iconColor?: string;
+}
+
 type RGB = [number, number, number];
 const hex = (rgb: RGB) => '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
 const charcoal: RGB = [35, 36, 42];
@@ -81,7 +86,7 @@ function readable(color: RGB, surface: RGB, minimumContrast = 4.5) {
   return [target, target, target] as RGB;
 }
 
-export function designTokens(host: HTMLElement, dark: boolean, section?: SectionDesign) {
+export function designTokens(host: HTMLElement, dark: boolean, section?: SectionDesign, defaults?: SectionColorDefaults) {
   const style = host.ownerDocument.defaultView?.getComputedStyle(host);
   const hostColor = (name: string) => {
     const value = style?.getPropertyValue(name).trim();
@@ -90,7 +95,7 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
   const custom = selected(section?.section_color_mode) === 'custom' ? section : undefined;
   const customButton = parseColor(custom?.section_button_color);
   const surface: RGB = dark ? charcoal : parseColor(custom?.section_light_background)
-    ?? hostColor('--color-background') ?? [255, 255, 255];
+    ?? parseColor(defaults?.lightBackground) ?? hostColor('--color-background') ?? [255, 255, 255];
   const storePrimary = hostColor('--color-primary');
   const defaultPrimary: RGB = dark ? [235, 229, 239] : [50, 43, 56];
   const primary = storePrimary ?? defaultPrimary;
@@ -114,7 +119,7 @@ export function designTokens(host: HTMLElement, dark: boolean, section?: Section
     // Longer passages get a lighter reading color than short labels on charcoal.
     '--rb-copy': foreground(custom?.section_text_color, dark ? [226, 225, 229] : [88, 89, 97], 11),
     '--rb-link': foreground(custom?.section_link_color, hostColor('--color-link') ?? secondary),
-    '--rb-icon': foreground(custom?.section_icon_color, secondary),
+    '--rb-icon': foreground(custom?.section_icon_color, parseColor(defaults?.iconColor) ?? secondary),
     '--rb-button': hex(button),
     '--rb-on-button': hex(onButton),
     '--rb-outline': hex(readable(button, surface)),

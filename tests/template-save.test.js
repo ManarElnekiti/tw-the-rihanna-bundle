@@ -4,7 +4,7 @@ import { installTemplateSaveCompatibility } from '../preview/template-save.js';
 
 test('a named template reopens with the chosen colors, outline style and hidden switch', async () => {
   const editor = { fetch: async (url, init) => JSON.parse(init.body) };
-  installTemplateSaveCompatibility(editor);
+  await installTemplateSaveCompatibility(editor);
   const option = value => ({ label: value, value });
   const dropdown = (id, initial, chosen) => ({
     id, format: 'dropdown-list', source: 'Manual', options: [option(initial), option(chosen)],
@@ -28,11 +28,48 @@ test('a named template reopens with the chosen colors, outline style and hidden 
 
 test('other editor requests pass through unchanged', async () => {
   const editor = { fetch: async (resource, init) => ({ resource, init }) };
-  installTemplateSaveCompatibility(editor);
+  await installTemplateSaveCompatibility(editor);
   const request = { method: 'POST', body: 'untouched' };
   assert.deepEqual(await editor.fetch('/__salla_demo/landing-template', request), {
     resource: '/__salla_demo/landing-template', init: request,
   });
+});
+
+test('an open editor upgrades a saved hotspot collection to the current product chooser', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { refreshEditorFields, updateEditorDefinitions } = await import('../preview/editor-fields.js');
+  const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
+  const current = manifest.components.find(component => component.name === 'rihanna-collection-hotspots');
+  const { name } = current;
+  const identity = { type: 'string', format: 'hidden', id: 'twilight-bundles-component-name', value: name };
+  const rows = [{ 'points.title': { ar: 'السيروم', en: 'Serum' }, 'points.x': 0, 'points.y': 87 }];
+  const oldPoints = { id: 'points', type: 'collection', fields: [
+    { id: 'points.title', type: 'string' }, { id: 'points.x', type: 'number' }, { id: 'points.y', type: 'number' },
+  ], value: [] };
+  const startup = [oldPoints, identity];
+  const key = 'form-builder::' + name, dataKey = 'form-builder::data_' + name;
+  const saved = { points: rows, [identity.id]: name };
+  const records = new Map([
+    [key, JSON.stringify([{ ...oldPoints, value: rows }, identity])], [dataKey, JSON.stringify(saved)],
+  ]);
+  const editor = {
+    customComponentsSchema: { [name]: JSON.stringify(startup) }, customComponentsRaw: { [name]: { fields: startup } },
+    localStorage: { getItem: id => records.get(id), setItem: (id, value) => records.set(id, value) },
+  };
+  assert.deepEqual([...updateEditorDefinitions(editor, [current])], [name]);
+  refreshEditorFields(editor);
+  const cached = JSON.parse(records.get(key));
+  const collection = fields => fields.find(field => field.id === 'points');
+  const picker = collection(current.fields).fields.find(field => field.id === 'points.product');
+  assert.ok(picker);
+  for (const fields of [editor.customComponentsRaw[name].fields, JSON.parse(editor.customComponentsSchema[name]), cached]) {
+    assert.deepEqual(collection(fields).fields.find(field => field.id === picker.id), picker);
+    assert.deepEqual(fields.filter(field => field.id === identity.id), [identity]);
+  }
+  assert.deepEqual(collection(cached).value, rows);
+  assert.deepEqual(JSON.parse(records.get(dataKey)), saved);
+  // Updating only template content can reload the manifest with identical field definitions.
+  assert.equal(updateEditorDefinitions(editor, [structuredClone(current)]).size, 0);
 });
 
 test('an old URL and saved merchant content survive an updated editor schema', async () => {
@@ -92,7 +129,7 @@ test('a named product link stores its picker selection and a portable storefront
     Salla: { url: { get: () => root } },
     document: { createElement: () => ({ set innerHTML(text) { this.value = text; } }) },
   };
-  installTemplateSaveCompatibility(editor);
+  await installTemplateSaveCompatibility(editor);
   const template = await editor.fetch('/__salla_demo/templates', {
     method: 'POST', body: JSON.stringify({ components: [{ name: 'start', fields: [{ id: 'action_url', format: 'variable-list' }] }] }),
   });
@@ -117,7 +154,7 @@ test('closing links retain independent destinations and bilingual labels across 
   const editor = { localStorage: storage, fetch: async (_, init) => JSON.parse(init.body),
     getComponentData: () => JSON.stringify({ link_1_url: root + 'redirect/pages/42', link_2_url: data.link_2_url }),
     Salla: { url: { get: () => root } }, document: { createElement: () => ({ set innerHTML(value) { this.value = value; } }) } };
-  installTemplateSaveCompatibility(editor);
+  await installTemplateSaveCompatibility(editor);
   const configured = fields.map(field => ({ ...field, value: data[field.id] ?? field.value }));
   const template = await editor.fetch('/__salla_demo/templates', { method: 'POST',
     body: JSON.stringify({ components: [{ name, fields: configured }] }) });

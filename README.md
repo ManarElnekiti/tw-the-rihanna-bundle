@@ -51,6 +51,26 @@ including the Page Start and Page End frames and the divider above the footer li
 | خطوات · `rihanna-process-steps` | Three to six numbered steps with bilingual titles, optional descriptions, an optional supporting image and one section button. |
 | مزايـــا المتجر · `rihanna-benefits` | Three to six store benefits, each with a title, optional description, detail link and image or icon. The four layouts share the same list. |
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
+| اكتشف المجموعة · `rihanna-collection-hotspots` | A landscape photo with up to six product hotspots beside the complete set’s catalogue details and purchase button. |
+
+In **اكتشف المجموعة**, upload the required collection photo. Under **نقاط الصورة**,
+choose a store product for each point. Coordinates are percentages from the photo’s physical left and top
+in both languages. An existing template keeps its photo and coordinates. Pick the corresponding product
+for each point that previously had a manually entered title.
+
+Hover over a dot with a mouse or select it with touch or a keyboard to open the product card inside
+the photo. The card shows the product’s name, available price, and link. Idle dots pulse gently
+when motion is enabled. Under **منتج المجموعة**, choose **منتج** and select the product that represents
+the complete set. Its name, rating and review count (when available), price, and purchase button appear
+beside the photo. For a sale, the current price appears on its own line, with the original price and
+savings together beneath it when the catalogue provides a comparable regular price.
+An existing custom purchase URL still works. The collection uses the same side spacing as the other bundle sections.
+The same upload uses a square frame below 600px and a 16:9 frame on tablets.
+On mobile, the photo appears above the details. In a desktop container (64rem or wider), the collection
+and hero banner share the same minimum height. The photo fills 65% of the card and the details occupy 35%.
+The desktop crop shifts as needed to keep marked products visible. If they cannot all fit, it shows the whole photo.
+The default light background is white, and the section colors
+include a background setting for the collection information panel.
 
 In **حكايتنا في أرقام**, enter your own figures under **الأرقام والمؤشرات**. The two story layouts can
 include a button. The image layout accepts a main photo and an optional overlapping photo.
