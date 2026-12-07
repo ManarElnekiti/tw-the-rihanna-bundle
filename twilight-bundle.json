@@ -3903,7 +3903,7 @@
           "format": "image",
           "icon": "sicon-image",
           "label": "صورة المجموعة",
-          "description": "ارفع صورة أفقية للمجموعة.",
+          "description": "ارفع صورة أفقية للمجموعة. المقاس الموصى به \u20661920 × 1600\u2069 بكسل.",
           "required": true,
           "value": null
         },
