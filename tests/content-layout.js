@@ -54,16 +54,18 @@ export async function checkContentLayouts() {
 
 async function checkCollectionHotspots() {
   const { default: CollectionHotspots } = await import('../src/components/rihanna-collection-hotspots/index.ts');
+  const { default: HeroBanner } = await import('../src/components/rihanna-hero-banner/index.ts');
   const sdk = window.Salla;
   const original = sdk.product;
   let releaseCream, creamRequested = false;
   const cream = new Promise(resolve => { releaseCream = resolve; });
   const serum = { id: 32, name: 'Rose serum', price: 29, currency: 'SAR', url: '/serum/p32' };
+  const longSetName = 'Regular set with matching accessories '.repeat(40).trim();
   let serumData = serum;
   sdk.product = { async getDetails(id) {
     if (Number(id) === 100) return { data: { id: 100, name: 'Gift set', price: 59, currency: 'SAR',
       is_on_sale: true, sale_price: 59, regular_price: 80, url: '/collection/p100' } };
-    if (Number(id) === 101) return { data: { id: 101, name: 'Regular set', price: 80, currency: 'SAR', url: '/collection/p101' } };
+    if (Number(id) === 101) return { data: { id: 101, name: longSetName, price: 80, currency: 'SAR', url: '/collection/p101' } };
     if (Number(id) === 32) return { data: serumData };
     creamRequested = true;
     return cream;
@@ -77,8 +79,11 @@ async function checkCollectionHotspots() {
   }
   const config = { image: { url: '/assets/previews/rihanna-page-end.webp', alt: 'Gift collection' },
     action_label: 'Shop the set', action_url: '/set/p100?campaign=spring', points: [
-    { product: [{ value: 21, label: 'Moisturizing cream '.repeat(40) }], x: 32, y: 35 }, { product: 32, x: 68, y: 65 },
+    { product: [{ value: 21, label: 'Moisturizing cream '.repeat(40) }], x: 35, y: 35 }, { product: 32, x: 65, y: 65 },
   ] };
+  const hero = new HeroBanner();
+  hero.config = { width_mode: 'contained', content_layout: 'overlay', slides: [{ image: config.image, title: 'Offer' }] };
+  document.body.append(hero);
   const hosts = ['ar', 'en'].map(lang => {
     const host = new CollectionHotspots();
     host.lang = lang;
@@ -89,7 +94,9 @@ async function checkCollectionHotspots() {
   const inside = (a, b) => a.left >= b.left - 1 && a.top >= b.top - 1 &&
     a.right <= b.right + 1 && a.bottom <= b.bottom + 1;
   try {
-    await Promise.all(hosts.map(host => host.updateComplete));
+    await Promise.all([hero.updateComplete, ...hosts.map(host => host.updateComplete)]);
+    const bannerHeight = hero.shadowRoot.querySelector('.hero').getBoundingClientRect().height;
+    const square = window.matchMedia('(width < 600px)').matches;
     for (const host of hosts) {
       const root = host.shadowRoot;
       const dots = root.querySelectorAll('.dot');
@@ -109,10 +116,14 @@ async function checkCollectionHotspots() {
           group?.getAttribute('href') !== new URL(config.action_url, document.baseURI).href) {
         throw new Error('The collection should use the uploaded photo, two dots and the configured group link');
       }
-      const square = window.matchMedia('(width < 600px)').matches;
-      const expectedHeight = square ? image.width : image.width * 9 / 16;
-      if (Math.abs(image.height - expectedHeight) > 1) {
-        throw new Error('Expected a square mobile photo and a 16:9 photo on tablet and desktop');
+      if (host.clientWidth >= 1024) {
+        const collection = root.querySelector('.collection').getBoundingClientRect();
+        if (Math.abs(collection.height - bannerHeight) > 2 || Math.abs(image.height - panel.height) > 1 ||
+            Math.abs(collection.height - image.height) > 2) {
+          throw new Error('The desktop collection and its photo should fill the height of the contained image banner');
+        }
+      } else if (Math.abs(image.height - (square ? image.width : image.width * 9 / 16)) > 1) {
+        throw new Error('Expected a square mobile photo and a 16:9 tablet photo');
       }
       if (host.clientWidth >= 768) {
         const separate = host.lang === 'ar' ? image.right <= panel.left + 1 : panel.right <= image.left + 1;
@@ -210,10 +221,24 @@ async function checkCollectionHotspots() {
     await waitFor(() => enRoot.querySelector('.product-link')?.pathname === serum.url,
       'Reopening the hotspot after the product becomes available should restore its catalogue link');
     en.config = { ...config, action_url: '/set/p101' };
-    await waitFor(() => en.shadowRoot.querySelector('.collection-title')?.textContent === 'Regular set',
+    await waitFor(() => enRoot.querySelector('.collection-title')?.textContent === longSetName,
       'Changing the collection should load its current price');
     if (en.shadowRoot.querySelector('.collection-prices').childElementCount !== 1) {
       throw new Error('A regular-price collection should show only one price row');
+    }
+    if (en.clientWidth >= 1024) {
+      const image = enRoot.querySelector('img').getBoundingClientRect();
+      const panel = enRoot.querySelector('.collection-info').getBoundingClientRect();
+      if (panel.height <= bannerHeight || Math.abs(image.height - panel.height) > 1) {
+        throw new Error('Long collection details should grow the row and the photo together');
+      }
+    }
+    en.config = { image: config.image, points: config.points };
+    await en.updateComplete;
+    const standalonePhoto = enRoot.querySelector('img').getBoundingClientRect();
+    if (enRoot.querySelector('.collection-info') || Math.abs(standalonePhoto.height -
+        (square ? standalonePhoto.width : standalonePhoto.width * 9 / 16)) > 1) {
+      throw new Error('An image-only collection should keep its square or landscape photo proportions');
     }
     ar.config = { ...config, image: null };
     await ar.updateComplete;
@@ -224,6 +249,7 @@ async function checkCollectionHotspots() {
     await ar.updateComplete;
     if (root.querySelector('section')) throw new Error('A failed collection photo must omit the section');
   } finally {
+    hero.remove();
     if (original) sdk.product = original;
     else delete sdk.product;
     hosts.forEach(host => host.remove());

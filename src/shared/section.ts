@@ -127,7 +127,10 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   static styles: CSSResultGroup = css`
     :host { display: block; font: inherit; }
     *, *::before, *::after { box-sizing: border-box; }
-    section { color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(.875rem, 4%, 3rem); }
+    section {
+      --rb-banner-min-height: clamp(23rem, 44cqi, 42rem);
+      color: var(--rb-copy); background: var(--rb-surface); padding-inline: clamp(.875rem, 4%, 3rem);
+    }
     .inner {
       padding-block: 1rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.25rem;

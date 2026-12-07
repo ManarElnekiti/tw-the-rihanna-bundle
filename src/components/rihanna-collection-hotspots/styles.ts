@@ -72,7 +72,8 @@ export const collectionHotspotStyles = css`
   }
   .image-stage img {
     display: block; inline-size: 100%; block-size: 100%;
-    object-fit: var(--hotspot-fit, cover); object-position: center;
+    object-fit: var(--hotspot-fit, cover);
+    object-position: var(--hotspot-position-x, 50%) var(--hotspot-position-y, 50%);
   }
   .dot {
     --dot-size: 1.25rem; --hit-radius: 22px;
@@ -166,6 +167,14 @@ export const collectionHotspotStyles = css`
     .product-card[data-side='left']::before { left: 100%; top: var(--pointer-y); border-width: 1px 1px 0 0; }
     .product-card[data-side='below']::before { top: 0; left: var(--pointer-x); border-width: 1px 0 0 1px; }
     .product-card[data-side='above']::before { top: 100%; left: var(--pointer-x); border-width: 0 1px 1px 0; }
+  }
+  @container (min-width: 64rem) {
+    .collection:has(> .collection-info) { min-block-size: var(--rb-banner-min-height); }
+    .photo:has(+ .collection-info) { align-self: stretch; }
+    .photo:has(+ .collection-info) .image-stage {
+      --hotspot-reframe: 1;
+      position: absolute; inset: 0; aspect-ratio: auto;
+    }
   }
   @media (forced-colors: active) {
     .stars { forced-color-adjust: none; color: GrayText; }

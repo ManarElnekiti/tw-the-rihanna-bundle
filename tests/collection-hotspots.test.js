@@ -249,22 +249,30 @@ test('hidden or mismatched products, unusable destinations and failed lookups su
   assert.equal(await loadHotspotProduct(52, 'ar', 'https://shop.example/'), undefined);
 });
 
+function photoElement(values = {}) {
+  return { offsetWidth: 44, style: {
+    getPropertyValue: key => values[key] || '', setProperty: (key, value) => { values[key] = value; },
+  } };
+}
+
+function imageStage(image, bounds, dots) {
+  return { ...photoElement(), querySelector: () => image, querySelectorAll: () => dots, getBoundingClientRect: () => bounds,
+    ownerDocument: { defaultView: { getComputedStyle: element => element.style } } };
+}
+
 test('rectangular photos keep dots aligned through a crop, image replacement and resize', async () => {
   const { positionImagePoints } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/image.ts');
-  const element = (values = {}) => ({ style: {
-    getPropertyValue: key => values[key] || '', setProperty: (key, value) => { values[key] = value; },
-  } });
   const image = { naturalWidth: 1200, naturalHeight: 400 };
   const bounds = { width: 400, height: 200 };
-  const dots = [element({ '--x': '20%', '--y': '25%' })];
-  const stage = { ...element(), querySelector: () => image, querySelectorAll: () => dots, getBoundingClientRect: () => bounds };
+  const dots = [photoElement({ '--x': '20%', '--y': '25%' })];
+  const stage = imageStage(image, bounds, dots);
   const projection = () => {
     positionImagePoints(stage);
     return [stage.style.getPropertyValue('--hotspot-fit'), ...dots.map(({ style }) =>
       ['--display-x', '--display-y'].map(key => Math.round(parseFloat(style.getPropertyValue(key)) * 100) / 100))];
   };
   assert.deepEqual(projection(), ['cover', [5, 25]]);
-  dots.push(element({ '--x': '0%', '--y': '100%' }));
+  dots.push(photoElement({ '--x': '0%', '--y': '100%' }));
   assert.deepEqual(projection(), ['contain', [20, 33.33], [0, 83.33]]);
   image.naturalWidth = 0;
   assert.deepEqual(projection(), ['cover', [20, 25], [0, 100]]);
@@ -273,4 +281,43 @@ test('rectangular photos keep dots aligned through a crop, image replacement and
   bounds.width = 100;
   assert.deepEqual(projection(), ['cover', [20, 25], [0, 100]]);
   assert.equal(dots[0].style.getPropertyValue('--x'), '20%');
+});
+
+test('the tall desktop frame shifts a cover crop just enough for its outer product, or fits the whole photo', async () => {
+  const { positionImagePoints } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/image.ts');
+  const image = { naturalWidth: 1600, naturalHeight: 900 };
+  const bounds = { width: 800, height: 600 };
+  const dots = [10, 53, 75, 80].map(x => photoElement({ '--x': x + '%', '--y': '50%' }));
+  const stage = imageStage(image, bounds, dots);
+  const percent = (element, key) => parseFloat(element.style.getPropertyValue(key));
+  stage.style.setProperty('--hotspot-reframe', '1');
+  positionImagePoints(stage);
+  assert.equal(stage.style.getPropertyValue('--hotspot-fit'), 'cover');
+  // 800px of a 1066.67px-wide bitmap are visible. Leave half of the 44px hit target on either side.
+  assert.ok(Math.abs(percent(stage, '--hotspot-position-x') - 31.75) < .01);
+  assert.equal(percent(stage, '--hotspot-position-y'), 50);
+  assert.ok(Math.abs(percent(dots[0], '--display-x') * 8 - 22) < .01);
+  assert.ok(Math.abs(percent(dots[3], '--display-x') * 8 - 768.67) < .01);
+
+  // The same product coordinates on mobile use its original centered whole-photo fallback.
+  stage.style.setProperty('--hotspot-reframe', '');
+  positionImagePoints(stage);
+  assert.equal(stage.style.getPropertyValue('--hotspot-fit'), 'contain');
+  assert.equal(percent(stage, '--hotspot-position-x'), 50);
+
+  stage.style.setProperty('--hotspot-reframe', '1');
+  dots[3].style.setProperty('--x', '90%');
+  positionImagePoints(stage);
+  assert.equal(stage.style.getPropertyValue('--hotspot-fit'), 'contain');
+  assert.equal(percent(dots[3], '--display-x'), 90);
+
+  // Portrait uploads can need a vertical reframe instead.
+  Object.assign(image, { naturalWidth: 900, naturalHeight: 1600 });
+  Object.assign(bounds, { width: 600, height: 800 });
+  dots[0].style.setProperty('--y', '90%');
+  positionImagePoints(stage);
+  assert.equal(stage.style.getPropertyValue('--hotspot-fit'), 'cover');
+  assert.equal(percent(stage, '--hotspot-position-x'), 50);
+  assert.ok(Math.abs(percent(stage, '--hotspot-position-y') - 68.25) < .01);
+  assert.ok(Math.abs(percent(dots[0], '--display-y') * 8 - 778) < .01);
 });

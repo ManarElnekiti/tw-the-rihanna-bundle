@@ -65,8 +65,10 @@ the complete set. Its name, rating and review count (when available), price, and
 beside the photo. For a sale, the current price appears on its own line, with the original price and
 savings together beneath it when the catalogue provides a comparable regular price.
 An existing custom purchase URL still works. The collection uses the same side spacing as the other bundle sections.
-The same upload uses a square frame below 600px and a 16:9 frame at 600px and above.
-The photo appears above the details on mobile. On desktop, it occupies 65% of the card and the details occupy 35%.
+The same upload uses a square frame below 600px and a 16:9 frame on tablets.
+On mobile, the photo appears above the details. In a desktop container (64rem or wider), the collection
+and hero banner share the same minimum height. The photo fills 65% of the card and the details occupy 35%.
+The desktop crop shifts as needed to keep marked products visible. If they cannot all fit, it shows the whole photo.
 The default light background is white, and the section colors
 include a background setting for the collection information panel.
 
