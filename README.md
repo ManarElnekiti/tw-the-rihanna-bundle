@@ -65,8 +65,9 @@ the complete set. Its name, rating and review count (when available), price, and
 beside the photo. For a sale, the current price appears on its own line, with the original price and
 savings together beneath it when the catalogue provides a comparable regular price.
 An existing custom purchase URL still works. The collection uses the same side spacing as the other bundle sections.
-On desktop, the photo occupies 65% of the bordered card and the collection details occupy 35%. On mobile
-the photo appears above the details. The default light background is white, and the section colors
+The same upload uses a square frame below 600px and a 16:9 frame at 600px and above.
+The photo appears above the details on mobile. On desktop, it occupies 65% of the card and the details occupy 35%.
+The default light background is white, and the section colors
 include a background setting for the collection information panel.
 
 In **حكايتنا في أرقام**, enter your own figures under **الأرقام والمؤشرات**. The two story layouts can

@@ -77,7 +77,7 @@ async function checkCollectionHotspots() {
   }
   const config = { image: { url: '/assets/previews/rihanna-page-end.webp', alt: 'Gift collection' },
     action_label: 'Shop the set', action_url: '/set/p100?campaign=spring', points: [
-    { product: [{ value: 21, label: 'Moisturizing cream '.repeat(40) }], x: 25, y: 50 }, { product: 32, x: 75, y: 50 },
+    { product: [{ value: 21, label: 'Moisturizing cream '.repeat(40) }], x: 32, y: 35 }, { product: 32, x: 68, y: 65 },
   ] };
   const hosts = ['ar', 'en'].map(lang => {
     const host = new CollectionHotspots();
@@ -109,6 +109,11 @@ async function checkCollectionHotspots() {
           group?.getAttribute('href') !== new URL(config.action_url, document.baseURI).href) {
         throw new Error('The collection should use the uploaded photo, two dots and the configured group link');
       }
+      const square = window.matchMedia('(width < 600px)').matches;
+      const expectedHeight = square ? image.width : image.width * 9 / 16;
+      if (Math.abs(image.height - expectedHeight) > 1) {
+        throw new Error('Expected a square mobile photo and a 16:9 photo on tablet and desktop');
+      }
       if (host.clientWidth >= 768) {
         const separate = host.lang === 'ar' ? image.right <= panel.left + 1 : panel.right <= image.left + 1;
         if (!separate || Math.abs(image.width - (image.width + panel.width) * .65) > 1) {
@@ -125,10 +130,19 @@ async function checkCollectionHotspots() {
       if (Math.abs(group.getBoundingClientRect().width - buttonWidth) > 2) {
         throw new Error('The group purchase button should fit its label and padding');
       }
-      const bounds = dots[0].getBoundingClientRect();
-      if (Math.abs(bounds.left + bounds.width / 2 - image.left - image.width * .25) > 1) {
-        throw new Error('Changing the section language must preserve hotspot positions on the photo');
-      }
+      // This wide fixture can fill the landscape frame, but a square crop would cut off both points.
+      const fit = getComputedStyle(upload).objectFit;
+      if (fit !== (square ? 'contain' : 'cover')) throw new Error('Both marked products must stay visible');
+      const scale = square ? image.width / upload.naturalWidth : image.height / upload.naturalHeight;
+      dots.forEach((dot, index) => {
+        const { x, y } = config.points[index];
+        const expectedX = image.left + image.width / 2 + (x / 100 - .5) * upload.naturalWidth * scale;
+        const expectedY = image.top + image.height / 2 + (y / 100 - .5) * upload.naturalHeight * scale;
+        const bounds = dot.getBoundingClientRect();
+        if (Math.abs(bounds.left + bounds.width / 2 - expectedX) > 1 || Math.abs(bounds.top + bounds.height / 2 - expectedY) > 1) {
+          throw new Error('Each hotspot must stay on its marked product in both languages');
+        }
+      });
     }
     const [ar, en] = hosts;
     const root = ar.shadowRoot;

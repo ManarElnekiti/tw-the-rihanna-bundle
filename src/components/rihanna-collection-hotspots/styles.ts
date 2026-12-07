@@ -66,7 +66,10 @@ export const collectionHotspotStyles = css`
     position: relative; z-index: 1; min-inline-size: 0; margin: 0;
   }
   [data-mode='dark'] .photo { --card-surface: #23242a; --card-ink: #f6f4f6; }
-  .image-stage { position: relative; aspect-ratio: 16 / 9; }
+  .image-stage { position: relative; aspect-ratio: 1; }
+  @media (min-width: 600px) {
+    .image-stage { aspect-ratio: 16 / 9; }
+  }
   .image-stage img {
     display: block; inline-size: 100%; block-size: 100%;
     object-fit: var(--hotspot-fit, cover); object-position: center;
