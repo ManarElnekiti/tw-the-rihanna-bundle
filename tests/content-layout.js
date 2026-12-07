@@ -103,6 +103,9 @@ async function checkCollectionHotspots() {
       const upload = root.querySelector('img');
       await upload.decode();
       await waitFor(() => root.querySelector('.discount'), 'The discounted collection should display its savings');
+      if (getComputedStyle(root.querySelector('.current-price')).color !== getComputedStyle(root.querySelector('.discount')).color) {
+        throw new Error('The discounted price should use the sale accent');
+      }
       const sale = root.querySelector('.current-price').getBoundingClientRect();
       const list = root.querySelector('.original-price').getBoundingClientRect();
       const savings = root.querySelector('.discount').getBoundingClientRect();
@@ -225,6 +228,9 @@ async function checkCollectionHotspots() {
       'Changing the collection should load its current price');
     if (en.shadowRoot.querySelector('.collection-prices').childElementCount !== 1) {
       throw new Error('A regular-price collection should show only one price row');
+    }
+    if (getComputedStyle(enRoot.querySelector('.current-price')).color !== getComputedStyle(enRoot.querySelector('.collection-info')).color) {
+      throw new Error('Switching to a regular price should restore the collection text color');
     }
     if (en.clientWidth >= 1024) {
       const image = enRoot.querySelector('img').getBoundingClientRect();

@@ -39,9 +39,9 @@ export const collectionHotspotStyles = css`
   }
   .collection-prices > * { max-inline-size: 100%; }
   .current-price {
-    color: var(--rb-icon); font-size: clamp(1.65rem, 2.75cqi, 2.65rem);
-    font-weight: 750; line-height: 1.2;
+    font-size: clamp(1.65rem, 2.75cqi, 2.65rem); font-weight: 750; line-height: 1.2;
   }
+  .current-price:has(+ .price-comparison) { color: var(--rb-icon); }
   .original-price {
     position: relative; min-inline-size: 0;
     color: color-mix(in srgb, var(--rb-copy) 85%, var(--rb-surface));
