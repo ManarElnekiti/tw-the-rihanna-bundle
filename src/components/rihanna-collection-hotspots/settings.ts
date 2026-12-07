@@ -1,3 +1,4 @@
+import { positiveProductId, productSelection } from '../../shared/catalog-product';
 import { collectionDestination, collectionRowFields, selected, translated, webUrl, type ActionSettings, type Choice, type Language, type Translation } from '../../shared/settings';
 
 export interface CollectionSettings extends ActionSettings {
@@ -16,19 +17,6 @@ interface CollectionPoint {
 function percent(input: unknown) {
   const value = typeof input === 'string' && input.trim() ? Number(input) : input;
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 50;
-}
-
-function positiveProductId(id: unknown) {
-  const number = typeof id === 'string' && /^\d+$/.test(id.trim()) ? Number(id) : id;
-  return typeof number === 'number' && Number.isSafeInteger(number) && number > 0 ? number : undefined;
-}
-
-function productSelection(raw: unknown, lang: Language) {
-  const selection = Array.isArray(raw) ? raw[0] : raw;
-  const option = selection && typeof selection === 'object'
-    ? selection as { id?: unknown; value?: unknown; name?: Translation; label?: Translation } : undefined;
-  const id = option ? option.id ?? option.value : selection;
-  return { productId: positiveProductId(id), title: translated(option?.name ?? option?.label, lang) };
 }
 
 // The bundle SDK resolves the native product selection into a storefront URL

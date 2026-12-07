@@ -1,9 +1,10 @@
-import { webUrl, type Language } from '../../shared/settings';
+import { collectionImage, translated, webUrl, type Language, type Translation } from './settings';
 
-export interface HotspotProduct {
+export interface CatalogProduct {
   name: string;
   price: string;
   url: string;
+  image?: string;
   regularPrice?: string;
   discountPercent?: number;
   rating?: { value: number; count: number };
@@ -13,6 +14,8 @@ interface ProductData {
   id?: number | string;
   name?: string;
   url?: string;
+  image?: { url?: string } | null;
+  thumbnail?: string;
   currency?: string;
   price?: number | string | null;
   sale_price?: number | string | null;
@@ -32,6 +35,19 @@ interface StorefrontSdk {
   product?: { getDetails(id: number): Promise<ProductResponse> };
   money?(value: number | { amount: number; currency: string }): string;
   config?: { get(key: string): unknown };
+}
+
+export function positiveProductId(id: unknown) {
+  const number = typeof id === 'string' && /^\d+$/.test(id.trim()) ? Number(id) : id;
+  return typeof number === 'number' && Number.isSafeInteger(number) && number > 0 ? number : undefined;
+}
+
+export function productSelection(raw: unknown, lang: Language) {
+  const selection = Array.isArray(raw) ? raw[0] : raw;
+  const option = selection && typeof selection === 'object'
+    ? selection as { id?: unknown; value?: unknown; name?: Translation; label?: Translation } : undefined;
+  const id = option ? option.id ?? option.value : selection;
+  return { productId: positiveProductId(id), title: translated(option?.name ?? option?.label, lang) };
 }
 
 function amount(value: unknown) {
@@ -76,7 +92,7 @@ function formatPrice(value: number, code: ProductData['currency'], sdk: Storefro
 }
 
 function productPricing(product: ProductData, sdk: StorefrontSdk, lang: Language):
-    Pick<HotspotProduct, 'price' | 'regularPrice' | 'discountPercent'> {
+    Pick<CatalogProduct, 'price' | 'regularPrice' | 'discountPercent'> {
   const starting = amount(product.starting_price);
   const sale = product.is_on_sale ? amount(product.sale_price) : undefined;
   const current = starting ?? sale ?? amount(product.price);
@@ -94,7 +110,7 @@ function productPricing(product: ProductData, sdk: StorefrontSdk, lang: Language
   return { price, regularPrice, discountPercent };
 }
 
-export async function loadHotspotProduct(id: number, lang: Language, base: string): Promise<HotspotProduct | undefined> {
+export async function loadCatalogProduct(id: number, lang: Language, base: string): Promise<CatalogProduct | undefined> {
   if (!Number.isSafeInteger(id) || id <= 0 || typeof window === 'undefined') return;
   const host = window as Window & { Salla?: StorefrontSdk; salla?: StorefrontSdk };
   try {
@@ -108,7 +124,9 @@ export async function loadHotspotProduct(id: number, lang: Language, base: strin
     const name = typeof product.name === 'string' ? product.name.trim() : '';
     const url = webUrl(product.url, base);
     if (!name || !url || product.url?.trim().startsWith('#')) return;
-    const result: HotspotProduct = { name, url, ...productPricing(product, sdk, lang) };
+    const result: CatalogProduct = { name, url, ...productPricing(product, sdk, lang) };
+    const image = collectionImage(product.image, lang, base).src || collectionImage(product.thumbnail, lang, base).src;
+    if (image) result.image = image;
     const stars = amount(product.rating?.stars), count = amount(product.rating?.count);
     if (stars !== undefined && stars > 0 && stars <= 5 && count && Number.isSafeInteger(count)) {
       result.rating = { value: stars, count };

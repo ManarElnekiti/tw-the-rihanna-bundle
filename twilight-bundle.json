@@ -4563,6 +4563,235 @@
           "class": "rb-inspiration-board-custom-color"
         }
       ]
+    },
+    {
+      "title": "مقارنة المنتجات",
+      "icon": "sicon-format-fill",
+      "name": "rihanna-product-comparison",
+      "key": "68111a54-fba5-479b-867c-4f17b54f9d0b",
+      "fields": [
+        {
+          "id": "section_settings",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<style>form:has(.rb-product-comparison-palette input[value=auto]:checked) .rb-product-comparison-custom-color{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>مقارنة المنتجات</span></strong></span>"
+        },
+        {
+          "id": "title",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "عنوان القسم",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 100,
+          "value": {
+            "ar": "مقارنة المنتجات",
+            "en": "Product comparison"
+          }
+        },
+        {
+          "id": "attribute_fields",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "مواصفات إضافية — اختيارية"
+        },
+        {
+          "id": "attribute_1",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة الأولى",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_2",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة الثانية",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_3",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة الثالثة",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_4",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة الرابعة",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "products",
+          "type": "collection",
+          "format": "collection",
+          "label": "منتجات المقارنة",
+          "item_label": "منتج",
+          "description": "اختر من منتجين إلى أربعة منتجات مختلفة. يظهر السعر والتقييم تلقائيًا عند توفرهما. أدخل لكل منتج قيم المواصفات بالترتيب أعلاه.",
+          "required": true,
+          "minLength": 2,
+          "maxLength": 4,
+          "value": [
+            {
+              "products.product": []
+            },
+            {
+              "products.product": []
+            }
+          ],
+          "fields": [
+            {
+              "id": "products.product",
+              "type": "items",
+              "format": "dropdown-list",
+              "icon": "sicon-tag",
+              "label": "اختر المنتج",
+              "placeholder": "ابحث عن منتج من المتجر",
+              "source": "products",
+              "options": [],
+              "searchable": true,
+              "multichoice": false,
+              "required": true,
+              "selected": [],
+              "value": []
+            },
+            {
+              "id": "products.value_1",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة الأولى",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_2",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة الثانية",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_3",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة الثالثة",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_4",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة الرابعة",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            }
+          ]
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "radio-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-product-comparison-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-product-comparison-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-product-comparison-palette-auto"
+            }
+          ],
+          "value": "auto",
+          "class": "rb-product-comparison-palette"
+        },
+        {
+          "id": "section_heading_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون العنوان",
+          "required": false,
+          "value": null,
+          "class": "rb-product-comparison-custom-color"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون النص",
+          "required": false,
+          "value": "#585961",
+          "class": "rb-product-comparison-custom-color"
+        },
+        {
+          "id": "section_link_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون رابط المنتج",
+          "required": false,
+          "value": null,
+          "class": "rb-product-comparison-custom-color"
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم في الوضع الفاتح",
+          "required": false,
+          "value": "#ffffff",
+          "class": "rb-product-comparison-custom-color"
+        }
+      ]
     }
   ],
   "features": [

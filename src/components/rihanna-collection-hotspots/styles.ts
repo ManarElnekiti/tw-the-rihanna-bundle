@@ -51,9 +51,6 @@ export const collectionHotspotStyles = css`
     content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%;
     border-block-start: .09em solid currentColor; pointer-events: none;
   }
-  .sar-amount { white-space: nowrap; }
-  .sar-amount .amount-number { white-space: normal; }
-  .sar-symbol { vertical-align: -.09em; }
   .discount {
     display: inline-flex; align-items: center; gap: .22em; padding: .25em .78em; border-radius: 999px;
     color: var(--rb-icon); background: color-mix(in srgb, var(--rb-icon) 10%, var(--rb-surface));

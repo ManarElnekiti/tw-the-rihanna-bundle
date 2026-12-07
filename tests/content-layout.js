@@ -46,6 +46,8 @@ export async function checkContentLayouts() {
   await checkHeroLayout();
   await checkProductFeatures();
   await checkCollectionHotspots();
+  const { checkProductComparison } = await import('./product-comparison-layout.js');
+  await checkProductComparison();
   const { checkInspirationBoard } = await import('./inspiration-board-layout.js');
   await checkInspirationBoard();
   const { checkSectionEdges } = await import('./section-edges.js');
