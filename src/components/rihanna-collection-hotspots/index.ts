@@ -91,8 +91,9 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
 
   private positionPhoto = () => {
     if (!this.stage) return;
-    positionImagePoints(this.stage);
-    if (this.card) positionProductCard(this.stage, this.card);
+    const buttons = this.stage.querySelectorAll<HTMLElement>('.dot');
+    positionImagePoints(this.stage, buttons);
+    if (this.card) positionProductCard(this.stage, this.card, buttons);
   };
 
   protected updated() {
@@ -214,9 +215,11 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     const groupTitle = this.groupRequest?.product?.name || this.group?.title;
 
     const selected = this.selection;
-    const point = selected && points[selected.index];
     const details = selected?.product;
-    const productLabel = (index: number) => points[index].title || words.product + ' ' + (index + 1).toLocaleString(lang);
+    const productLabel = (index: number) => {
+      if (selected?.index === index && details) return details.name;
+      return points[index].title || words.product + ' ' + (index + 1).toLocaleString(lang);
+    };
 
     return this.frame(html`<div class="collection">
       <figure class="photo" @pointerleave=${this.leavePhoto} @keydown=${(event: KeyboardEvent) => {
@@ -230,7 +233,7 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
             loading="lazy" decoding="async" @load=${this.positionPhoto} @error=${this.handleImageError}>`)}
           ${points.map((item, i) => html`<button type="button" class="dot"
             style=${styleMap({ '--x': item.x + '%', '--y': item.y + '%' })}
-            aria-label=${selected?.index === i && details ? details.name : productLabel(i)}
+            aria-label=${productLabel(i)}
             aria-haspopup="dialog" aria-expanded=${selected?.index === i} aria-controls=${selected?.index === i ? 'product-card' : nothing}
             @pointerenter=${(event: PointerEvent) => {
               if (event.pointerType === 'mouse') void this.selectPoint(i, item.productId, 'hover');
@@ -239,9 +242,9 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
             <span class="pulse" aria-hidden="true"></span>
           </button>`)}
         </div>
-        ${selected && point ? html`<div class="product-card" id="product-card" role="dialog" aria-labelledby="product-name">
+        ${selected && points[selected.index] ? html`<div class="product-card" id="product-card" role="dialog" aria-labelledby="product-name">
           <div class="card-content" aria-live="polite" aria-atomic="true" aria-busy=${selected.loading}>
-            <h3 class="product-name" id="product-name">${details?.name || productLabel(selected.index)}</h3>
+            <h3 class="product-name" id="product-name">${productLabel(selected.index)}</h3>
             ${details?.price ? html`<p class="price"><bdi>${details.price}</bdi></p>` : nothing}
             ${details
               ? html`<a class="product-link" href=${details.url}>${words.view}<span aria-hidden="true">${lang === 'ar' ? '←' : '→'}</span></a>`

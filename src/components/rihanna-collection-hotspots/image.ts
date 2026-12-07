@@ -23,12 +23,12 @@ function coverPosition(stage: HTMLElement, coordinates: number[], scale: number,
   return Math.max(0, Math.min(overflow, offset)) / overflow * 100;
 }
 
-export function positionImagePoints(stage: HTMLElement) {
+export function positionImagePoints(stage: HTMLElement, buttons: NodeListOf<HTMLElement>) {
   const image = stage.querySelector('img');
   const { width, height } = stage.getBoundingClientRect();
   const ratio = image?.naturalWidth && image.naturalHeight && width && height
     ? (image.naturalWidth / image.naturalHeight) / (width / height) : 1;
-  const points = Array.from(stage.querySelectorAll<HTMLElement>('.dot'), dot => ({
+  const points = Array.from(buttons, dot => ({
     dot, x: parseFloat(dot.style.getPropertyValue('--x')), y: parseFloat(dot.style.getPropertyValue('--y')),
   }));
 

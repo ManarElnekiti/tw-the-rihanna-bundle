@@ -24,7 +24,7 @@ export const collectionHotspotStyles = css`
   }
   .collection-rating { flex-wrap: wrap; }
   .stars {
-    position: relative; display: inline-block; white-space: nowrap;
+    position: relative; white-space: nowrap;
     color: var(--rb-panel-border); font-size: 1.15rem; line-height: 1.2;
   }
   .stars-fill {
@@ -101,7 +101,7 @@ export const collectionHotspotStyles = css`
     z-index: 1; outline: 2px solid white; outline-offset: -3px; box-shadow: 0 0 0 2px #242124;
   }
   .pulse { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .dot[aria-expanded='false']:not(:focus-visible) .pulse {
       display: block; width: var(--dot-size); height: var(--dot-size);
       border: 1px solid white; animation: hotspot-pulse 2.8s ease-out infinite;
@@ -161,12 +161,12 @@ export const collectionHotspotStyles = css`
     .product-card[data-side]::before {
       content: ''; position: absolute; width: .75rem; height: .75rem;
       background: var(--card-surface); transform: translate(-50%, -50%) rotate(45deg);
-      border-style: solid; border-color: color-mix(in srgb, var(--card-ink) 18%, transparent);
+      border-style: solid; border-color: inherit;
     }
-    .product-card[data-side='right']::before { left: 0; top: var(--pointer-y); border-width: 0 0 1px 1px; }
-    .product-card[data-side='left']::before { left: 100%; top: var(--pointer-y); border-width: 1px 1px 0 0; }
-    .product-card[data-side='below']::before { top: 0; left: var(--pointer-x); border-width: 1px 0 0 1px; }
-    .product-card[data-side='above']::before { top: 100%; left: var(--pointer-x); border-width: 0 1px 1px 0; }
+    .product-card[data-side='right']::before { left: 0; top: var(--pointer-offset); border-width: 0 0 1px 1px; }
+    .product-card[data-side='left']::before { left: 100%; top: var(--pointer-offset); border-width: 1px 1px 0 0; }
+    .product-card[data-side='below']::before { top: 0; left: var(--pointer-offset); border-width: 1px 0 0 1px; }
+    .product-card[data-side='above']::before { top: 100%; left: var(--pointer-offset); border-width: 0 1px 1px 0; }
   }
   @container (min-width: 64rem) {
     .collection:has(> .collection-info) { min-block-size: var(--rb-banner-min-height); }
@@ -179,7 +179,6 @@ export const collectionHotspotStyles = css`
   @media (forced-colors: active) {
     .stars { forced-color-adjust: none; color: GrayText; }
     .stars-fill, [data-mode='dark'] .stars-fill { color: Highlight; }
-    .dot[aria-expanded='false']:not(:focus-visible) .pulse { display: none; animation: none; }
     .dot::before { background: ButtonFace; border-color: ButtonText; }
     .dot::after { background: ButtonText; }
     .dot[aria-expanded='true']::before { outline: 2px solid Highlight; }

@@ -1,7 +1,7 @@
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
-export function positionProductCard(stage: HTMLElement, card: HTMLElement) {
-  const dots = Array.from(stage.querySelectorAll<HTMLElement>('.dot'), dot => {
+export function positionProductCard(stage: HTMLElement, card: HTMLElement, buttons: NodeListOf<HTMLElement>) {
+  const dots = Array.from(buttons, dot => {
     // translate(-50%, -50%) places each hit area around its layout coordinates.
     const x = dot.offsetLeft, y = dot.offsetTop;
     const halfWidth = dot.offsetWidth / 2, halfHeight = dot.offsetHeight / 2;
@@ -51,8 +51,10 @@ export function positionProductCard(stage: HTMLElement, card: HTMLElement) {
   card.style.setProperty('--card-y', cardY + 'px');
   if (side) {
     card.dataset.side = side;
-    card.style.setProperty('--pointer-x', clamp(x - left, 16, width - 16) + 'px');
-    card.style.setProperty('--pointer-y', clamp(y - top, 16, height - 16) + 'px');
+    const offset = side === 'left' || side === 'right'
+      ? clamp(y - top, 16, height - 16)
+      : clamp(x - left, 16, width - 16);
+    card.style.setProperty('--pointer-offset', offset + 'px');
   } else {
     delete card.dataset.side;
   }

@@ -255,8 +255,8 @@ function photoElement(values = {}) {
   } };
 }
 
-function imageStage(image, bounds, dots) {
-  return { ...photoElement(), querySelector: () => image, querySelectorAll: () => dots, getBoundingClientRect: () => bounds,
+function imageStage(image, bounds) {
+  return { ...photoElement(), querySelector: () => image, getBoundingClientRect: () => bounds,
     ownerDocument: { defaultView: { getComputedStyle: element => element.style } } };
 }
 
@@ -265,9 +265,9 @@ test('rectangular photos keep dots aligned through a crop, image replacement and
   const image = { naturalWidth: 1200, naturalHeight: 400 };
   const bounds = { width: 400, height: 200 };
   const dots = [photoElement({ '--x': '20%', '--y': '25%' })];
-  const stage = imageStage(image, bounds, dots);
+  const stage = imageStage(image, bounds);
   const projection = () => {
-    positionImagePoints(stage);
+    positionImagePoints(stage, dots);
     return [stage.style.getPropertyValue('--hotspot-fit'), ...dots.map(({ style }) =>
       ['--display-x', '--display-y'].map(key => Math.round(parseFloat(style.getPropertyValue(key)) * 100) / 100))];
   };
@@ -288,10 +288,10 @@ test('the tall desktop frame shifts a cover crop just enough for its outer produ
   const image = { naturalWidth: 1600, naturalHeight: 900 };
   const bounds = { width: 800, height: 600 };
   const dots = [10, 53, 75, 80].map(x => photoElement({ '--x': x + '%', '--y': '50%' }));
-  const stage = imageStage(image, bounds, dots);
+  const stage = imageStage(image, bounds);
   const percent = (element, key) => parseFloat(element.style.getPropertyValue(key));
   stage.style.setProperty('--hotspot-reframe', '1');
-  positionImagePoints(stage);
+  positionImagePoints(stage, dots);
   assert.equal(stage.style.getPropertyValue('--hotspot-fit'), 'cover');
   // 800px of a 1066.67px-wide bitmap are visible. Leave half of the 44px hit target on either side.
   assert.ok(Math.abs(percent(stage, '--hotspot-position-x') - 31.75) < .01);
@@ -301,13 +301,13 @@ test('the tall desktop frame shifts a cover crop just enough for its outer produ
 
   // The same product coordinates on mobile use its original centered whole-photo fallback.
   stage.style.setProperty('--hotspot-reframe', '');
-  positionImagePoints(stage);
+  positionImagePoints(stage, dots);
   assert.equal(stage.style.getPropertyValue('--hotspot-fit'), 'contain');
   assert.equal(percent(stage, '--hotspot-position-x'), 50);
 
   stage.style.setProperty('--hotspot-reframe', '1');
   dots[3].style.setProperty('--x', '90%');
-  positionImagePoints(stage);
+  positionImagePoints(stage, dots);
   assert.equal(stage.style.getPropertyValue('--hotspot-fit'), 'contain');
   assert.equal(percent(dots[3], '--display-x'), 90);
 
@@ -315,7 +315,7 @@ test('the tall desktop frame shifts a cover crop just enough for its outer produ
   Object.assign(image, { naturalWidth: 900, naturalHeight: 1600 });
   Object.assign(bounds, { width: 600, height: 800 });
   dots[0].style.setProperty('--y', '90%');
-  positionImagePoints(stage);
+  positionImagePoints(stage, dots);
   assert.equal(stage.style.getPropertyValue('--hotspot-fit'), 'cover');
   assert.equal(percent(stage, '--hotspot-position-x'), 50);
   assert.ok(Math.abs(percent(stage, '--hotspot-position-y') - 68.25) < .01);
