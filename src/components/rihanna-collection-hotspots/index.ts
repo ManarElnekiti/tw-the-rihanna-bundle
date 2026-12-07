@@ -73,6 +73,8 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
   static properties = { ...RihannaSection.properties, selection: { state: true } };
   declare private selection?: Selection;
   private resize?: ResizeObserver;
+  private stage: HTMLElement | null = null;
+  private card: HTMLElement | null = null;
   private group?: ReturnType<typeof readCollectionGroup>;
   private groupRequest?: GroupRequest;
 
@@ -88,15 +90,26 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
   }
 
   private positionPhoto = () => {
-    const stage = this.renderRoot.querySelector<HTMLElement>('.image-stage');
-    if (!stage) return;
-    positionImagePoints(stage);
-    if (stage.parentElement) positionProductCard(stage.parentElement);
+    if (!this.stage) return;
+    positionImagePoints(this.stage);
+    if (this.card) positionProductCard(this.stage, this.card);
   };
 
   protected updated() {
     super.updated();
     const stage = this.renderRoot.querySelector<HTMLElement>('.image-stage');
+    const card = this.renderRoot.querySelector<HTMLElement>('.product-card');
+    if (stage !== this.stage || card !== this.card) {
+      this.resize?.disconnect();
+      this.stage = stage;
+      this.card = card;
+      if (stage) {
+        this.resize ??= new ResizeObserver(this.positionPhoto);
+        this.resize.observe(stage);
+        if (card) this.resize.observe(card);
+      }
+    }
+    this.positionPhoto();
     const id = this.group?.productId;
     if (stage && id && !this.groupRequest && this.isConnected) {
       const request: GroupRequest = { id, language: this.language };
@@ -108,14 +121,6 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
         }
       });
     }
-    this.resize?.disconnect();
-    this.positionPhoto();
-    const card = this.renderRoot.querySelector<HTMLElement>('.product-card');
-    if (stage) {
-      this.resize ??= new ResizeObserver(this.positionPhoto);
-      this.resize.observe(stage);
-      if (card) this.resize.observe(card);
-    }
   }
 
   connectedCallback() {
@@ -126,6 +131,8 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
   disconnectedCallback() {
     this.ownerDocument.removeEventListener('keydown', this.dismissHoveredOnEscape);
     this.resize?.disconnect();
+    this.stage = null;
+    this.card = null;
     this.groupRequest = undefined;
     this.selection = undefined;
     super.disconnectedCallback();
@@ -171,13 +178,13 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     }
   }
 
-  private renderGroup(lang: Language) {
+  private renderGroup(lang: Language, title: string | undefined) {
     const group = this.group;
     if (!group) return nothing;
     const product = this.groupRequest?.product;
-    const title = product?.name || group.title;
     if (!title && !group.label) return nothing;
     const rating = product?.rating;
+    const discount = product?.discountPercent;
     const words = copy[lang];
     return html`<div class="collection-info">
       ${title ? html`<h2 class="collection-title">${title}</h2>` : nothing}
@@ -188,10 +195,9 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
       </div>` : nothing}
       ${product?.price ? html`<div class="collection-prices">
         <bdi class="current-price">${collectionPrice(product.price, lang)}</bdi>
-        ${product.regularPrice || product.discountPercent ? html`<div class="price-comparison">
+        ${discount ? html`<div class="price-comparison">
           ${product.regularPrice ? html`<del class="original-price"><bdi>${collectionPrice(product.regularPrice, lang)}</bdi></del>` : nothing}
-          ${product.discountPercent ? html`<span class="discount">${words.save}
-            <bdi>${savingsLabel(product.discountPercent, lang)}</bdi></span>` : nothing}
+          <span class="discount">${words.save} <bdi>${savingsLabel(discount, lang)}</bdi></span>
         </div>` : nothing}
       </div>` : nothing}
       ${group.label ? html`<div class="group-action">${this.renderAction(group)}</div>` : nothing}
@@ -205,6 +211,7 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
     const photo = collectionImage(config.image, lang, base);
     if (!photo.src || this.failedImages.has(photo.src)) return nothing;
     const points = readCollectionPoints(config.points, lang);
+    const groupTitle = this.groupRequest?.product?.name || this.group?.title;
 
     const selected = this.selection;
     const point = selected && points[selected.index];
@@ -234,17 +241,18 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
           </button>`)}
         </div>
         ${selected && point ? html`<div class="product-card" id="product-card" role="dialog" aria-labelledby="product-name">
-          <div class="card-content" aria-live="polite" aria-atomic="true" aria-busy=${selected.loading ? 'true' : 'false'}>
+          <div class="card-content" aria-live="polite" aria-atomic="true" aria-busy=${selected.loading}>
             <h3 class="product-name" id="product-name">${details?.name || productLabel(selected.index)}</h3>
             ${details?.price ? html`<p class="price"><bdi>${details.price}</bdi></p>` : nothing}
-            ${details ? nothing : html`<p class="status">${selected.loading ? words.loading : words.unavailable}</p>`}
+            ${details ? nothing : html`<p>${selected.loading ? words.loading : words.unavailable}</p>`}
             ${href ? html`<a class="product-link" href=${href}>${words.view}<span aria-hidden="true">${lang === 'ar' ? '←' : '→'}</span></a>` : nothing}
           </div>
           <button type="button" class="close" aria-label=${words.close} @click=${() => this.closeCard()}>×</button>
         </div>` : nothing}
       </figure>
-      ${this.renderGroup(lang)}
-    </div>`, this.groupRequest?.product?.name || this.group?.title || words.section, {
+      ${this.renderGroup(lang, groupTitle)}
+    </div>`, groupTitle || words.section, {
+      fullWidth: true,
       // Saved templates may still include the former accent override.
       design: { ...config, section_icon_color: undefined },
       colorDefaults: { lightBackground: '#ffffff', iconColor: '#8b4156' },

@@ -2,7 +2,6 @@ import { css } from 'lit';
 
 export const collectionHotspotStyles = css`
   section[data-mode='light'] { background: #fff; }
-  section > .inner { display: block; padding: 0; }
   .collection {
     position: relative; isolation: isolate;
     display: grid; grid-template-columns: minmax(0, 1fr); align-items: start;
@@ -25,16 +24,15 @@ export const collectionHotspotStyles = css`
   }
   .collection-rating { flex-wrap: wrap; }
   .stars {
-    position: relative; display: inline-block; direction: ltr; white-space: nowrap;
+    position: relative; display: inline-block; white-space: nowrap;
     color: var(--rb-panel-border); font-size: 1.15rem; line-height: 1.2;
   }
   .stars-fill {
-    position: absolute; inset-block-start: 0; left: 0; overflow: hidden;
+    position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: hidden;
     inline-size: var(--rating-fill); color: #b27900;
   }
-  [dir='rtl'] .stars-fill { left: auto; right: 0; direction: rtl; }
   [data-mode='dark'] .stars-fill { color: #f6c458; }
-  .review-count { color: var(--rb-copy); font-size: .9rem; }
+  .review-count { font-size: .9rem; }
   .collection-prices {
     display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start;
     gap: .35rem; font-variant-numeric: tabular-nums;
@@ -65,7 +63,7 @@ export const collectionHotspotStyles = css`
   .photo {
     --hotspot-card-inset: 8px;
     --card-surface: #fff; --card-ink: #29272b;
-    position: relative; isolation: isolate; z-index: 1; min-inline-size: 0; margin: 0;
+    position: relative; z-index: 1; min-inline-size: 0; margin: 0;
   }
   [data-mode='dark'] .photo { --card-surface: #23242a; --card-ink: #f6f4f6; }
   .image-stage { position: relative; aspect-ratio: 16 / 9; }
@@ -115,7 +113,7 @@ export const collectionHotspotStyles = css`
     position: absolute; z-index: 2; left: var(--card-x, var(--hotspot-card-inset)); top: var(--card-y, var(--hotspot-card-inset));
     display: grid; grid-template-rows: minmax(0, 1fr);
     inline-size: min(13.5rem, 84%); max-block-size: calc(100% - 2 * var(--hotspot-card-inset));
-    padding: min(.625rem, 10px) min(.875rem, 14px); padding-inline-end: 50px;
+    padding-block: min(.625rem, 10px); padding-inline: min(.875rem, 14px) 50px;
     background: var(--card-surface); color: var(--card-ink); border: 1px solid color-mix(in srgb, var(--card-ink) 18%, transparent);
     border-radius: .875rem; box-shadow: 0 4px 20px rgb(0 0 0 / 16%);
   }
@@ -127,7 +125,7 @@ export const collectionHotspotStyles = css`
   .card-content[aria-busy='true'] .product-name {
     max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
-  .product-name { margin: 0; font: inherit; font-size: 1.06rem; font-weight: 700; line-height: 1.4; }
+  .product-name { margin: 0; font-size: 0.9rem; font-weight: 700; line-height: 1.4; }
   .price { font-variant-numeric: tabular-nums; }
   .product-link {
     --link-ink: color-mix(in srgb, var(--card-ink) 70%, var(--rb-link));
@@ -150,12 +148,8 @@ export const collectionHotspotStyles = css`
   }
   .close:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
   @container (min-width: 48rem) {
-    .collection:has(> .photo):has(> .collection-info) {
-      grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
-      grid-template-areas: 'details photo';
-    }
-    .collection:has(> .collection-info) > .photo { grid-area: photo; }
-    .collection:has(> .photo) > .collection-info { grid-area: details; }
+    .collection:has(> .collection-info) { grid-template-columns: minmax(0, 35fr) minmax(0, 65fr); }
+    .collection-info { order: -1; }
     .dot { --dot-size: 1.625rem; }
     .dot::after { width: .625rem; height: .625rem; }
     .product-link { font-size: .925rem; padding-inline: .8rem; }
@@ -163,7 +157,7 @@ export const collectionHotspotStyles = css`
     .product-card[data-side]::before {
       content: ''; position: absolute; width: .75rem; height: .75rem;
       background: var(--card-surface); transform: translate(-50%, -50%) rotate(45deg);
-      border: solid color-mix(in srgb, var(--card-ink) 18%, transparent); border-width: 0;
+      border-style: solid; border-color: color-mix(in srgb, var(--card-ink) 18%, transparent);
     }
     .product-card[data-side='right']::before { left: 0; top: var(--pointer-y); border-width: 0 0 1px 1px; }
     .product-card[data-side='left']::before { left: 100%; top: var(--pointer-y); border-width: 1px 1px 0 0; }
