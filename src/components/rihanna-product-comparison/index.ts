@@ -11,8 +11,8 @@ import { readComparison, type ComparisonSettings } from './settings';
 import { comparisonStyles } from './styles';
 
 const labels = {
-  ar: { product: 'المنتج', price: 'السعر', regular: 'السعر قبل الخصم', rating: 'التقييم', missing: 'غير مذكور' },
-  en: { product: 'Product', price: 'Price', regular: 'Original price', rating: 'Rating', missing: 'Not provided' },
+  ar: { product: 'المنتج', price: 'السعر', regular: 'السعر قبل الخصم', rating: 'التقييم', missing: 'غير مذكور', view: 'عرض المنتج' },
+  en: { product: 'Product', price: 'Price', regular: 'Original price', rating: 'Rating', missing: 'Not provided', view: 'View product' },
 };
 
 interface CatalogEntry {
@@ -107,6 +107,13 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
             ${row(words.rating, ratings)}
             ${attributes.map(({ label, index }) => row(label, visible.map(column => column.values[index])))}
           </tbody>
+          <tfoot><tr>
+            <th scope="row"><span class="sr-only">${words.view}</span></th>
+            ${repeat(visible, column => column.id, ({ product }) => html`<td>
+              <a class="action" href=${product.url} aria-label=${`${words.view} – ${product.name}`}
+                @focus=${this.revealFocusedProduct}>${words.view}</a>
+            </td>`)}
+          </tr></tfoot>
         </table>
       </div>
     </div>`, title, { fullWidth: true, colorDefaults: { iconColor: '#8b4156' } });

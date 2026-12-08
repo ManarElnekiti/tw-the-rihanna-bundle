@@ -4596,7 +4596,7 @@
           "type": "static",
           "format": "title",
           "variant": "h3",
-          "value": "مواصفات إضافية — اختيارية"
+          "value": "مواصفات المنتج"
         },
         {
           "id": "attribute_1",
@@ -4637,6 +4637,72 @@
           "format": "text",
           "icon": "sicon-format-text-alt",
           "label": "اسم المواصفة الرابعة",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_5",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة الخامسة",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_6",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة السادسة",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_7",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة السابعة",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_8",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة الثامنة",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_9",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة التاسعة",
+          "multilanguage": true,
+          "required": false,
+          "maxLength": 60,
+          "value": null
+        },
+        {
+          "id": "attribute_10",
+          "type": "string",
+          "format": "text",
+          "icon": "sicon-format-text-alt",
+          "label": "اسم المواصفة العاشرة",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
@@ -4711,6 +4777,66 @@
               "type": "string",
               "format": "text",
               "label": "قيمة المواصفة الرابعة",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_5",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة الخامسة",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_6",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة السادسة",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_7",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة السابعة",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_8",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة الثامنة",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_9",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة التاسعة",
+              "multilanguage": true,
+              "required": false,
+              "maxLength": 120,
+              "value": null
+            },
+            {
+              "id": "products.value_10",
+              "type": "string",
+              "format": "text",
+              "label": "قيمة المواصفة العاشرة",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,

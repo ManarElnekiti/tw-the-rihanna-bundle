@@ -38,6 +38,13 @@ export async function checkProductComparison() {
         if (links.map(link => link.pathname).join() !== '/products/p4,/products/p3,/products/p2,/products/p1') {
           throw new Error('Late catalogue responses should preserve the current order and destinations');
         }
+        const actions = [...table.tFoot.querySelectorAll('a')];
+        const view = lang === 'ar' ? 'عرض المنتج' : 'View product';
+        if (actions.length !== links.length || actions.some((action, i) =>
+          action.href !== links[i].href || action.textContent.trim() !== view ||
+          !action.getAttribute('aria-label')?.includes(links[i].textContent.trim()))) {
+          throw new Error('Each product needs its own localized footer button and accessible product name');
+        }
         const capacity = [...table.tBodies[0].rows].find(row => row.cells[0].textContent.trim() === 'Capacity');
         const cellText = cell => (cell.querySelector('[aria-hidden="true"]') ?? cell).textContent.trim();
         if (capacity?.cells[0].scope !== 'row' ||
@@ -62,7 +69,7 @@ export async function checkProductComparison() {
             throw new Error('The last product should be reachable while the row label stays in place');
           }
           scroll.scrollTo({ left: 0, behavior: 'instant' });
-          for (const link of links) {
+          for (const link of [...links, ...actions]) {
             link.focus({ focusVisible: true });
             await frame();
             const cell = link.getBoundingClientRect();
@@ -83,6 +90,10 @@ export async function checkProductComparison() {
         const remaining = [...host.shadowRoot.querySelectorAll('thead a')];
         if (remaining.length !== 2 || remaining[0] !== links[3] || remaining[1] !== links[2]) {
           throw new Error('Reordering should retain each product link and exclude invalid destinations');
+        }
+        const remainingActions = [...table.tFoot.querySelectorAll('a')];
+        if (remainingActions.length !== 2 || remainingActions[0] !== actions[3] || remainingActions[1] !== actions[2]) {
+          throw new Error('Footer buttons should move with their products and skip unavailable destinations');
         }
         host.config = config([{ product: 1 }, { product: 99 }]);
         await host.updateComplete;

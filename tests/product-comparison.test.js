@@ -38,13 +38,21 @@ test('the editor saves and reopens reordered product pickers with their own comp
   assert.equal(list.type, 'collection');
   assert.equal(list.minLength, 2);
   assert.equal(list.maxLength, 4);
+  assert.equal(field('attribute_fields').value, 'مواصفات المنتج');
+  for (let n = 1; n <= 10; n++) {
+    assert.equal(field('attribute_' + n).multilanguage, true);
+    assert.equal(list.fields.find(input => input.id === 'products.value_' + n).multilanguage, true);
+  }
   assert.equal(list.fields.find(input => input.id === 'products.product').source, 'products');
   assert.equal(readComparison({ products: list.value }, 'en').columns.length, 0);
   const products = [32, 11].map(id => ({
     'products.product': [{ value: id, label: 'Product ' + id }],
     'products.value_1': { ar: 'الحجم ' + id, en: 'Size ' + id },
+    'products.value_5': { ar: 'الوزن ' + id, en: 'Weight ' + id },
+    'products.value_10': { ar: 'المادة ' + id, en: 'Material ' + id },
   }));
-  const data = { products, attribute_1: { ar: 'الحجم', en: 'Size' } };
+  const data = { products, attribute_1: { ar: 'الحجم', en: 'Size' },
+    attribute_5: { ar: 'الوزن', en: 'Weight' }, attribute_10: { ar: 'المادة', en: 'Material' } };
   const key = 'form-builder::data_' + name;
   const cache = new Map([[key, JSON.stringify(data)]]);
   const storage = { getItem: k => cache.get(k), setItem: (k, v) => cache.set(k, v) };
@@ -60,7 +68,16 @@ test('the editor saves and reopens reordered product pickers with their own comp
   for (const inputs of [savedFields, reopened]) {
     const values = Object.fromEntries(inputs.map(input => [input.id, input.value]));
     assert.deepEqual(values.products, products);
-    assert.deepEqual(readComparison(values, 'en').columns.map(c => [c.id, c.values[0]]),
-      [[32, 'Size 32'], [11, 'Size 11']]);
+    for (const lang of ['ar', 'en']) {
+      const comparison = readComparison(values, lang);
+      assert.deepEqual(comparison.attributes, [
+        { index: 0, label: data.attribute_1[lang] },
+        { index: 4, label: data.attribute_5[lang] },
+        { index: 9, label: data.attribute_10[lang] },
+      ]);
+      assert.deepEqual(comparison.columns.map(c => [c.id, c.values[0], c.values[4], c.values[9]]),
+        products.map(p => [p['products.product'][0].value, p['products.value_1'][lang],
+          p['products.value_5'][lang], p['products.value_10'][lang]]));
+    }
   }
 });

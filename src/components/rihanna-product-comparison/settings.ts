@@ -1,7 +1,7 @@
 import { productSelection } from '../../shared/catalog-product';
 import { collectionRowFields, translated, type ActionSettings, type Language, type Translation } from '../../shared/settings';
 
-const attributeNumbers = [1, 2, 3, 4] as const;
+const attributeNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 type AttributeNumber = typeof attributeNumbers[number];
 
 export type ComparisonSettings = ActionSettings & Partial<Record<`attribute_${AttributeNumber}`, Translation>> & {

@@ -28,7 +28,7 @@ export const comparisonStyles = css`
     background: var(--rb-surface);
   }
   tr > :not(:last-child) { border-inline-end: 1px solid var(--rb-panel-border); }
-  tbody tr > * { border-block-start: 1px solid var(--rb-panel-border); }
+  :is(tbody, tfoot) tr > * { border-block-start: 1px solid var(--rb-panel-border); }
   thead th { vertical-align: bottom; }
   .product-link {
     display: grid; justify-items: center; align-content: end; gap: .625rem;

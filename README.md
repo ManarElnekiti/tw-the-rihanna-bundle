@@ -53,11 +53,12 @@ including the Page Start and Page End frames and the divider above the footer li
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
 | اكتشف المجموعة · `rihanna-collection-hotspots` | A landscape photo with up to six product hotspots beside the complete set’s catalogue details and purchase button. |
 | شبكة الصور · `rihanna-inspiration-board` | A seven-tile desktop mosaic. On phones, swipe between two sections. A small edge of the adjacent section shows where to swipe. |
-| مقارنة المنتجات · `rihanna-product-comparison` | Compare two to four store products side by side by price, rating and up to four merchant-defined specifications. On phones, the product columns scroll while the row labels stay visible. |
+| مقارنة المنتجات · `rihanna-product-comparison` | Compare two to four store products side by side by price, rating and up to ten merchant-defined specifications. On phones, the product columns scroll while the row labels stay visible. |
 
-In **مقارنة المنتجات**, select distinct store products under **منتجات المقارنة**. Each product links to
-its own page. Names, images, prices and ratings come from the catalog. To compare details such as
-capacity and material, enter their names under **مواصفات إضافية** and fill in the corresponding
+In **مقارنة المنتجات**, select distinct store products under **منتجات المقارنة**. The **عرض المنتج**
+button at the foot of each column opens that product’s page. Names, images, prices and ratings come
+from the catalog. To compare details such as capacity and material, enter their names under
+**مواصفات المنتج** and fill in the corresponding
 values for each product. Reordering a product moves its values with it. The table appears when at
 least two selected products are available. Rows with no values are omitted.
 
