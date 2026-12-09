@@ -168,8 +168,14 @@ async function checkVisualPresets(host, lang, frame) {
             Math.abs(rect(actions[0]).bottom - rect(actions[1]).bottom) > 2) {
           throw new Error('Cards should repeat the labels, preserve empty values and align their buttons');
         }
+        const image = headers[0].querySelector('img');
+        const photo = rect(image.parentElement);
+        if (getComputedStyle(image).objectFit !== 'cover' || Math.abs(stacked[0].width - photo.width) > 1 ||
+            Math.abs(stacked[0].height - photo.height) > 1 || Math.abs(photo.width - rect(cards[0]).width) > 3) {
+          throw new Error('Card photographs should fill the media area edge to edge');
+        }
         const featured = section.querySelector('[data-featured]');
-        if (featured !== cards[1] || getComputedStyle(actions[0]).backgroundColor === getComputedStyle(actions[1]).backgroundColor) {
+        if (featured !== cards[1] || getComputedStyle(cards[0]).borderColor === getComputedStyle(featured).borderColor) {
           throw new Error('Only the selected product card should receive the highlighted treatment');
         }
       }
@@ -186,6 +192,9 @@ async function checkVisualPresets(host, lang, frame) {
         if (region.tabIndex !== 0 || region.scrollWidth <= region.clientWidth || peek < 3 || peek >= second.width / 2) {
           throw new Error(layout + ' must show a glimpse of the next product inside its focusable scroll region');
         }
+        if (layout === 'cards' && Math.abs(peek - second.width / 4) > 1) {
+          throw new Error('Mobile cards must reveal one quarter of the next card');
+        }
         region.scrollTo({ left: lang === 'ar' ? -region.scrollWidth : region.scrollWidth, behavior: 'instant' });
         await frame();
         const last = rect(actions.at(-1));
@@ -200,14 +209,82 @@ async function checkVisualPresets(host, lang, frame) {
     if (root.querySelector('.compare-card') !== root.querySelector('[data-featured]')) {
       throw new Error('The highlighted product must survive reordering');
     }
-    host.config = { layout: 'cards', products: settings.products };
+    host.config = { layout: 'cards', attribute_count: '0', products: settings.products };
     await host.updateComplete;
     await frame();
     if (root.querySelector('dl, [data-featured]') || root.querySelectorAll('.card-footer a').length !== products.length) {
       throw new Error('Cards without specifications or a featured selection must keep their product actions');
     }
+    await checkPresentationSettings(host, settings, frame);
   } finally {
     if (previousTheme === undefined) delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = previousTheme;
+  }
+}
+
+function contrastRatio(ink, surface) {
+  const luminance = color => color.match(/[\d.]+/g).slice(0, 3).reduce((sum, channel, index) => {
+    const value = Number(channel) / 255;
+    const linear = value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+    return sum + linear * [.2126, .7152, .0722][index];
+  }, .05);
+  const a = luminance(ink), b = luminance(surface);
+  return Math.max(a, b) / Math.min(a, b);
+}
+
+async function checkPresentationSettings(host, settings, frame) {
+  const root = host.shadowRoot;
+  const accessibleName = element => element.getAttribute('aria-label')?.trim() ||
+    root.getElementById(element.getAttribute('aria-labelledby'))?.textContent.trim();
+  const custom = { ...settings, section_color_mode: 'custom', section_link_color: '#71265b',
+    center_title: true, title: 'Compare these products', attribute_1: '' };
+
+  for (const layout of ['classic', 'editorial', 'cards']) {
+    host.config = { ...custom, layout, section_button_style: 'filled', attribute_count: '1' };
+    await host.updateComplete;
+    const section = root.querySelector('section');
+    const title = section.querySelector('h2');
+    const region = section.querySelector('[role="region"]');
+    if (title?.textContent !== custom.title || getComputedStyle(title).textAlign !== 'center' ||
+        !region.textContent.includes('250 ml') || region.textContent.includes('After washing')) {
+      throw new Error(layout + ' should center the heading and show values without a comparison label');
+    }
+    if ([...root.querySelectorAll('.action')].some(button => getComputedStyle(button).backgroundColor !== 'rgb(113, 38, 91)')) {
+      throw new Error(layout + ' should honor a previously saved custom link color on its buttons');
+    }
+    const link = root.querySelector('.product-link');
+    link.focus({ focusVisible: true });
+    if ([link, link.querySelector('.product-name')].some(part => getComputedStyle(part).textDecorationLine !== 'none')) {
+      throw new Error(layout + ' product links should stay free of underlines with keyboard focus');
+    }
+    link.blur();
+    for (const count of [0, 10, 1]) {
+      host.config = { ...custom, layout, title: '', attribute_count: String(count) };
+      await host.updateComplete;
+      const heading = section.querySelector('h2');
+      const hasValue = region.textContent.includes('250 ml');
+      if ((heading && heading.getBoundingClientRect().height > 1) || !accessibleName(region) ||
+          (layout !== 'cards' && !accessibleName(region.querySelector('table'))) ||
+          hasValue !== (count > 0) || region.textContent.includes('After washing') !== (count === 10)) {
+        throw new Error(layout + ' must support a hidden heading and preserve values when changing the comparison count');
+      }
+    }
+    for (const mode of ['light', 'dark']) {
+      document.documentElement.dataset.theme = mode;
+      await frame();
+      for (const style of ['filled', 'outlined']) {
+        host.config = { ...custom, layout, section_button_style: style, section_button_color: '#28665b' };
+        await host.updateComplete;
+        for (const button of section.querySelectorAll('.action')) {
+          const paint = getComputedStyle(button);
+          const expected = style === 'filled' ? 'rgb(40, 102, 91)' : getComputedStyle(section).backgroundColor;
+          if (paint.backgroundColor !== expected || contrastRatio(paint.color, expected) < 4.5 ||
+              (style === 'outlined' && paint.borderTopColor !== paint.color) ||
+              parseFloat(paint.borderTopLeftRadius) < button.getBoundingClientRect().height / 2) {
+            throw new Error(`${layout} must use pill-shaped ${style} buttons with the selected colors in ${mode} mode`);
+          }
+        }
+      }
+    }
   }
 }

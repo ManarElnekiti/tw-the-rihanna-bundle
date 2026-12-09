@@ -7,12 +7,12 @@ import { loadCatalogProduct, type CatalogProduct } from '../../shared/catalog-pr
 import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
 import type { Language } from '../../shared/settings';
-import { readComparison, type ComparisonSettings } from './settings';
+import { comparisonTitle, readComparison, type ComparisonSettings } from './settings';
 import { comparisonStyles } from './styles';
 
 const labels = {
-  ar: { product: 'المنتج', price: 'السعر', regular: 'السعر قبل الخصم', rating: 'التقييم', missing: 'غير مذكور', view: 'عرض المنتج', featured: 'منتج مميز' },
-  en: { product: 'Product', price: 'Price', regular: 'Original price', rating: 'Rating', missing: 'Not provided', view: 'View product', featured: 'Featured product' },
+  ar: { product: 'المنتج', price: 'السعر', regular: 'السعر قبل الخصم', rating: 'التقييم', missing: 'غير مذكور', view: 'عرض المنتج', featured: 'منتج مميز', item: 'بند المقارنة' },
+  en: { product: 'Product', price: 'Price', regular: 'Original price', rating: 'Rating', missing: 'Not provided', view: 'View product', featured: 'Featured product', item: 'Comparison item' },
 };
 
 interface CatalogEntry {
@@ -121,9 +121,14 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
     return html`<span aria-hidden="true">—</span><span class="sr-only">${labels[this.language].missing}</span>`;
   }
 
+  private itemLabel(index: number) {
+    const lang = this.language;
+    return `${labels[lang].item} ${(index + 1).toLocaleString(lang)}`;
+  }
+
   private renderTable(columns: ProductColumn[], attributes: Attributes, classic: boolean) {
     const words = labels[this.language];
-    const row = (label: string, values: (string | TemplateResult | undefined)[]) => values.some(Boolean)
+    const row = (label: string | TemplateResult, values: (string | TemplateResult | undefined)[]) => values.some(Boolean)
       ? html`<tr><th scope="row">${label}</th>${values.map(value => html`<td>${value || this.missingValue()}</td>`)}</tr>` : nothing;
     return html`<div class="table-scroll" role="region" aria-labelledby="comparison-title" tabindex="0">
       <table aria-labelledby="comparison-title" style=${styleMap({ '--product-count': String(columns.length) })}>
@@ -135,7 +140,9 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
         <tbody>
           ${classic ? row(words.price, columns.map(({ product }) => this.renderPrice(product))) : nothing}
           ${classic ? row(words.rating, columns.map(({ product }) => this.renderRating(product))) : nothing}
-          ${attributes.map(({ label, index }) => row(label, columns.map(column => column.values[index])))}
+          ${attributes.map(({ label, index }) => row(
+            label || html`<span class="sr-only">${this.itemLabel(index)}</span>`, columns.map(column => column.values[index]),
+          ))}
         </tbody>
         <tfoot><tr>
           <th scope="row"><span class="sr-only">${words.view}</span></th>
@@ -156,8 +163,9 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
             ${this.renderProductHeader(product)}
           </header>
           ${attributes.length ? html`<dl class="card-specs">
-            ${attributes.map(({ index, label }) => html`<div class="spec-pair">
-              <dt>${label}</dt><dd>${values[index] || this.missingValue()}</dd>
+            ${attributes.map(({ index, label }) => html`<div class="spec-pair" ?data-unlabeled=${!label}>
+              <dt class=${label ? nothing : 'sr-only'}>${label || this.itemLabel(index)}</dt>
+              <dd>${values[index] || this.missingValue()}</dd>
             </div>`)}
           </dl>` : nothing}
           <footer class="card-footer">${this.renderProductAction(product)}</footer>
@@ -166,16 +174,19 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
   }
 
   protected render() {
-    const { title, layout, columns, attributes } = this.comparison;
+    const { title, centerTitle, layout, columns, attributes } = this.comparison;
     const visible = columns.flatMap(({ id, values }) => {
       const product = this.catalog.get(id)?.product;
       return product ? [{ id, product, values }] : [];
     });
     if (visible.length < 2) return nothing;
     const specs = attributes.filter(({ index }) => visible.some(column => column.values[index]));
+    const accessibleTitle = title || comparisonTitle[this.language];
+    const design = { ...this.config, section_button_color: this.config?.section_button_color || this.config?.section_link_color };
     return this.frame(html`<div class="comparison" data-layout=${layout}>
-      <h2 id="comparison-title">${title}</h2>
+      ${title ? html`<h2 id="comparison-title" ?data-centered=${centerTitle}>${title}</h2>`
+        : html`<span id="comparison-title" class="sr-only">${accessibleTitle}</span>`}
       ${layout === 'cards' ? this.renderCards(visible, specs) : this.renderTable(visible, specs, layout === 'classic')}
-    </div>`, title, { fullWidth: true, colorDefaults: { iconColor: '#8b4156' } });
+    </div>`, accessibleTitle, { design, fullWidth: true, colorDefaults: { iconColor: '#8b4156' } });
   }
 }

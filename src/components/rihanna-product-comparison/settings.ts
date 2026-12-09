@@ -1,34 +1,50 @@
 import { productSelection } from '../../shared/catalog-product';
-import { collectionRowFields, selected, translated, type ActionSettings, type Choice, type Language, type Translation } from '../../shared/settings';
+import {
+  collectionRowFields, enabled, selected, translated, type ActionSettings, type Choice,
+  type Language, type Switch, type Translation,
+} from '../../shared/settings';
 
 const attributeNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+export const comparisonTitle = { ar: 'مقارنة المنتجات', en: 'Product comparison' };
 type AttributeNumber = typeof attributeNumbers[number];
 type ComparisonLayout = 'classic' | 'editorial' | 'cards';
 
 export type ComparisonSettings = ActionSettings & Partial<Record<`attribute_${AttributeNumber}`, Translation>> & {
-  title?: Translation;
+  title?: Translation | null;
+  center_title?: Switch;
+  attribute_count?: Choice | number;
   layout?: Choice;
   products?: unknown;
   featured_product?: unknown;
 };
 
+// Keep an explicitly blank translation blank, while allowing a missing locale to fall back.
+function optionalLabel(text: Translation | null | undefined, lang: Language) {
+  const local = text && typeof text === 'object' ? text[lang] : undefined;
+  return translated(local ?? text ?? undefined, lang);
+}
+
 export function readComparison(settings: ComparisonSettings | undefined, lang: Language) {
-  const title = translated(settings?.title, lang) || (lang === 'ar' ? 'مقارنة المنتجات' : 'Product comparison');
+  const title = settings?.title === undefined ? comparisonTitle[lang] : optionalLabel(settings.title, lang);
+  const centerTitle = enabled(settings?.center_title ?? false);
+  const count = settings?.attribute_count;
+  const limit = typeof count === 'number' ? count : selected(count);
+  const activeNumbers = /^(?:[0-9]|10)$/.test(String(limit)) ? attributeNumbers.slice(0, Number(limit)) : attributeNumbers;
   const choice = selected(settings?.layout);
   const layout: ComparisonLayout = choice === 'editorial' || choice === 'cards' ? choice : 'classic';
   const columns: { id: number; values: string[] }[] = [];
   for (const get of collectionRowFields(settings?.products, 'products')) {
     const { productId } = productSelection(get('product'), lang);
     if (!productId || columns.some(column => column.id === productId)) continue;
-    const values = attributeNumbers.map(n => translated(get(`value_${n}`) as Translation | undefined, lang));
+    const values = activeNumbers.map(n => translated(get(`value_${n}`) as Translation | undefined, lang));
     columns.push({ id: productId, values });
     if (columns.length === 4) break;
   }
 
-  const attributes = attributeNumbers.map((n, index) => ({
-    index, label: translated(settings?.[`attribute_${n}`], lang),
-  })).filter(({ index, label }) => label && columns.some(column => column.values[index]));
+  const attributes = activeNumbers.map((n, index) => ({
+    index, label: optionalLabel(settings?.[`attribute_${n}`], lang),
+  })).filter(({ index }) => columns.some(column => column.values[index]));
   const requestedId = layout === 'cards' ? productSelection(settings?.featured_product, lang).productId : undefined;
   const featuredProductId = columns.find(column => column.id === requestedId)?.id;
-  return { title, layout, columns, attributes, featuredProductId };
+  return { title, centerTitle, layout, columns, attributes, featuredProductId };
 }

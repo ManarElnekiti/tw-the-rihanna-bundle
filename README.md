@@ -59,13 +59,18 @@ In **مقارنة المنتجات**, select distinct store products under **م�
 **نمط المقارنة**. **جدول بسيط** is the default for new and existing comparisons. **جدول مميز** places a
 larger product photo, name, price and rating above shared specification rows. Both tables pin the
 specification labels when scrolling. **بطاقات** groups the photo, details and specifications in a card
-for each product. To highlight one card, choose a product already in the comparison under
+for each product. On mobile it shows one full card and a quarter of the next. To highlight a card, choose a product already in the comparison under
 **تمييز بطاقة منتج — اختياري**. The highlight follows that product when reordered.
 
-Enter specification names under **مواصفات المنتج** and fill in the corresponding values for each
-product. All layouts use the same saved selections and values. Names, images, prices and ratings come
-from the catalog. The comparison appears when at least two selected products are available and omits
-specifications with no visible values. Each **عرض المنتج** button opens its product’s page.
+Under **عنوان المقارنة**, choose how many rows to edit (0–10). Enter a value for each product.
+The label for each row is optional. Reducing the count hides the extra rows and keeps their saved values.
+You can also center the section title or clear it. All layouts share these settings and omit rows
+with no values for the available products.
+
+Names, images, prices and ratings come from the catalog. The comparison appears when at least two
+selected products are available. Each **عرض المنتج** button opens its product’s page. Choose a filled
+or outlined button. In custom color mode, the button uses the saved product link color until you
+choose a button color.
 
 In **شبكة الصور**, use **الصورة الأولى** for the wider photo below the headline, **الصورة الثانية**
 for the narrower photo beside it, and **الصورة الثالثة** for the tall photo below the offer.

@@ -56,8 +56,44 @@ test('native product selections keep their order and localized attributes, cappe
   for (const [lang, label, first] of [['en', 'Size', 'Small'], ['ar', 'الحجم', 'صغير']]) {
     const comparison = readComparison(settings, lang);
     assert.deepEqual(comparison.columns.map(column => column.id), [12, 21, 14, 15]);
-    assert.deepEqual(comparison.attributes, [{ index: 0, label }]);
+    assert.deepEqual(comparison.attributes, [{ index: 0, label }, { index: 2, label: '' }]);
     assert.deepEqual(comparison.columns.map(column => column.values[0]), [first, '30 ml', '', '']);
+  }
+});
+
+test('section and row titles can be cleared independently in each language', () => {
+  assert.equal(readComparison(undefined, 'ar').title, 'مقارنة المنتجات');
+  assert.equal(readComparison(undefined, 'en').centerTitle, false);
+  for (const title of [null, '', '   ', {}]) {
+    assert.equal(readComparison({ title }, 'en').title, '');
+  }
+  const config = {
+    title: { ar: ' ', en: 'Compare' }, center_title: 'true',
+    attribute_1: { ar: '', en: 'Size' }, products: [{ product: 12, value_1: '250 ml' }, { product: 21 }],
+  };
+  const arabic = readComparison(config, 'ar');
+  assert.equal(arabic.title, '');
+  assert.equal(arabic.centerTitle, true);
+  assert.deepEqual(arabic.attributes, [{ index: 0, label: '' }]);
+  const english = readComparison({ ...config, center_title: 'false' }, 'en');
+  assert.equal(english.title, 'Compare');
+  assert.equal(english.centerTitle, false);
+  assert.deepEqual(english.attributes, [{ index: 0, label: 'Size' }]);
+  assert.equal(readComparison({ title: { en: 'Compare' } }, 'ar').title, 'Compare');
+});
+
+test('the selected count limits numbered rows and keeps populated values with or without labels', () => {
+  const values = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['value_' + (i + 1), 'Value ' + (i + 1)]));
+  const config = { products: [{ product: 10, ...values }, { product: 11 }] };
+  for (let n = 0; n <= 10; ++n) {
+    for (const selection of [n, String(n), { value: String(n) }, [{ value: String(n) }]]) {
+      const result = readComparison({ ...config, attribute_count: selection }, 'en');
+      assert.deepEqual(result.attributes.map(row => row.index), Array.from({ length: n }, (_, i) => i));
+      assert.equal(result.columns.length, 2);
+    }
+  }
+  for (const value of [undefined, null, '', [], 'invalid', '1.5', -1, 11]) {
+    assert.equal(readComparison({ ...config, attribute_count: value }, 'en').attributes.length, 10);
   }
 });
 
@@ -67,10 +103,22 @@ test('the editor saves and reopens reordered product pickers with their own comp
   assert.equal(list.type, 'collection');
   assert.equal(list.minLength, 2);
   assert.equal(list.maxLength, 4);
-  assert.equal(field('attribute_fields').value, 'مواصفات المنتج');
+  assert.equal(field('attribute_fields').value, 'عنوان المقارنة');
+  assert.equal(definition.fields[definition.fields.indexOf(field('title')) + 1].id, 'center_title');
+  assert.equal(field('center_title').value, false);
+  const count = field('attribute_count');
+  assert.equal(count.format, 'dropdown-list');
+  assert.equal(count.value, '10');
+  assert.deepEqual(count.options.map(option => option.value), Array.from({ length: 11 }, (_, i) => String(i)));
+  assert.deepEqual(count.selected, [count.options[10]]);
   for (let n = 1; n <= 10; n++) {
-    assert.equal(field('attribute_' + n).multilanguage, true);
-    assert.equal(list.fields.find(input => input.id === 'products.value_' + n).multilanguage, true);
+    const label = field('attribute_' + n);
+    const value = list.fields.find(input => input.id === 'products.value_' + n);
+    assert.equal(label.multilanguage, true);
+    assert.equal(label.required, false);
+    assert.equal(value.multilanguage, true);
+    assert.ok(label.class);
+    assert.equal(value.class, label.class);
   }
   assert.equal(list.fields.find(input => input.id === 'products.product').source, 'products');
   assert.equal(readComparison({ products: list.value }, 'en').columns.length, 0);
@@ -80,7 +128,7 @@ test('the editor saves and reopens reordered product pickers with their own comp
     'products.value_5': { ar: 'الوزن ' + id, en: 'Weight ' + id },
     'products.value_10': { ar: 'المادة ' + id, en: 'Material ' + id },
   }));
-  const data = { products, layout: [field('layout').options[2]], featured_product: products[1]['products.product'],
+  const data = { products, attribute_count: [count.options[10]], layout: [field('layout').options[2]], featured_product: products[1]['products.product'],
     attribute_1: { ar: 'الحجم', en: 'Size' },
     attribute_5: { ar: 'الوزن', en: 'Weight' }, attribute_10: { ar: 'المادة', en: 'Material' } };
   const key = 'form-builder::data_' + name;
@@ -117,10 +165,18 @@ test('the editor saves and reopens reordered product pickers with their own comp
           p['products.value_5'][lang], p['products.value_10'][lang]]));
     }
   }
-  storage.setItem(key, JSON.stringify({ ...data, featured_product: [] }));
+  storage.setItem(key, JSON.stringify({ ...data, attribute_count: [count.options[0]], featured_product: [] }));
   const cleared = await editor.fetch('/__salla_demo/templates', { method: 'POST',
     body: JSON.stringify({ components: [{ name, fields: savedFields }] }) });
   const clearedPicker = cleared.components[0].fields.find(input => input.id === 'featured_product');
   assert.deepEqual(clearedPicker.value, []);
   assert.deepEqual(clearedPicker.selected, []);
+  const reducedFields = cleared.components[0].fields;
+  assert.equal(reducedFields.find(input => input.id === 'attribute_count').value, '0');
+  storage.setItem('form-builder::' + name, JSON.stringify(reducedFields));
+  restoreEditorFields(name, definition.fields, storage);
+  const reduced = Object.fromEntries(JSON.parse(storage.getItem('form-builder::' + name)).map(input => [input.id, input.value]));
+  assert.deepEqual(readComparison(reduced, 'ar').attributes, []);
+  assert.deepEqual(reduced.products, products);
+  assert.equal(readComparison({ ...reduced, attribute_count: '10' }, 'ar').attributes.at(-1).label, data.attribute_10.ar);
 });

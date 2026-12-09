@@ -4575,7 +4575,7 @@
           "type": "static",
           "format": "title",
           "variant": "h3",
-          "value": "<style>form:has(.rb-product-comparison-layout input:checked:not([value=cards])) .rb-product-comparison-featured,form:has(.rb-product-comparison-palette input[value=auto]:checked) .rb-product-comparison-custom-color{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>مقارنة المنتجات</span></strong></span>"
+          "value": "<style>form:has(.rb-product-comparison-layout input:checked:not([value=cards])) .rb-product-comparison-featured,form:has(.rb-product-comparison-palette input[value=auto]:checked) .rb-product-comparison-custom-color{display:none}form:has(.rb-pc-count .dropdown-toggle .rb-pc-n0) .rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n1) .rb-pc-row-1~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n2) .rb-pc-row-2~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n3) .rb-pc-row-3~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n4) .rb-pc-row-4~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n5) .rb-pc-row-5~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n6) .rb-pc-row-6~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n7) .rb-pc-row-7~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n8) .rb-pc-row-8~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n9) .rb-pc-row-9~.rb-pc-row{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>مقارنة المنتجات</span></strong></span>"
         },
         {
           "id": "title",
@@ -4590,6 +4590,15 @@
             "ar": "مقارنة المنتجات",
             "en": "Product comparison"
           }
+        },
+        {
+          "id": "center_title",
+          "type": "boolean",
+          "format": "switch",
+          "label": "توسيط عنوان القسم",
+          "required": false,
+          "value": false,
+          "selected": false
         },
         {
           "id": "layout",
@@ -4630,117 +4639,213 @@
           "type": "static",
           "format": "title",
           "variant": "h3",
-          "value": "مواصفات المنتج"
+          "value": "عنوان المقارنة"
+        },
+        {
+          "id": "attribute_count",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "عدد عناوين المقارنة",
+          "required": false,
+          "options": [
+            {
+              "label": "0",
+              "value": "0",
+              "key": "rihanna-product-comparison-count-0",
+              "icon": "sicon-list rb-pc-n0"
+            },
+            {
+              "label": "1",
+              "value": "1",
+              "key": "rihanna-product-comparison-count-1",
+              "icon": "sicon-list rb-pc-n1"
+            },
+            {
+              "label": "2",
+              "value": "2",
+              "key": "rihanna-product-comparison-count-2",
+              "icon": "sicon-list rb-pc-n2"
+            },
+            {
+              "label": "3",
+              "value": "3",
+              "key": "rihanna-product-comparison-count-3",
+              "icon": "sicon-list rb-pc-n3"
+            },
+            {
+              "label": "4",
+              "value": "4",
+              "key": "rihanna-product-comparison-count-4",
+              "icon": "sicon-list rb-pc-n4"
+            },
+            {
+              "label": "5",
+              "value": "5",
+              "key": "rihanna-product-comparison-count-5",
+              "icon": "sicon-list rb-pc-n5"
+            },
+            {
+              "label": "6",
+              "value": "6",
+              "key": "rihanna-product-comparison-count-6",
+              "icon": "sicon-list rb-pc-n6"
+            },
+            {
+              "label": "7",
+              "value": "7",
+              "key": "rihanna-product-comparison-count-7",
+              "icon": "sicon-list rb-pc-n7"
+            },
+            {
+              "label": "8",
+              "value": "8",
+              "key": "rihanna-product-comparison-count-8",
+              "icon": "sicon-list rb-pc-n8"
+            },
+            {
+              "label": "9",
+              "value": "9",
+              "key": "rihanna-product-comparison-count-9",
+              "icon": "sicon-list rb-pc-n9"
+            },
+            {
+              "label": "10",
+              "value": "10",
+              "key": "rihanna-product-comparison-count-10",
+              "icon": "sicon-list rb-pc-n10"
+            }
+          ],
+          "selected": [
+            {
+              "label": "10",
+              "value": "10",
+              "key": "rihanna-product-comparison-count-10",
+              "icon": "sicon-list rb-pc-n10"
+            }
+          ],
+          "value": "10",
+          "class": "rb-pc-count"
         },
         {
           "id": "attribute_1",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة الأولى",
+          "label": "العنوان الأول — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-1"
         },
         {
           "id": "attribute_2",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة الثانية",
+          "label": "العنوان الثاني — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-2"
         },
         {
           "id": "attribute_3",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة الثالثة",
+          "label": "العنوان الثالث — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-3"
         },
         {
           "id": "attribute_4",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة الرابعة",
+          "label": "العنوان الرابع — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-4"
         },
         {
           "id": "attribute_5",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة الخامسة",
+          "label": "العنوان الخامس — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-5"
         },
         {
           "id": "attribute_6",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة السادسة",
+          "label": "العنوان السادس — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-6"
         },
         {
           "id": "attribute_7",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة السابعة",
+          "label": "العنوان السابع — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-7"
         },
         {
           "id": "attribute_8",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة الثامنة",
+          "label": "العنوان الثامن — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-8"
         },
         {
           "id": "attribute_9",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة التاسعة",
+          "label": "العنوان التاسع — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-9"
         },
         {
           "id": "attribute_10",
           "type": "string",
           "format": "text",
           "icon": "sicon-format-text-alt",
-          "label": "اسم المواصفة العاشرة",
+          "label": "العنوان العاشر — اختياري",
           "multilanguage": true,
           "required": false,
           "maxLength": 60,
-          "value": null
+          "value": null,
+          "class": "rb-pc-row rb-pc-row-10"
         },
         {
           "id": "products",
@@ -4748,7 +4853,7 @@
           "format": "collection",
           "label": "منتجات المقارنة",
           "item_label": "منتج",
-          "description": "اختر من منتجين إلى أربعة منتجات مختلفة. يظهر السعر والتقييم تلقائيًا عند توفرهما. أدخل لكل منتج قيم المواصفات بالترتيب أعلاه.",
+          "description": "اختر من منتجين إلى أربعة منتجات مختلفة. يظهر السعر والتقييم تلقائيًا عند توفرهما. أدخل قيم المقارنة لكل منتج بالترتيب أعلاه.",
           "required": true,
           "minLength": 2,
           "maxLength": 4,
@@ -4780,101 +4885,111 @@
               "id": "products.value_1",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة الأولى",
+              "label": "قيمة العنوان الأول",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-1"
             },
             {
               "id": "products.value_2",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة الثانية",
+              "label": "قيمة العنوان الثاني",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-2"
             },
             {
               "id": "products.value_3",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة الثالثة",
+              "label": "قيمة العنوان الثالث",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-3"
             },
             {
               "id": "products.value_4",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة الرابعة",
+              "label": "قيمة العنوان الرابع",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-4"
             },
             {
               "id": "products.value_5",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة الخامسة",
+              "label": "قيمة العنوان الخامس",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-5"
             },
             {
               "id": "products.value_6",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة السادسة",
+              "label": "قيمة العنوان السادس",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-6"
             },
             {
               "id": "products.value_7",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة السابعة",
+              "label": "قيمة العنوان السابع",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-7"
             },
             {
               "id": "products.value_8",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة الثامنة",
+              "label": "قيمة العنوان الثامن",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-8"
             },
             {
               "id": "products.value_9",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة التاسعة",
+              "label": "قيمة العنوان التاسع",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-9"
             },
             {
               "id": "products.value_10",
               "type": "string",
               "format": "text",
-              "label": "قيمة المواصفة العاشرة",
+              "label": "قيمة العنوان العاشر",
               "multilanguage": true,
               "required": false,
               "maxLength": 120,
-              "value": null
+              "value": null,
+              "class": "rb-pc-row rb-pc-row-10"
             }
           ]
         },
@@ -4893,6 +5008,34 @@
           "selected": [],
           "value": [],
           "class": "rb-product-comparison-featured"
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-product-comparison-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-product-comparison-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-product-comparison-button-filled"
+            }
+          ],
+          "value": "filled"
         },
         {
           "id": "section_color_mode",
@@ -4952,6 +5095,17 @@
           "inputType": "color",
           "icon": "sicon-color-palette",
           "label": "لون رابط المنتج",
+          "required": false,
+          "value": null,
+          "class": "rb-product-comparison-custom-color"
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
           "required": false,
           "value": null,
           "class": "rb-product-comparison-custom-color"

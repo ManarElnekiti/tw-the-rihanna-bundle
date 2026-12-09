@@ -4,6 +4,7 @@ export const comparisonStyles = css`
   .comparison {
     display: grid; min-inline-size: 0; gap: clamp(1rem, 2.4cqi, 2rem);
   }
+  h2[data-centered] { text-align: center; }
   .table-scroll, .cards-scroll {
     min-inline-size: 0; overflow-x: auto; overscroll-behavior-inline: contain;
   }
@@ -43,8 +44,10 @@ export const comparisonStyles = css`
     display: block; inline-size: min(100%, clamp(5rem, 12cqi, 9rem)); block-size: auto; aspect-ratio: 1;
     object-fit: contain; border-radius: .75rem;
   }
-  .product-name { font-size: clamp(.95rem, 1.3cqi, 1.15rem); }
-  .product-link:is(:hover, :focus-visible) .product-name { text-decoration: underline; text-underline-offset: .2em; }
+  .product-name { font-size: clamp(.95rem, 1.3cqi, 1.15rem); border-radius: .25rem; }
+  .product-link:is(:hover, :focus-visible) .product-name {
+    color: var(--rb-heading); outline: 1px solid color-mix(in srgb, currentColor 45%, transparent); outline-offset: .15em;
+  }
   .price, .regular, .rating { font-variant-numeric: tabular-nums; }
   .price { font-weight: 650; }
   .price:has(+ .regular) { color: var(--rb-icon); }
@@ -100,7 +103,6 @@ export const comparisonStyles = css`
   [data-layout='editorial'] tbody tr:first-child td:last-child { border-start-end-radius: .65rem; }
   [data-layout='editorial'] tbody tr:last-child th { border-end-start-radius: .65rem; }
   [data-layout='editorial'] tbody tr:last-child td:last-child { border-end-end-radius: .65rem; }
-  [data-layout='editorial'] .action { border-radius: .8rem; }
 
   .cards-scroll {
     --card-gap: clamp(.625rem, 1.35cqi, 1.25rem);
@@ -119,6 +121,7 @@ export const comparisonStyles = css`
   .card-header { min-inline-size: 0; text-align: center; padding-block-end: 1rem; }
   .card-header .product-link { gap: .875rem; }
   .card-header .photo { aspect-ratio: 4 / 3; max-block-size: 22rem; background: var(--rb-panel-border); }
+  .card-header .product-image { object-fit: cover; }
   .compare-card[data-featured] .photo { background: color-mix(in srgb, var(--rb-button) 28%, var(--rb-surface)); }
   .card-header .product-name { padding-inline: var(--card-pad); font-weight: 700; line-height: 1.4; }
   .card-header .product-meta { margin-block-start: .35rem; padding-inline: var(--card-pad); }
@@ -129,11 +132,9 @@ export const comparisonStyles = css`
     border-block-start: 1px solid var(--rb-panel-border); font-size: .9375rem;
   }
   .spec-pair dd { margin: 0; text-align: end; color: var(--rb-heading); font-weight: 650; }
+  .spec-pair[data-unlabeled] dd { grid-column: 1 / -1; text-align: start; }
   .card-footer { margin-block-start: auto; padding: .65rem var(--card-pad) var(--card-pad); }
-  .card-footer .action {
-    inline-size: 100%; border-radius: .75rem; color: var(--rb-outline); background: var(--rb-surface);
-  }
-  .compare-card[data-featured] .action { color: var(--rb-on-button); background: var(--rb-button); }
+  .card-footer .action { inline-size: 100%; }
 
   /* Share row heights so long labels, values and product names also align across cards. */
   @supports (grid-template-rows: subgrid) {
@@ -147,7 +148,7 @@ export const comparisonStyles = css`
     .table-scroll { --product-min: max(9rem, 49cqi); }
     [data-layout='editorial'] .table-scroll { --product-min: max(7rem, 61cqi); }
     .cards-scroll {
-      grid-template-columns: repeat(var(--product-count), calc(100% - var(--card-gap) - clamp(1rem, 5cqi, 2rem)));
+      grid-template-columns: repeat(var(--product-count), calc((100% - var(--card-gap)) / 1.25));
       scrollbar-width: none;
     }
     .cards-scroll::-webkit-scrollbar { display: none; }
