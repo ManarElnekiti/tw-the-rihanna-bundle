@@ -133,6 +133,8 @@ export const comparisonStyles = css`
   }
   .spec-pair dd { margin: 0; text-align: end; color: var(--rb-heading); font-weight: 650; }
   .spec-pair[data-unlabeled] dd { grid-column: 1 / -1; text-align: start; }
+  .card-specs[data-centered] .spec-pair { grid-template-columns: minmax(0, 1fr); row-gap: .25rem; }
+  .card-specs[data-centered] dd { text-align: center; }
   .card-footer { margin-block-start: auto; padding: .65rem var(--card-pad) var(--card-pad); }
   .card-footer .action { inline-size: 100%; }
 

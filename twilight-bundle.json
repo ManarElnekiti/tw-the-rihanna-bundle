@@ -4575,7 +4575,7 @@
           "type": "static",
           "format": "title",
           "variant": "h3",
-          "value": "<style>form:has(.rb-product-comparison-layout input:checked:not([value=cards])) .rb-product-comparison-featured,form:has(.rb-product-comparison-palette input[value=auto]:checked) .rb-product-comparison-custom-color{display:none}form:has(.rb-pc-count .dropdown-toggle .rb-pc-n0) .rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n1) .rb-pc-row-1~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n2) .rb-pc-row-2~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n3) .rb-pc-row-3~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n4) .rb-pc-row-4~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n5) .rb-pc-row-5~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n6) .rb-pc-row-6~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n7) .rb-pc-row-7~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n8) .rb-pc-row-8~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n9) .rb-pc-row-9~.rb-pc-row{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>مقارنة المنتجات</span></strong></span>"
+          "value": "<style>form:has(.rb-product-comparison-layout input:checked:not([value=cards])) .rb-product-comparison-cards-only,form:has(.rb-product-comparison-palette input[value=auto]:checked) .rb-product-comparison-custom-color{display:none}form:has(.rb-pc-count .dropdown-toggle .rb-pc-n0) .rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n1) .rb-pc-row-1~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n2) .rb-pc-row-2~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n3) .rb-pc-row-3~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n4) .rb-pc-row-4~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n5) .rb-pc-row-5~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n6) .rb-pc-row-6~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n7) .rb-pc-row-7~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n8) .rb-pc-row-8~.rb-pc-row,form:has(.rb-pc-count .dropdown-toggle .rb-pc-n9) .rb-pc-row-9~.rb-pc-row{display:none}</style><span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>مقارنة المنتجات</span></strong></span>"
         },
         {
           "id": "title",
@@ -4633,6 +4633,16 @@
           ],
           "value": "classic",
           "class": "rb-product-comparison-layout"
+        },
+        {
+          "id": "center_card_values",
+          "type": "boolean",
+          "format": "switch",
+          "label": "توسيط قيم المقارنة",
+          "required": false,
+          "value": false,
+          "selected": false,
+          "class": "rb-product-comparison-cards-only"
         },
         {
           "id": "attribute_fields",
@@ -5007,7 +5017,7 @@
           "required": false,
           "selected": [],
           "value": [],
-          "class": "rb-product-comparison-featured"
+          "class": "rb-product-comparison-cards-only"
         },
         {
           "id": "section_button_style",

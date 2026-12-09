@@ -252,6 +252,37 @@ async function checkPresentationSettings(host, settings, frame) {
     if ([...root.querySelectorAll('.action')].some(button => getComputedStyle(button).backgroundColor !== 'rgb(113, 38, 91)')) {
       throw new Error(layout + ' should honor a previously saved custom link color on its buttons');
     }
+    if (layout === 'cards') {
+      const alignmentConfig = { ...custom, layout };
+      for (const center of [undefined, true, false]) {
+        host.config = { ...alignmentConfig, center_card_values: center };
+        await host.updateComplete;
+        const card = region.querySelector('article');
+        const [plain, labeled] = card.querySelectorAll('dd');
+        if (center) {
+          const cardBounds = card.getBoundingClientRect();
+          for (const value of [plain, labeled]) {
+            const range = document.createRange();
+            range.selectNodeContents(value);
+            const text = range.getBoundingClientRect();
+            if (Math.abs(text.left + text.width / 2 - cardBounds.left - cardBounds.width / 2) > 1) {
+              throw new Error('Both labeled and unlabeled comparison values should sit at the card center');
+            }
+          }
+          if (labeled.previousElementSibling.getBoundingClientRect().bottom > labeled.getBoundingClientRect().top + 1) {
+            throw new Error('A centered value should sit below its label');
+          }
+        } else if (getComputedStyle(plain).textAlign !== 'start' || getComputedStyle(labeled).textAlign !== 'end') {
+          throw new Error('Default and disabled value alignment should follow the storefront direction');
+        }
+      }
+    } else {
+      host.config = { ...host.config, center_card_values: true };
+      await host.updateComplete;
+      if (getComputedStyle(region.querySelector('tbody th')).textAlign !== 'start') {
+        throw new Error('The card alignment setting should preserve table row labels at the reading edge');
+      }
+    }
     const link = root.querySelector('.product-link');
     link.focus({ focusVisible: true });
     if ([link, link.querySelector('.product-name')].some(part => getComputedStyle(part).textDecorationLine !== 'none')) {

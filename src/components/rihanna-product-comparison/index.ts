@@ -153,7 +153,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
   }
 
   private renderCards(columns: ProductColumn[], attributes: Attributes) {
-    const { featuredProductId } = this.comparison;
+    const { centerCardValues, featuredProductId } = this.comparison;
     return html`<div class="cards-scroll" role="region" aria-labelledby="comparison-title" tabindex="0"
       style=${styleMap({ '--product-count': String(columns.length), '--card-rows': String(attributes.length + 2) })}>
       ${repeat(columns, column => column.id, ({ id, product, values }) => html`
@@ -162,7 +162,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
             ${id === featuredProductId ? html`<span class="sr-only">${labels[this.language].featured}</span>` : nothing}
             ${this.renderProductHeader(product)}
           </header>
-          ${attributes.length ? html`<dl class="card-specs">
+          ${attributes.length ? html`<dl class="card-specs" ?data-centered=${centerCardValues}>
             ${attributes.map(({ index, label }) => html`<div class="spec-pair" ?data-unlabeled=${!label}>
               <dt class=${label ? nothing : 'sr-only'}>${label || this.itemLabel(index)}</dt>
               <dd>${values[index] || this.missingValue()}</dd>

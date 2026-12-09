@@ -12,6 +12,7 @@ type ComparisonLayout = 'classic' | 'editorial' | 'cards';
 export type ComparisonSettings = ActionSettings & Partial<Record<`attribute_${AttributeNumber}`, Translation>> & {
   title?: Translation | null;
   center_title?: Switch;
+  center_card_values?: Switch;
   attribute_count?: Choice | number;
   layout?: Choice;
   products?: unknown;
@@ -32,6 +33,7 @@ export function readComparison(settings: ComparisonSettings | undefined, lang: L
   const activeNumbers = /^(?:[0-9]|10)$/.test(String(limit)) ? attributeNumbers.slice(0, Number(limit)) : [];
   const choice = selected(settings?.layout);
   const layout: ComparisonLayout = choice === 'editorial' || choice === 'cards' ? choice : 'classic';
+  const centerCardValues = layout === 'cards' && enabled(settings?.center_card_values ?? false);
   const columns: { id: number; values: string[] }[] = [];
   for (const get of collectionRowFields(settings?.products, 'products')) {
     const { productId } = productSelection(get('product'), lang);
@@ -46,5 +48,5 @@ export function readComparison(settings: ComparisonSettings | undefined, lang: L
   })).filter(({ index }) => columns.some(column => column.values[index]));
   const requestedId = layout === 'cards' ? productSelection(settings?.featured_product, lang).productId : undefined;
   const featuredProductId = columns.find(column => column.id === requestedId)?.id;
-  return { title, centerTitle, layout, columns, attributes, featuredProductId };
+  return { title, centerTitle, centerCardValues, layout, columns, attributes, featuredProductId };
 }
