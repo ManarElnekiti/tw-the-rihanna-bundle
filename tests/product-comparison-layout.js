@@ -13,6 +13,7 @@ export async function checkProductComparison() {
       const product = id => ({
         id, name: 'Daily conditioner ' + id, url: '/products/p' + id, currency: 'SAR', price: id === 1 ? null : 95,
         is_on_sale: id === 2, sale_price: id === 2 ? 75 : null, regular_price: id === 2 ? 95 : null,
+        image: id === 4 ? { url: '/assets/previews/rihanna-page-end.webp' } : undefined,
         rating: id === 4 ? { stars: 4.5, count: 10 } : undefined,
       });
       sdk.product = { async getDetails(id) {
@@ -99,11 +100,114 @@ export async function checkProductComparison() {
         await host.updateComplete;
         await frame();
         if (host.shadowRoot.querySelector('table')) throw new Error('A single available product cannot form a comparison');
+        await checkVisualPresets(host, lang, frame);
       } finally {
         host.remove();
       }
     }
   } finally {
     sdk.product = original;
+  }
+}
+
+async function checkVisualPresets(host, lang, frame) {
+  const products = [
+    { product: 4, value_1: '250 ml', value_10: 'Daily' },
+    { product: 2, value_10: 'After washing and thoroughly conditioning the hair' },
+    { product: 1, value_1: '30 ml' },
+  ];
+  const settings = { products, attribute_1: 'Capacity', attribute_10: 'Application', featured_product: [{ value: 2 }] };
+  const root = host.shadowRoot;
+  const previousTheme = document.documentElement.dataset.theme;
+  const pageWidth = document.documentElement.scrollWidth;
+  const rect = node => node.getBoundingClientRect();
+  const view = lang === 'ar' ? 'عرض المنتج' : 'View product';
+  try {
+    for (const layout of ['editorial', 'cards']) {
+      host.config = { ...settings, layout };
+      await host.updateComplete;
+      await frame();
+      const section = root.querySelector('section');
+      const region = section.querySelector('[role="region"]');
+      const headers = [...section.querySelectorAll(layout === 'cards' ? '.card-header' : 'th[scope="col"]:has(.product-link)')];
+      const actions = [...section.querySelectorAll('.action')];
+      if (section.querySelector('.comparison').dataset.layout !== layout || headers.length !== products.length ||
+          actions.length !== products.length || actions.some((action, index) => {
+            const title = headers[index].querySelector('.product-name').textContent.trim();
+            return action.pathname !== '/products/p' + products[index].product ||
+              !action.getAttribute('aria-label')?.includes(view) || !action.getAttribute('aria-label')?.includes(title);
+          })) throw new Error(layout + ' must keep product order, destinations and localized actions');
+
+      const stacked = ['img', '.product-name', '.price', '.rating'].map(selector => rect(headers[0].querySelector(selector)));
+      if (stacked.some((item, index) => !item.height || (index && item.top < stacked[index - 1].bottom - 2)) ||
+          !headers[1].querySelector('.photo-placeholder') || !headers[1].querySelector('s.regular')) {
+        throw new Error(layout + ' must stack the photograph, title, price and rating, and handle sales and missing photos');
+      }
+
+      let lightSurface;
+      for (const mode of ['light', 'dark']) {
+        document.documentElement.dataset.theme = mode;
+        await frame();
+        const surface = getComputedStyle(section).backgroundColor;
+        if (section.dataset.mode !== mode || surface === lightSurface) throw new Error(layout + ' must follow storefront color mode');
+        lightSurface = surface;
+      }
+
+      if (layout === 'editorial') {
+        const rows = [...section.querySelectorAll('tbody tr')];
+        if (rows.map(row => row.cells[0].textContent.trim()).join() !== 'Capacity,Application' ||
+            rows[0].cells[1].textContent.trim() !== '250 ml' || !rows[0].cells[2].textContent.includes('—') ||
+            getComputedStyle(rows[0].cells[1]).backgroundColor === getComputedStyle(rows[1].cells[1]).backgroundColor ||
+            parseFloat(getComputedStyle(rows[0].cells[1]).borderInlineEndWidth) > 0) {
+          throw new Error('The visual table should group specifications into alternating bands with aligned values');
+        }
+      } else {
+        const cards = [...section.querySelectorAll('.compare-card')];
+        if (cards.some(card => [...card.querySelectorAll('dt')].map(dt => dt.textContent.trim()).join() !== 'Capacity,Application') ||
+            cards[0].querySelector('dd').textContent.trim() !== '250 ml' || !cards[1].querySelector('dd').textContent.includes('—') ||
+            Math.abs(rect(actions[0]).bottom - rect(actions[1]).bottom) > 2) {
+          throw new Error('Cards should repeat the labels, preserve empty values and align their buttons');
+        }
+        const featured = section.querySelector('[data-featured]');
+        if (featured !== cards[1] || getComputedStyle(actions[0]).backgroundColor === getComputedStyle(actions[1]).backgroundColor) {
+          throw new Error('Only the selected product card should receive the highlighted treatment');
+        }
+      }
+
+      if (host.clientWidth < 768) {
+        const port = rect(region);
+        const sticky = layout === 'editorial' ? section.querySelector('tbody th') : null;
+        const pin = sticky && rect(sticky).left;
+        const second = rect(layout === 'cards' ? headers[1].parentElement : headers[1]);
+        const peek = Math.min(port.right, second.right) - Math.max(port.left, second.left);
+        if (document.documentElement.scrollWidth > pageWidth + 1) {
+          throw new Error(layout + ' must contain horizontal overflow in ' + lang);
+        }
+        if (region.tabIndex !== 0 || region.scrollWidth <= region.clientWidth || peek < 3 || peek >= second.width / 2) {
+          throw new Error(layout + ' must show a glimpse of the next product inside its focusable scroll region');
+        }
+        region.scrollTo({ left: lang === 'ar' ? -region.scrollWidth : region.scrollWidth, behavior: 'instant' });
+        await frame();
+        const last = rect(actions.at(-1));
+        if (!region.scrollLeft || last.left < port.left - 1 || last.right > port.right + 1 ||
+            (sticky && Math.abs(rect(sticky).left - pin) > 1)) {
+          throw new Error(layout + ' must reach the last product and keep any shared row labels pinned');
+        }
+      }
+    }
+    host.config = { ...settings, layout: 'cards', products: [products[1], products[0]] };
+    await host.updateComplete;
+    if (root.querySelector('.compare-card') !== root.querySelector('[data-featured]')) {
+      throw new Error('The highlighted product must survive reordering');
+    }
+    host.config = { layout: 'cards', products: settings.products };
+    await host.updateComplete;
+    await frame();
+    if (root.querySelector('dl, [data-featured]') || root.querySelectorAll('.card-footer a').length !== products.length) {
+      throw new Error('Cards without specifications or a featured selection must keep their product actions');
+    }
+  } finally {
+    if (previousTheme === undefined) delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = previousTheme;
   }
 }

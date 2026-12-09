@@ -53,14 +53,19 @@ including the Page Start and Page End frames and the divider above the footer li
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
 | اكتشف المجموعة · `rihanna-collection-hotspots` | A landscape photo with up to six product hotspots beside the complete set’s catalogue details and purchase button. |
 | شبكة الصور · `rihanna-inspiration-board` | A seven-tile desktop mosaic. On phones, swipe between two sections. A small edge of the adjacent section shows where to swipe. |
-| مقارنة المنتجات · `rihanna-product-comparison` | Compare two to four store products side by side by price, rating and up to ten merchant-defined specifications. On phones, the product columns scroll while the row labels stay visible. |
+| مقارنة المنتجات · `rihanna-product-comparison` | Compare two to four store products using a simple table, a photo-led table, or individual cards. All three layouts support up to ten specifications and horizontal scrolling on phones. |
 
-In **مقارنة المنتجات**, select distinct store products under **منتجات المقارنة**. The **عرض المنتج**
-button at the foot of each column opens that product’s page. Names, images, prices and ratings come
-from the catalog. To compare details such as capacity and material, enter their names under
-**مواصفات المنتج** and fill in the corresponding
-values for each product. Reordering a product moves its values with it. The table appears when at
-least two selected products are available. Rows with no values are omitted.
+In **مقارنة المنتجات**, select distinct store products under **منتجات المقارنة**. Choose a layout under
+**نمط المقارنة**. **جدول بسيط** is the default for new and existing comparisons. **جدول مميز** places a
+larger product photo, name, price and rating above shared specification rows. Both tables pin the
+specification labels when scrolling. **بطاقات** groups the photo, details and specifications in a card
+for each product. To highlight one card, choose a product already in the comparison under
+**تمييز بطاقة منتج — اختياري**. The highlight follows that product when reordered.
+
+Enter specification names under **مواصفات المنتج** and fill in the corresponding values for each
+product. All layouts use the same saved selections and values. Names, images, prices and ratings come
+from the catalog. The comparison appears when at least two selected products are available and omits
+specifications with no visible values. Each **عرض المنتج** button opens its product’s page.
 
 In **شبكة الصور**, use **الصورة الأولى** for the wider photo below the headline, **الصورة الثانية**
 for the narrower photo beside it, and **الصورة الثالثة** for the tall photo below the offer.

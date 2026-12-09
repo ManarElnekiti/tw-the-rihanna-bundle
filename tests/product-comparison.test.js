@@ -16,6 +16,35 @@ before(async () => {
 });
 after(() => server?.close());
 
+test('layouts use the approved names, preserve classic saved comparisons, and highlight only a compared product', () => {
+  const layout = definition.fields.find(field => field.id === 'layout');
+  const picker = definition.fields.find(field => field.id === 'featured_product');
+  assert.deepEqual(layout.options.map(option => [option.value, option.label]), [
+    ['classic', 'جدول بسيط'], ['editorial', 'جدول مميز'], ['cards', 'بطاقات'],
+  ]);
+  assert.equal(layout.value, 'classic');
+  assert.deepEqual(layout.selected, [layout.options[0]]);
+  assert.equal(picker.source, 'products');
+  assert.equal(picker.required, false);
+  assert.deepEqual(picker.value, []);
+
+  const config = { products: [{ product: 21 }, { product: 12 }], featured_product: [{ value: '12' }] };
+  for (const value of [undefined, [], 'retired-layout', { value: 'classic' }]) {
+    const result = readComparison({ ...config, layout: value }, 'ar');
+    assert.equal(result.layout, 'classic');
+    assert.equal(result.featuredProductId, undefined);
+  }
+  const editorial = readComparison({ ...config, layout: [{ value: 'editorial' }] }, 'en');
+  assert.equal(editorial.layout, 'editorial');
+  assert.equal(editorial.featuredProductId, undefined);
+  const cards = readComparison({ ...config, layout: 'cards', products: [...config.products].reverse() }, 'ar');
+  assert.equal(cards.layout, 'cards');
+  assert.equal(cards.featuredProductId, 12);
+  for (const selection of [undefined, [], { id: 45 }]) {
+    assert.equal(readComparison({ ...config, layout: 'cards', featured_product: selection }, 'en').featuredProductId, undefined);
+  }
+});
+
 test('native product selections keep their order and localized attributes, capped at four distinct IDs', () => {
   const settings = { attribute_1: { ar: 'الحجم', en: 'Size' }, attribute_2: 'Empty row', products: { products: [
     { 'products.product': [], product: 99 },
@@ -51,12 +80,17 @@ test('the editor saves and reopens reordered product pickers with their own comp
     'products.value_5': { ar: 'الوزن ' + id, en: 'Weight ' + id },
     'products.value_10': { ar: 'المادة ' + id, en: 'Material ' + id },
   }));
-  const data = { products, attribute_1: { ar: 'الحجم', en: 'Size' },
+  const data = { products, layout: [field('layout').options[2]], featured_product: products[1]['products.product'],
+    attribute_1: { ar: 'الحجم', en: 'Size' },
     attribute_5: { ar: 'الوزن', en: 'Weight' }, attribute_10: { ar: 'المادة', en: 'Material' } };
   const key = 'form-builder::data_' + name;
   const cache = new Map([[key, JSON.stringify(data)]]);
   const storage = { getItem: k => cache.get(k), setItem: (k, v) => cache.set(k, v) };
   const fields = definition.fields.map(input => ({ ...input, value: data[input.id] ?? input.value }));
+  // The drawer can hold the current selection while the named-template value is still empty.
+  const featured = fields.find(input => input.id === 'featured_product');
+  featured.selected = data.featured_product;
+  featured.value = [];
   const editor = { localStorage: storage, fetch: async (_, init) => JSON.parse(init.body) };
   await installTemplateSaveCompatibility(editor);
   const saved = await editor.fetch('/__salla_demo/templates', { method: 'POST',
@@ -67,9 +101,12 @@ test('the editor saves and reopens reordered product pickers with their own comp
   const reopened = JSON.parse(storage.getItem('form-builder::' + name));
   for (const inputs of [savedFields, reopened]) {
     const values = Object.fromEntries(inputs.map(input => [input.id, input.value]));
+    assert.deepEqual(inputs.find(input => input.id === 'featured_product').selected, data.featured_product);
     assert.deepEqual(values.products, products);
     for (const lang of ['ar', 'en']) {
       const comparison = readComparison(values, lang);
+      assert.equal(comparison.layout, 'cards');
+      assert.equal(comparison.featuredProductId, 11);
       assert.deepEqual(comparison.attributes, [
         { index: 0, label: data.attribute_1[lang] },
         { index: 4, label: data.attribute_5[lang] },
@@ -80,4 +117,10 @@ test('the editor saves and reopens reordered product pickers with their own comp
           p['products.value_5'][lang], p['products.value_10'][lang]]));
     }
   }
+  storage.setItem(key, JSON.stringify({ ...data, featured_product: [] }));
+  const cleared = await editor.fetch('/__salla_demo/templates', { method: 'POST',
+    body: JSON.stringify({ components: [{ name, fields: savedFields }] }) });
+  const clearedPicker = cleared.components[0].fields.find(input => input.id === 'featured_product');
+  assert.deepEqual(clearedPicker.value, []);
+  assert.deepEqual(clearedPicker.selected, []);
 });

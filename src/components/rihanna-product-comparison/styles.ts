@@ -4,15 +4,20 @@ export const comparisonStyles = css`
   .comparison {
     display: grid; min-inline-size: 0; gap: clamp(1rem, 2.4cqi, 2rem);
   }
+  .table-scroll, .cards-scroll {
+    min-inline-size: 0; overflow-x: auto; overscroll-behavior-inline: contain;
+  }
   .table-scroll {
     --label-width: clamp(5.25rem, 22cqi, 11rem);
     --product-min: 10rem;
-    position: relative; min-inline-size: 0; overflow-x: auto; isolation: isolate;
-    overscroll-behavior-inline: contain; scroll-padding-inline-start: var(--label-width);
-    border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;
-    box-shadow: var(--rb-panel-inset-shadow); scrollbar-width: thin;
+    position: relative; isolation: isolate; scroll-padding-inline-start: var(--label-width);
+    scrollbar-width: thin;
   }
-  .table-scroll:focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 2px; }
+  [data-layout='classic'] .table-scroll {
+    border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;
+    box-shadow: var(--rb-panel-inset-shadow);
+  }
+  :is(.table-scroll, .cards-scroll):focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 2px; }
   table {
     inline-size: 100%; min-inline-size: calc(var(--label-width) + var(--product-count) * var(--product-min));
     table-layout: fixed; border-collapse: separate; border-spacing: 0;
@@ -27,8 +32,8 @@ export const comparisonStyles = css`
     position: sticky; inset-inline-start: 0; z-index: 1; text-align: start;
     background: var(--rb-surface);
   }
-  tr > :not(:last-child) { border-inline-end: 1px solid var(--rb-panel-border); }
-  :is(tbody, tfoot) tr > * { border-block-start: 1px solid var(--rb-panel-border); }
+  [data-layout='classic'] tr > :not(:last-child) { border-inline-end: 1px solid var(--rb-panel-border); }
+  [data-layout='classic'] :is(tbody, tfoot) tr > * { border-block-start: 1px solid var(--rb-panel-border); }
   thead th { vertical-align: bottom; }
   .product-link {
     display: grid; justify-items: center; align-content: end; gap: .625rem;
@@ -49,8 +54,103 @@ export const comparisonStyles = css`
     overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 
+  /* Both visual presets keep the product photograph on its own line. */
+  .photo {
+    position: relative; display: grid; place-items: center; inline-size: 100%; overflow: hidden;
+    background: color-mix(in srgb, var(--rb-accent) 7%, var(--rb-surface));
+  }
+  .photo .product-image {
+    position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: 0;
+  }
+  .photo-placeholder { inline-size: 2.5rem; block-size: 2.5rem; color: var(--rb-copy); }
+  [data-layout='editorial'] .product-link:focus-visible, .card-header .product-link:focus-visible { outline-offset: -3px; }
+  .product-meta {
+    display: grid; justify-items: center; gap: .3rem; color: var(--rb-copy);
+    font-size: .9375rem; font-weight: 400;
+  }
+  .product-meta :is(.price-line, .rating) {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .3em;
+  }
+  .product-meta .price { font-size: 1.05em; }
+  .product-meta .rating { --star-color: #ad7200; }
+  [data-mode='dark'] .product-meta .rating { --star-color: #f6c458; }
+  .rating-star { color: var(--star-color); }
+  .rating-stars {
+    direction: ltr; unicode-bidi: isolate; white-space: nowrap;
+    background: linear-gradient(to right, var(--star-color) var(--star-fill), var(--rb-panel-border) var(--star-fill));
+    background-clip: text; color: transparent;
+  }
+  @media (forced-colors: active) {
+    .rating-stars { background: none; color: GrayText; }
+  }
+  .action-arrow { margin-inline-start: .45em; }
+
+  [data-layout='editorial'] thead th { vertical-align: top; padding-inline: clamp(.3rem, .7cqi, .75rem); }
+  [data-layout='editorial'] .photo { aspect-ratio: 1; max-block-size: 22rem; border-radius: .875rem; }
+  [data-layout='editorial'] .product-meta { margin-block-start: .35rem; }
+  [data-layout='editorial'] tbody tr {
+    --band: color-mix(in srgb, var(--rb-accent) 4%, var(--rb-surface));
+  }
+  [data-layout='editorial'] tbody tr:nth-child(even) {
+    --band: color-mix(in srgb, var(--rb-accent) 8%, var(--rb-surface));
+  }
+  [data-layout='editorial'] tbody :is(td, th) { background: var(--band); }
+  [data-layout='editorial'] tbody th { background: color-mix(in srgb, var(--rb-accent) 5%, var(--band)); }
+  [data-layout='editorial'] tbody tr:first-child th { border-start-start-radius: .65rem; }
+  [data-layout='editorial'] tbody tr:first-child td:last-child { border-start-end-radius: .65rem; }
+  [data-layout='editorial'] tbody tr:last-child th { border-end-start-radius: .65rem; }
+  [data-layout='editorial'] tbody tr:last-child td:last-child { border-end-end-radius: .65rem; }
+  [data-layout='editorial'] .action { border-radius: .8rem; }
+
+  .cards-scroll {
+    --card-gap: clamp(.625rem, 1.35cqi, 1.25rem);
+    --card-pad: clamp(.75rem, 1.5cqi, 1.4rem);
+    display: grid; grid-auto-flow: column; column-gap: var(--card-gap);
+    grid-template-columns: repeat(var(--product-count), minmax(12.5rem, 1fr));
+    scroll-snap-type: inline proximity; scrollbar-width: thin;
+  }
+  .compare-card {
+    position: relative; display: flex; flex-direction: column; min-inline-size: 0; overflow: clip;
+    overflow-wrap: anywhere; scroll-snap-align: start;
+    border: 1px solid var(--rb-panel-border); border-radius: 1.1rem;
+    background: var(--rb-surface); line-height: 1.5;
+  }
+  .compare-card[data-featured] { border-color: var(--rb-outline); }
+  .card-header { min-inline-size: 0; text-align: center; padding-block-end: 1rem; }
+  .card-header .product-link { gap: .875rem; }
+  .card-header .photo { aspect-ratio: 4 / 3; max-block-size: 22rem; background: var(--rb-panel-border); }
+  .compare-card[data-featured] .photo { background: color-mix(in srgb, var(--rb-button) 28%, var(--rb-surface)); }
+  .card-header .product-name { padding-inline: var(--card-pad); font-weight: 700; line-height: 1.4; }
+  .card-header .product-meta { margin-block-start: .35rem; padding-inline: var(--card-pad); }
+  .card-specs { margin: 0; }
+  .spec-pair {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center; gap: .65rem; margin-inline: var(--card-pad); padding-block: .8rem;
+    border-block-start: 1px solid var(--rb-panel-border); font-size: .9375rem;
+  }
+  .spec-pair dd { margin: 0; text-align: end; color: var(--rb-heading); font-weight: 650; }
+  .card-footer { margin-block-start: auto; padding: .65rem var(--card-pad) var(--card-pad); }
+  .card-footer .action {
+    inline-size: 100%; border-radius: .75rem; color: var(--rb-outline); background: var(--rb-surface);
+  }
+  .compare-card[data-featured] .action { color: var(--rb-on-button); background: var(--rb-button); }
+
+  /* Share row heights so long labels, values and product names also align across cards. */
+  @supports (grid-template-rows: subgrid) {
+    .cards-scroll { grid-template-rows: repeat(var(--card-rows), auto); }
+    .compare-card { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+    .card-specs { display: grid; grid-row: 2 / -2; grid-template-rows: subgrid; }
+    .card-footer { grid-row: -2 / -1; }
+  }
+
   @container (width < 768px) {
     .table-scroll { --product-min: max(9rem, 49cqi); }
+    [data-layout='editorial'] .table-scroll { --product-min: max(7rem, 61cqi); }
+    .cards-scroll {
+      grid-template-columns: repeat(var(--product-count), calc(100% - var(--card-gap) - clamp(1rem, 5cqi, 2rem)));
+      scrollbar-width: none;
+    }
+    .cards-scroll::-webkit-scrollbar { display: none; }
     th, td { font-size: .9375rem; }
   }
 `;
