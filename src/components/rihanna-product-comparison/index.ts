@@ -7,7 +7,7 @@ import { loadCatalogProduct, type CatalogProduct } from '../../shared/catalog-pr
 import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
 import type { Language } from '../../shared/settings';
-import { comparisonTitle, readComparison, type ComparisonSettings } from './settings';
+import { comparisonPalette, comparisonTitle, readComparison, type ComparisonSettings } from './settings';
 import { comparisonStyles } from './styles';
 
 const labels = {
@@ -128,12 +128,17 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
 
   private renderTable(columns: ProductColumn[], attributes: Attributes, classic: boolean) {
     const words = labels[this.language];
-    const row = (label: string | TemplateResult, values: (string | TemplateResult | undefined)[]) => values.some(Boolean)
-      ? html`<tr><th scope="row">${label}</th>${values.map(value => html`<td>${value || this.missingValue()}</td>`)}</tr>` : nothing;
-    return html`<div class="table-scroll" role="region" aria-labelledby="comparison-title" tabindex="0">
+    const hasLabels = attributes.some(({ label }) => Boolean(label));
+    const row = (label: string, values: (string | TemplateResult | undefined)[], hideLabel = false) => values.some(Boolean)
+      ? html`<tr>
+          ${hasLabels ? html`<th scope="row"><span class=${hideLabel ? 'sr-only' : nothing}>${label}</span></th>` : nothing}
+          ${values.map(value => html`<td>${hasLabels ? nothing : html`<span class="sr-only">${label} </span>`}${value || this.missingValue()}</td>`)}
+        </tr>` : nothing;
+    return html`<div class="table-scroll" ?data-row-labels=${hasLabels} role="region" aria-labelledby="comparison-title" tabindex="0">
       <table aria-labelledby="comparison-title" style=${styleMap({ '--product-count': String(columns.length) })}>
-        <colgroup><col class="label-column"><col span=${columns.length}></colgroup>
-        <thead><tr><th scope="col"><span class=${classic ? nothing : 'sr-only'}>${words.product}</span></th>
+        ${hasLabels ? html`<colgroup><col class="label-column"><col span=${columns.length}></colgroup>` : nothing}
+        <thead><tr>
+          ${hasLabels ? html`<th scope="col"><span class=${classic ? nothing : 'sr-only'}>${words.product}</span></th>` : nothing}
           ${repeat(columns, column => column.id, ({ product }) =>
             html`<th scope="col" abbr=${product.name}>${this.renderProductHeader(product)}</th>`)}
         </tr></thead>
@@ -141,11 +146,11 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
           ${classic ? row(words.price, columns.map(({ product }) => this.renderPrice(product))) : nothing}
           ${classic ? row(words.rating, columns.map(({ product }) => this.renderRating(product))) : nothing}
           ${attributes.map(({ label, index }) => row(
-            label || html`<span class="sr-only">${this.itemLabel(index)}</span>`, columns.map(column => column.values[index]),
+            label || this.itemLabel(index), columns.map(column => column.values[index]), !label,
           ))}
         </tbody>
         <tfoot><tr>
-          <th scope="row"><span class="sr-only">${words.view}</span></th>
+          ${hasLabels ? html`<th scope="row"><span class="sr-only">${words.view}</span></th>` : nothing}
           ${repeat(columns, column => column.id, ({ product }) => html`<td>${this.renderProductAction(product)}</td>`)}
         </tr></tfoot>
       </table>
@@ -187,6 +192,6 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
       ${title ? html`<h2 id="comparison-title" ?data-centered=${centerTitle}>${title}</h2>`
         : html`<span id="comparison-title" class="sr-only">${accessibleTitle}</span>`}
       ${layout === 'cards' ? this.renderCards(visible, specs) : this.renderTable(visible, specs, layout === 'classic')}
-    </div>`, accessibleTitle, { design, fullWidth: true, colorDefaults: { iconColor: '#8b4156' } });
+    </div>`, accessibleTitle, { design, fullWidth: true, palette: comparisonPalette(this, this.dark, design) });
   }
 }

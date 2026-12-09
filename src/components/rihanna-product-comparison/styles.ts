@@ -1,21 +1,24 @@
 import { css } from 'lit';
 
 export const comparisonStyles = css`
+  section { background: var(--comparison-section); }
   .comparison {
     display: grid; min-inline-size: 0; gap: clamp(1rem, 2.4cqi, 2rem);
   }
+  h2 { color: var(--comparison-title-ink); }
   h2[data-centered] { text-align: center; }
   .table-scroll, .cards-scroll {
     min-inline-size: 0; overflow-x: auto; overscroll-behavior-inline: contain;
   }
   .table-scroll {
-    --label-width: clamp(5.25rem, 22cqi, 11rem);
+    --label-width: 0px;
     --product-min: 10rem;
     position: relative; isolation: isolate; scroll-padding-inline-start: var(--label-width);
-    scrollbar-width: thin;
+    scrollbar-width: thin; border-radius: 1.25rem; background: var(--rb-surface);
   }
+  .table-scroll[data-row-labels] { --label-width: clamp(5.25rem, 22cqi, 11rem); }
   [data-layout='classic'] .table-scroll {
-    border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;
+    border: 1px solid var(--rb-panel-border);
     box-shadow: var(--rb-panel-inset-shadow);
   }
   :is(.table-scroll, .cards-scroll):focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 2px; }
@@ -29,7 +32,7 @@ export const comparisonStyles = css`
     text-align: center; line-height: 1.5; overflow-wrap: anywhere;
   }
   th { color: var(--rb-heading); font-weight: 650; }
-  tr > :first-child {
+  :where([data-row-labels]) tr > :first-child {
     position: sticky; inset-inline-start: 0; z-index: 1; text-align: start;
     background: var(--rb-surface);
   }
@@ -91,17 +94,15 @@ export const comparisonStyles = css`
   [data-layout='editorial'] thead th { vertical-align: top; padding-inline: clamp(.3rem, .7cqi, .75rem); }
   [data-layout='editorial'] .photo { aspect-ratio: 1; max-block-size: 22rem; border-radius: .875rem; }
   [data-layout='editorial'] .product-meta { margin-block-start: .35rem; }
-  [data-layout='editorial'] tbody tr {
-    --band: color-mix(in srgb, var(--rb-accent) 4%, var(--rb-surface));
-  }
   [data-layout='editorial'] tbody tr:nth-child(even) {
-    --band: color-mix(in srgb, var(--rb-accent) 8%, var(--rb-surface));
+    --rb-heading: var(--comparison-band-heading);
+    --row-background: var(--comparison-band);
+    color: var(--comparison-band-copy);
   }
-  [data-layout='editorial'] tbody :is(td, th) { background: var(--band); }
-  [data-layout='editorial'] tbody th { background: color-mix(in srgb, var(--rb-accent) 5%, var(--band)); }
-  [data-layout='editorial'] tbody tr:first-child th { border-start-start-radius: .65rem; }
+  [data-layout='editorial'] tbody :is(td, th) { background: var(--row-background, var(--rb-surface)); }
+  [data-layout='editorial'] tbody tr:first-child > :first-child { border-start-start-radius: .65rem; }
   [data-layout='editorial'] tbody tr:first-child td:last-child { border-start-end-radius: .65rem; }
-  [data-layout='editorial'] tbody tr:last-child th { border-end-start-radius: .65rem; }
+  [data-layout='editorial'] tbody tr:last-child > :first-child { border-end-start-radius: .65rem; }
   [data-layout='editorial'] tbody tr:last-child td:last-child { border-end-end-radius: .65rem; }
 
   .cards-scroll {

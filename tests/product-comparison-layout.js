@@ -222,14 +222,71 @@ async function checkVisualPresets(host, lang, frame) {
   }
 }
 
-function contrastRatio(ink, surface) {
-  const luminance = color => color.match(/[\d.]+/g).slice(0, 3).reduce((sum, channel, index) => {
-    const value = Number(channel) / 255;
+// Resolve color-mix() and transparent table cells to the actual sRGB paint.
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+function paintAt(node) {
+  const layers = [];
+  for (let element = node; element; element = element.parentElement) {
+    layers.push(getComputedStyle(element).backgroundColor);
+  }
+  pixel.clearRect(0, 0, 1, 1);
+  for (const color of layers.reverse()) {
+    pixel.fillStyle = color;
+    pixel.fillRect(0, 0, 1, 1);
+  }
+  return Array.from(pixel.getImageData(0, 0, 1, 1).data).slice(0, 3);
+}
+
+function luminance(rgb) {
+  return rgb.reduce((sum, channel, index) => {
+    const value = channel / 255;
     const linear = value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
     return sum + linear * [.2126, .7152, .0722][index];
   }, .05);
-  const a = luminance(ink), b = luminance(surface);
-  return Math.max(a, b) / Math.min(a, b);
+}
+
+function contrastAt(element) {
+  const background = luminance(paintAt(element));
+  pixel.fillStyle = getComputedStyle(element).color;
+  pixel.fillRect(0, 0, 1, 1);
+  const ink = luminance(Array.from(pixel.getImageData(0, 0, 1, 1).data).slice(0, 3));
+  return Math.max(ink, background) / Math.min(ink, background);
+}
+
+function checkTableColumns(region, productCount, hasLabels, lang) {
+  const table = region.querySelector('table');
+  const firstHeader = table.tHead.rows[0].cells[0];
+  const expected = productCount + Number(hasLabels);
+  if (region.hasAttribute('data-row-labels') !== hasLabels || table.querySelectorAll('thead a').length !== productCount ||
+      Array.from(table.rows).some(row => row.cells.length !== expected)) {
+    throw new Error('Only populated, titled comparison rows should reserve a label column');
+  }
+  if (hasLabels) {
+    if (getComputedStyle(firstHeader).position !== 'sticky' || !table.querySelector('tbody th[scope="row"]')) {
+      throw new Error('A mix of titled and untitled rows must keep a shared sticky label column');
+    }
+    return;
+  }
+  const tableWidth = table.getBoundingClientRect().width;
+  if (table.querySelector('.label-column, tbody th') || firstHeader.scope !== 'col' ||
+      getComputedStyle(firstHeader).position === 'sticky' || parseFloat(getComputedStyle(region).scrollPaddingInlineStart) > 0 ||
+      Math.abs(firstHeader.getBoundingClientRect().width - tableWidth / productCount) > 1) {
+    throw new Error('Untitled columns must divide the entire table width without a pinned product or a leftover gutter');
+  }
+  for (const row of table.tBodies[0].rows) {
+    if (Array.from(row.cells).some(cell => !cell.querySelector('.sr-only')?.textContent.trim())) {
+      throw new Error('Each value in an untitled table must retain an accessible row description');
+    }
+  }
+  if (region.scrollWidth > region.clientWidth + 1) {
+    region.scrollTo({ left: lang === 'ar' ? -region.scrollWidth : region.scrollWidth, behavior: 'instant' });
+    const last = table.tHead.rows[0].cells[productCount - 1].getBoundingClientRect();
+    const bounds = region.getBoundingClientRect();
+    if (Math.abs(region.scrollLeft) < 1 || last.left < bounds.left - 1 || last.right > bounds.right + 1) {
+      throw new Error('The final untitled product column must remain reachable by scrolling');
+    }
+    region.scrollTo({ left: 0, behavior: 'instant' });
+  }
 }
 
 async function checkPresentationSettings(host, settings, frame) {
@@ -277,7 +334,7 @@ async function checkPresentationSettings(host, settings, frame) {
         }
       }
     } else {
-      host.config = { ...host.config, center_card_values: true };
+      host.config = { ...host.config, attribute_count: '10', center_card_values: true };
       await host.updateComplete;
       if (getComputedStyle(region.querySelector('tbody th')).textAlign !== 'start') {
         throw new Error('The card alignment setting should preserve table row labels at the reading edge');
@@ -292,6 +349,7 @@ async function checkPresentationSettings(host, settings, frame) {
     for (const count of [0, 10, 1]) {
       host.config = { ...custom, layout, title: '', attribute_count: String(count) };
       await host.updateComplete;
+      if (layout !== 'cards') checkTableColumns(region, settings.products.length, count === 10, host.lang);
       const heading = section.querySelector('h2');
       const hasValue = region.textContent.includes('250 ml');
       if ((heading && heading.getBoundingClientRect().height > 1) || !accessibleName(region) ||
@@ -303,13 +361,25 @@ async function checkPresentationSettings(host, settings, frame) {
     for (const mode of ['light', 'dark']) {
       document.documentElement.dataset.theme = mode;
       await frame();
+      for (const background of mode === 'light' ? [undefined, '#675452', '#666666'] : [undefined]) {
+        host.config = { ...custom, layout, section_light_background: background };
+        await host.updateComplete;
+        const backing = luminance(paintAt(section));
+        const elements = layout === 'cards' ? 'article .product-name, article dd' : 'thead .product-name, tbody td';
+        for (const value of section.querySelectorAll(elements)) {
+          if (luminance(paintAt(value)) <= backing || contrastAt(value) < 4.5) {
+            throw new Error(`${layout} must have readable text on a lighter panel in ${mode} mode (${background ?? 'default'})`);
+          }
+        }
+      }
       for (const style of ['filled', 'outlined']) {
         host.config = { ...custom, layout, section_button_style: style, section_button_color: '#28665b' };
         await host.updateComplete;
         for (const button of section.querySelectorAll('.action')) {
           const paint = getComputedStyle(button);
-          const expected = style === 'filled' ? 'rgb(40, 102, 91)' : getComputedStyle(section).backgroundColor;
-          if (paint.backgroundColor !== expected || contrastRatio(paint.color, expected) < 4.5 ||
+          const panel = button.closest('article, .table-scroll');
+          const expected = style === 'filled' ? 'rgb(40, 102, 91)' : getComputedStyle(panel).backgroundColor;
+          if (paint.backgroundColor !== expected || contrastAt(button) < 4.5 ||
               (style === 'outlined' && paint.borderTopColor !== paint.color) ||
               parseFloat(paint.borderTopLeftRadius) < button.getBoundingClientRect().height / 2) {
             throw new Error(`${layout} must use pill-shaped ${style} buttons with the selected colors in ${mode} mode`);

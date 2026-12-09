@@ -58,7 +58,7 @@ including the Page Start and Page End frames and the divider above the footer li
 In **مقارنة المنتجات**, select distinct store products under **منتجات المقارنة**. Choose a layout under
 **نمط المقارنة**. **جدول بسيط** is the default for new and existing comparisons. **جدول مميز** places a
 larger product photo, name, price and rating above shared specification rows. Both tables pin the
-specification labels when scrolling. **بطاقات** groups the photo, details and specifications in a card
+label column when at least one displayed row has a title. With no row titles, the products use the full table width. **بطاقات** groups the photo, details and specifications in a card
 for each product. On mobile it shows one full card and a quarter of the next. To highlight a card, choose a product already in the comparison under
 **تمييز بطاقة منتج — اختياري**. The highlight follows that product when reordered.
 
