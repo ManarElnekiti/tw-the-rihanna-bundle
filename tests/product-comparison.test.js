@@ -46,7 +46,7 @@ test('layouts use the approved names, preserve classic saved comparisons, and hi
 });
 
 test('native product selections keep their order and localized attributes, capped at four distinct IDs', () => {
-  const settings = { attribute_1: { ar: 'الحجم', en: 'Size' }, attribute_2: 'Empty row', products: { products: [
+  const settings = { attribute_count: '3', attribute_1: { ar: 'الحجم', en: 'Size' }, attribute_2: 'Empty row', products: { products: [
     { 'products.product': [], product: 99 },
     { 'products.product': [{ value: '12' }], 'products.value_1': { ar: 'صغير', en: 'Small' } },
     { products: [{ product: { id: 21 }, value_1: '30 ml' }] },
@@ -69,7 +69,7 @@ test('section and row titles can be cleared independently in each language', () 
   }
   const config = {
     title: { ar: ' ', en: 'Compare' }, center_title: 'true',
-    attribute_1: { ar: '', en: 'Size' }, products: [{ product: 12, value_1: '250 ml' }, { product: 21 }],
+    attribute_count: '1', attribute_1: { ar: '', en: 'Size' }, products: [{ product: 12, value_1: '250 ml' }, { product: 21 }],
   };
   const arabic = readComparison(config, 'ar');
   assert.equal(arabic.title, '');
@@ -93,7 +93,7 @@ test('the selected count limits numbered rows and keeps populated values with or
     }
   }
   for (const value of [undefined, null, '', [], 'invalid', '1.5', -1, 11]) {
-    assert.equal(readComparison({ ...config, attribute_count: value }, 'en').attributes.length, 10);
+    assert.equal(readComparison({ ...config, attribute_count: value }, 'en').attributes.length, 0);
   }
 });
 
@@ -108,9 +108,9 @@ test('the editor saves and reopens reordered product pickers with their own comp
   assert.equal(field('center_title').value, false);
   const count = field('attribute_count');
   assert.equal(count.format, 'dropdown-list');
-  assert.equal(count.value, '10');
+  assert.equal(count.value, '0');
   assert.deepEqual(count.options.map(option => option.value), Array.from({ length: 11 }, (_, i) => String(i)));
-  assert.deepEqual(count.selected, [count.options[10]]);
+  assert.deepEqual(count.selected, [count.options[0]]);
   for (let n = 1; n <= 10; n++) {
     const label = field('attribute_' + n);
     const value = list.fields.find(input => input.id === 'products.value_' + n);

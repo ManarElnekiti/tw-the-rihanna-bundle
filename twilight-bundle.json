@@ -4718,13 +4718,13 @@
           ],
           "selected": [
             {
-              "label": "10",
-              "value": "10",
-              "key": "rihanna-product-comparison-count-10",
-              "icon": "sicon-list rb-pc-n10"
+              "label": "0",
+              "value": "0",
+              "key": "rihanna-product-comparison-count-0",
+              "icon": "sicon-list rb-pc-n0"
             }
           ],
-          "value": "10",
+          "value": "0",
           "class": "rb-pc-count"
         },
         {

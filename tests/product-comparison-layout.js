@@ -22,7 +22,7 @@ export async function checkProductComparison() {
         if (id === 97) return { data: { ...product(id), url: 'javascript:void(0)' } };
         return { data: product(id) };
       } };
-      const config = products => ({ attribute_1: 'Capacity', products });
+      const config = products => ({ attribute_count: '1', attribute_1: 'Capacity', products });
       host.config = config([{ product: 98, value_1: 'Old' }, { product: 99 }]);
       document.body.append(host);
       try {
@@ -116,7 +116,7 @@ async function checkVisualPresets(host, lang, frame) {
     { product: 2, value_10: 'After washing and thoroughly conditioning the hair' },
     { product: 1, value_1: '30 ml' },
   ];
-  const settings = { products, attribute_1: 'Capacity', attribute_10: 'Application', featured_product: [{ value: 2 }] };
+  const settings = { products, attribute_count: '10', attribute_1: 'Capacity', attribute_10: 'Application', featured_product: [{ value: 2 }] };
   const root = host.shadowRoot;
   const previousTheme = document.documentElement.dataset.theme;
   const pageWidth = document.documentElement.scrollWidth;
@@ -209,7 +209,7 @@ async function checkVisualPresets(host, lang, frame) {
     if (root.querySelector('.compare-card') !== root.querySelector('[data-featured]')) {
       throw new Error('The highlighted product must survive reordering');
     }
-    host.config = { layout: 'cards', attribute_count: '0', products: settings.products };
+    host.config = { layout: 'cards', products: settings.products };
     await host.updateComplete;
     await frame();
     if (root.querySelector('dl, [data-featured]') || root.querySelectorAll('.card-footer a').length !== products.length) {

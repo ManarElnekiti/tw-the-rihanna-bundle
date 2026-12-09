@@ -29,7 +29,7 @@ export function readComparison(settings: ComparisonSettings | undefined, lang: L
   const centerTitle = enabled(settings?.center_title ?? false);
   const count = settings?.attribute_count;
   const limit = typeof count === 'number' ? count : selected(count);
-  const activeNumbers = /^(?:[0-9]|10)$/.test(String(limit)) ? attributeNumbers.slice(0, Number(limit)) : attributeNumbers;
+  const activeNumbers = /^(?:[0-9]|10)$/.test(String(limit)) ? attributeNumbers.slice(0, Number(limit)) : [];
   const choice = selected(settings?.layout);
   const layout: ComparisonLayout = choice === 'editorial' || choice === 'cards' ? choice : 'classic';
   const columns: { id: number; values: string[] }[] = [];
