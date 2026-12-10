@@ -16,8 +16,8 @@ const labels = {
 };
 
 interface CatalogEntry {
-  product?: CatalogProduct;
-  failed?: boolean;
+  // Undefined while loading, null after an unsuccessful request.
+  product?: CatalogProduct | null;
 }
 
 interface ProductColumn {
@@ -45,7 +45,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
     if (this.catalogLanguage !== lang) this.catalog.clear();
     this.catalogLanguage = lang;
     for (const [id, entry] of this.catalog) {
-      if (!columns.some(column => column.id === id) || (entry.failed && changes.has('config'))) this.catalog.delete(id);
+      if (!columns.some(column => column.id === id) || (entry.product === null && changes.has('config'))) this.catalog.delete(id);
     }
     for (const { id } of columns) {
       if (this.catalog.has(id)) continue;
@@ -54,8 +54,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
       void loadCatalogProduct(id, lang, this.ownerDocument.baseURI).then(product => {
         // A picker edit, language switch or disconnect may have replaced this request.
         if (this.catalog.get(id) !== entry) return;
-        entry.product = product;
-        entry.failed = !product;
+        entry.product = product ?? null;
         if (product) this.requestUpdate();
       });
     }
@@ -135,7 +134,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
           ${values.map(value => html`<td>${hasLabels ? nothing : html`<span class="sr-only">${label} </span>`}${value || this.missingValue()}</td>`)}
         </tr>` : nothing;
     return html`<div class="table-panel"><div class="table-scroll" ?data-row-labels=${hasLabels} role="region" aria-labelledby="comparison-title" tabindex="0">
-      <table aria-labelledby="comparison-title" style=${styleMap({ '--product-count': String(columns.length) })}>
+      <table aria-labelledby="comparison-title">
         ${hasLabels ? html`<colgroup><col class="label-column"><col span=${columns.length}></colgroup>` : nothing}
         <thead><tr>
           ${hasLabels ? html`<th scope="col"><span class=${classic ? nothing : 'sr-only'}>${words.product}</span></th>` : nothing}
@@ -160,7 +159,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
   private renderCards(columns: ProductColumn[], attributes: Attributes) {
     const { centerCardValues, featuredProductId } = this.comparison;
     return html`<div class="cards-scroll" role="region" aria-labelledby="comparison-title" tabindex="0"
-      style=${styleMap({ '--product-count': String(columns.length), '--card-rows': String(attributes.length + 2) })}>
+      style=${styleMap({ '--card-rows': String(attributes.length + 2) })}>
       ${repeat(columns, column => column.id, ({ id, product, values }) => html`
         <article class="compare-card" ?data-featured=${id === featuredProductId} aria-label=${product.name}>
           <header class="card-header">
@@ -188,7 +187,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
     const specs = attributes.filter(({ index }) => visible.some(column => column.values[index]));
     const accessibleTitle = title || comparisonTitle[this.language];
     const design = { ...this.config, section_button_color: this.config?.section_button_color || this.config?.section_link_color };
-    return this.frame(html`<div class="comparison" data-layout=${layout}>
+    return this.frame(html`<div class="comparison" data-layout=${layout} style=${styleMap({ '--product-count': String(visible.length) })}>
       ${title ? html`<h2 id="comparison-title" ?data-centered=${centerTitle}>${title}</h2>`
         : html`<span id="comparison-title" class="sr-only">${accessibleTitle}</span>`}
       ${layout === 'cards' ? this.renderCards(visible, specs) : this.renderTable(visible, specs, layout === 'classic')}

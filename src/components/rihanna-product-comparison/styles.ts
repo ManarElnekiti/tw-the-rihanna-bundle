@@ -6,7 +6,7 @@ export const comparisonStyles = css`
   }
   h2[data-centered] { text-align: center; }
   .table-scroll, .cards-scroll {
-    min-inline-size: 0; overflow-x: auto; overscroll-behavior-inline: contain;
+    min-inline-size: 0; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin;
   }
   .table-panel, .compare-card {
     position: relative; isolation: isolate; min-inline-size: 0;
@@ -21,7 +21,7 @@ export const comparisonStyles = css`
     --label-width: 0px;
     --product-min: 10rem;
     position: relative; scroll-padding-inline-start: var(--label-width);
-    scrollbar-width: thin; border-radius: inherit; background: inherit;
+    border-radius: inherit; background: inherit;
   }
   .table-scroll[data-row-labels] { --label-width: clamp(5.25rem, 22cqi, 11rem); }
   :is(.table-scroll, .cards-scroll):focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 2px; }
@@ -46,9 +46,9 @@ export const comparisonStyles = css`
     display: grid; justify-items: center; align-content: end; gap: .625rem;
     min-block-size: 2.75rem; color: var(--rb-link); text-decoration: none; border-radius: .375rem;
   }
-  .product-image {
-    display: block; inline-size: min(100%, clamp(5rem, 12cqi, 9rem)); block-size: auto; aspect-ratio: 1;
-    object-fit: contain; border-radius: .75rem;
+  .product-image { display: block; object-fit: contain; }
+  [data-layout='classic'] .product-image {
+    inline-size: min(100%, clamp(5rem, 12cqi, 9rem)); block-size: auto; aspect-ratio: 1; border-radius: .75rem;
   }
   .product-name { font-size: clamp(.95rem, 1.3cqi, 1.15rem); border-radius: .25rem; }
   .product-link:is(:hover, :focus-visible) .product-name {
@@ -65,16 +65,15 @@ export const comparisonStyles = css`
 
   /* Both visual presets keep the product photograph on its own line. */
   .photo {
-    position: relative; display: grid; place-items: center; inline-size: 100%; overflow: hidden;
-    background: color-mix(in srgb, var(--rb-accent) 7%, var(--rb-surface));
+    position: relative; display: grid; place-items: center; inline-size: 100%; max-block-size: 22rem; overflow: hidden;
   }
   .photo .product-image {
-    position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: 0;
+    position: absolute; inset: 0; inline-size: 100%; block-size: 100%;
   }
   .photo-placeholder { inline-size: 2.5rem; block-size: 2.5rem; color: var(--rb-copy); }
-  [data-layout='editorial'] .product-link:focus-visible, .card-header .product-link:focus-visible { outline-offset: -3px; }
+  :is([data-layout='editorial'], [data-layout='cards']) .product-link:focus-visible { outline-offset: -3px; }
   .product-meta {
-    display: grid; justify-items: center; gap: .3rem; color: var(--rb-copy);
+    display: grid; justify-items: center; gap: .3rem; margin-block-start: .35rem; color: var(--rb-copy);
     font-size: .9375rem; font-weight: 400;
   }
   .product-meta :is(.price-line, .rating) {
@@ -97,8 +96,9 @@ export const comparisonStyles = css`
   section:has(> [data-layout='editorial']) { background-color: var(--comparison-section); }
   [data-layout='editorial'] h2 { color: var(--comparison-title-ink); }
   [data-layout='editorial'] thead th { vertical-align: top; padding-inline: clamp(.3rem, .7cqi, .75rem); }
-  [data-layout='editorial'] .photo { aspect-ratio: 1; max-block-size: 22rem; border-radius: .875rem; }
-  [data-layout='editorial'] .product-meta { margin-block-start: .35rem; }
+  [data-layout='editorial'] .photo {
+    aspect-ratio: 1; border-radius: .875rem; background: color-mix(in srgb, var(--rb-accent) 7%, var(--rb-surface));
+  }
   [data-layout='editorial'] tbody tr:nth-child(even) {
     --band: var(--comparison-band); --rb-heading: var(--comparison-band-heading);
     color: var(--comparison-band-copy);
@@ -114,7 +114,7 @@ export const comparisonStyles = css`
     --card-pad: clamp(.75rem, 1.5cqi, 1.4rem);
     display: grid; grid-auto-flow: column; column-gap: var(--card-gap);
     grid-template-columns: repeat(var(--product-count), minmax(12.5rem, 1fr));
-    scroll-snap-type: inline proximity; scrollbar-width: thin;
+    scroll-snap-type: inline proximity;
   }
   .compare-card {
     display: flex; flex-direction: column; overflow: clip;
@@ -123,11 +123,11 @@ export const comparisonStyles = css`
   .compare-card[data-featured] { border-color: var(--rb-outline); }
   .card-header { min-inline-size: 0; text-align: center; padding-block-end: 1rem; }
   .card-header .product-link { gap: .875rem; }
-  .card-header .photo { aspect-ratio: 4 / 3; max-block-size: 22rem; background: var(--rb-panel-border); }
+  .card-header .photo { aspect-ratio: 4 / 3; background: var(--rb-panel-border); }
   .card-header .product-image { object-fit: cover; }
   .compare-card[data-featured] .photo { background: color-mix(in srgb, var(--rb-button) 28%, var(--rb-surface)); }
   .card-header .product-name { padding-inline: var(--card-pad); font-weight: 700; line-height: 1.4; }
-  .card-header .product-meta { margin-block-start: .35rem; padding-inline: var(--card-pad); }
+  .card-header .product-meta { padding-inline: var(--card-pad); }
   .card-specs { margin: 0; }
   .spec-pair {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);

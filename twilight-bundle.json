@@ -4716,7 +4716,7 @@
               "label": "10",
               "value": "10",
               "key": "rihanna-product-comparison-count-10",
-              "icon": "sicon-list rb-pc-n10"
+              "icon": "sicon-list"
             }
           ],
           "selected": [
@@ -4848,7 +4848,7 @@
           "required": false,
           "maxLength": 60,
           "value": null,
-          "class": "rb-pc-row rb-pc-row-10"
+          "class": "rb-pc-row"
         },
         {
           "id": "products",
@@ -4992,7 +4992,7 @@
               "required": false,
               "maxLength": 120,
               "value": null,
-              "class": "rb-pc-row rb-pc-row-10"
+              "class": "rb-pc-row"
             }
           ]
         },

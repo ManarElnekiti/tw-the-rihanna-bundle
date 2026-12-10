@@ -10,6 +10,8 @@ export async function checkProductComparison() {
       const pageWidth = document.documentElement.scrollWidth;
       let releaseOldRequest;
       const delayed = new Promise(resolve => { releaseOldRequest = resolve; });
+      const requests = new Map();
+      let availableOnRetry = false;
       const product = id => ({
         id, name: 'Daily conditioner ' + id, url: '/products/p' + id, currency: 'SAR', price: id === 1 ? null : 95,
         is_on_sale: id === 2, sale_price: id === 2 ? 75 : null, regular_price: id === 2 ? 95 : null,
@@ -17,17 +19,31 @@ export async function checkProductComparison() {
         rating: id === 4 ? { stars: 4.5, count: 10 } : undefined,
       });
       sdk.product = { async getDetails(id) {
+        requests.set(id, (requests.get(id) ?? 0) + 1);
         if (id === 98) return delayed;
-        if (id === 99) throw new Error('Unavailable');
+        if (id === 99 && !availableOnRetry) throw new Error('Unavailable');
         if (id === 97) return { data: { ...product(id), url: 'javascript:void(0)' } };
         return { data: product(id) };
       } };
       const config = products => ({ attribute_count: '1', attribute_1: 'Capacity', products });
-      host.config = config([{ product: 98, value_1: 'Old' }, { product: 99 }]);
+      host.config = config([{ product: 98, value_1: 'Old' }, { product: 99 }, { product: 2 }]);
       document.body.append(host);
       try {
         await host.updateComplete;
         await frame();
+        if (host.shadowRoot.querySelector('table') || requests.get(99) !== 1) {
+          throw new Error('An unavailable selection should wait for a settings change before retrying');
+        }
+        availableOnRetry = true;
+        host.config = { ...host.config, title: 'Updated comparison' };
+        await host.updateComplete;
+        await frame();
+        const recovered = [...host.shadowRoot.querySelectorAll('thead a')].map(link => link.pathname);
+        if (recovered.join() !== '/products/p99,/products/p2' || requests.get(99) !== 2 ||
+            requests.get(98) !== 1 || requests.get(2) !== 1) {
+          throw new Error('Editing settings should retry only failed product requests and display recovered products');
+        }
+        availableOnRetry = false;
         host.config = config([4, 3, 2, 1].map(id => ({ product: id, value_1: id === 2 ? '' : id + ' ml' })));
         await host.updateComplete;
         await frame();
