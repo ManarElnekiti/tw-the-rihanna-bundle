@@ -7,7 +7,7 @@ import { loadCatalogProduct, type CatalogProduct } from '../../shared/catalog-pr
 import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
 import type { Language } from '../../shared/settings';
-import { comparisonPalette, comparisonTitle, readComparison, type ComparisonSettings } from './settings';
+import { comparisonTitle, readComparison, type ComparisonSettings } from './settings';
 import { comparisonStyles } from './styles';
 
 const labels = {
@@ -134,7 +134,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
           ${hasLabels ? html`<th scope="row"><span class=${hideLabel ? 'sr-only' : nothing}>${label}</span></th>` : nothing}
           ${values.map(value => html`<td>${hasLabels ? nothing : html`<span class="sr-only">${label} </span>`}${value || this.missingValue()}</td>`)}
         </tr>` : nothing;
-    return html`<div class="table-scroll" ?data-row-labels=${hasLabels} role="region" aria-labelledby="comparison-title" tabindex="0">
+    return html`<div class="table-panel"><div class="table-scroll" ?data-row-labels=${hasLabels} role="region" aria-labelledby="comparison-title" tabindex="0">
       <table aria-labelledby="comparison-title" style=${styleMap({ '--product-count': String(columns.length) })}>
         ${hasLabels ? html`<colgroup><col class="label-column"><col span=${columns.length}></colgroup>` : nothing}
         <thead><tr>
@@ -154,7 +154,7 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
           ${repeat(columns, column => column.id, ({ product }) => html`<td>${this.renderProductAction(product)}</td>`)}
         </tr></tfoot>
       </table>
-    </div>`;
+    </div></div>`;
   }
 
   private renderCards(columns: ProductColumn[], attributes: Attributes) {
@@ -192,6 +192,6 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
       ${title ? html`<h2 id="comparison-title" ?data-centered=${centerTitle}>${title}</h2>`
         : html`<span id="comparison-title" class="sr-only">${accessibleTitle}</span>`}
       ${layout === 'cards' ? this.renderCards(visible, specs) : this.renderTable(visible, specs, layout === 'classic')}
-    </div>`, accessibleTitle, { design, fullWidth: true, palette: comparisonPalette(this, this.dark, design) });
+    </div>`, accessibleTitle, { design, fullWidth: true, colorDefaults: { iconColor: '#8b4156' } });
   }
 }

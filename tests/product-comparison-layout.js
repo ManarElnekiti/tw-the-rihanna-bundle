@@ -111,6 +111,8 @@ export async function checkProductComparison() {
 }
 
 async function checkVisualPresets(host, lang, frame) {
+  const { default: Testimonials } = await import('../src/components/rihanna-testimonials/index.ts');
+  const reference = new Testimonials();
   const products = [
     { product: 4, value_1: '250 ml', value_10: 'Daily' },
     { product: 2, value_10: 'After washing and thoroughly conditioning the hair' },
@@ -215,8 +217,10 @@ async function checkVisualPresets(host, lang, frame) {
     if (root.querySelector('dl, [data-featured]') || root.querySelectorAll('.card-footer a').length !== products.length) {
       throw new Error('Cards without specifications or a featured selection must keep their product actions');
     }
-    await checkPresentationSettings(host, settings, frame);
+    document.body.append(reference);
+    await checkPresentationSettings(host, settings, frame, reference);
   } finally {
+    reference.remove();
     if (previousTheme === undefined) delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = previousTheme;
   }
@@ -289,7 +293,7 @@ function checkTableColumns(region, productCount, hasLabels, lang) {
   }
 }
 
-async function checkPresentationSettings(host, settings, frame) {
+async function checkPresentationSettings(host, settings, frame, reference) {
   const root = host.shadowRoot;
   const accessibleName = element => element.getAttribute('aria-label')?.trim() ||
     root.getElementById(element.getAttribute('aria-labelledby'))?.textContent.trim();
@@ -361,14 +365,35 @@ async function checkPresentationSettings(host, settings, frame) {
     for (const mode of ['light', 'dark']) {
       document.documentElement.dataset.theme = mode;
       await frame();
-      for (const background of mode === 'light' ? [undefined, '#675452', '#666666'] : [undefined]) {
-        host.config = { ...custom, layout, section_light_background: background };
-        await host.updateComplete;
-        const backing = luminance(paintAt(section));
+      for (const background of [undefined, '#675452', '#666666']) {
+        const design = { section_color_mode: background ? 'custom' : 'auto', section_light_background: background,
+          section_button_color: '#71265b' };
+        host.config = { ...custom, ...design, layout };
+        reference.config = { ...design, testimonials: [{ name: 'Sara', quote: 'Easy to use' }] };
+        await Promise.all([host.updateComplete, reference.updateComplete]);
+        const sharedSection = getComputedStyle(reference.shadowRoot.querySelector('section'));
+        const referenceCard = reference.shadowRoot.querySelector('.card');
+        const sharedPanel = getComputedStyle(referenceCard);
+        if (getComputedStyle(section).backgroundColor !== sharedSection.backgroundColor) {
+          throw new Error(`${layout} must preserve the native section background in ${mode} mode (${background ?? 'store'})`);
+        }
+        const panels = section.querySelectorAll(layout === 'cards' ? '.compare-card' : '.table-panel');
+        if (panels.length !== (layout === 'cards' ? settings.products.length : 1)) {
+          throw new Error(layout + ' should frame each independent comparison panel');
+        }
+        for (const panel of panels) {
+          const style = getComputedStyle(panel);
+          if (style.backgroundColor !== sharedPanel.backgroundColor ||
+              paintAt(panel.querySelector('.product-name')).join() !== paintAt(referenceCard).join() ||
+              (!panel.hasAttribute('data-featured') && style.borderTop !== sharedPanel.borderTop) ||
+              getComputedStyle(panel, '::after').boxShadow !== sharedPanel.boxShadow) {
+            throw new Error(`${layout} must match the shared panel surface, border and shadow in ${mode} mode`);
+          }
+        }
         const elements = layout === 'cards' ? 'article .product-name, article dd' : 'thead .product-name, tbody td';
         for (const value of section.querySelectorAll(elements)) {
-          if (luminance(paintAt(value)) <= backing || contrastAt(value) < 4.5) {
-            throw new Error(`${layout} must have readable text on a lighter panel in ${mode} mode (${background ?? 'default'})`);
+          if (contrastAt(value) < 4.5) {
+            throw new Error(`${layout} text should remain readable in ${mode} mode (${background ?? 'store'})`);
           }
         }
       }

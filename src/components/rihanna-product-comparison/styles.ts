@@ -1,26 +1,29 @@
 import { css } from 'lit';
 
 export const comparisonStyles = css`
-  section { background: var(--comparison-section); }
   .comparison {
     display: grid; min-inline-size: 0; gap: clamp(1rem, 2.4cqi, 2rem);
   }
-  h2 { color: var(--comparison-title-ink); }
   h2[data-centered] { text-align: center; }
   .table-scroll, .cards-scroll {
     min-inline-size: 0; overflow-x: auto; overscroll-behavior-inline: contain;
   }
+  .table-panel, .compare-card {
+    position: relative; isolation: isolate; min-inline-size: 0;
+    border: 1px solid var(--rb-panel-border); border-radius: 1.25rem; background: var(--rb-surface);
+  }
+  /* Paint the frame above edge-to-edge photos and sticky cells, including while scrolling. */
+  .table-panel::after, .compare-card::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    border-radius: inherit; box-shadow: var(--rb-panel-inset-shadow);
+  }
   .table-scroll {
     --label-width: 0px;
     --product-min: 10rem;
-    position: relative; isolation: isolate; scroll-padding-inline-start: var(--label-width);
-    scrollbar-width: thin; border-radius: 1.25rem; background: var(--rb-surface);
+    position: relative; scroll-padding-inline-start: var(--label-width);
+    scrollbar-width: thin; border-radius: inherit; background: inherit;
   }
   .table-scroll[data-row-labels] { --label-width: clamp(5.25rem, 22cqi, 11rem); }
-  [data-layout='classic'] .table-scroll {
-    border: 1px solid var(--rb-panel-border);
-    box-shadow: var(--rb-panel-inset-shadow);
-  }
   :is(.table-scroll, .cards-scroll):focus-visible { outline: 2px solid var(--rb-outline); outline-offset: 2px; }
   table {
     inline-size: 100%; min-inline-size: calc(var(--label-width) + var(--product-count) * var(--product-min));
@@ -94,12 +97,8 @@ export const comparisonStyles = css`
   [data-layout='editorial'] thead th { vertical-align: top; padding-inline: clamp(.3rem, .7cqi, .75rem); }
   [data-layout='editorial'] .photo { aspect-ratio: 1; max-block-size: 22rem; border-radius: .875rem; }
   [data-layout='editorial'] .product-meta { margin-block-start: .35rem; }
-  [data-layout='editorial'] tbody tr:nth-child(even) {
-    --rb-heading: var(--comparison-band-heading);
-    --row-background: var(--comparison-band);
-    color: var(--comparison-band-copy);
-  }
-  [data-layout='editorial'] tbody :is(td, th) { background: var(--row-background, var(--rb-surface)); }
+  [data-layout='editorial'] tbody tr:nth-child(even) { --band: color-mix(in srgb, var(--rb-accent) 4%, var(--rb-surface)); }
+  [data-layout='editorial'] tbody :is(td, th) { background: var(--band, var(--rb-surface)); }
   [data-layout='editorial'] tbody tr:first-child > :first-child { border-start-start-radius: .65rem; }
   [data-layout='editorial'] tbody tr:first-child td:last-child { border-start-end-radius: .65rem; }
   [data-layout='editorial'] tbody tr:last-child > :first-child { border-end-start-radius: .65rem; }
@@ -113,10 +112,8 @@ export const comparisonStyles = css`
     scroll-snap-type: inline proximity; scrollbar-width: thin;
   }
   .compare-card {
-    position: relative; display: flex; flex-direction: column; min-inline-size: 0; overflow: clip;
-    overflow-wrap: anywhere; scroll-snap-align: start;
-    border: 1px solid var(--rb-panel-border); border-radius: 1.1rem;
-    background: var(--rb-surface); line-height: 1.5;
+    display: flex; flex-direction: column; overflow: clip;
+    overflow-wrap: anywhere; scroll-snap-align: start; line-height: 1.5;
   }
   .compare-card[data-featured] { border-color: var(--rb-outline); }
   .card-header { min-inline-size: 0; text-align: center; padding-block-end: 1rem; }
