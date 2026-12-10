@@ -28,6 +28,10 @@ export const inspirationBoardStyles = css`
   [data-slot="feature"][data-media] .caption {
     color: #fff; background: linear-gradient(to top, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.2) calc(100% - 1rem), transparent);
   }
+  [data-slot="feature"][data-media] .caption span {
+    padding: .08em .32em; border-radius: .3em; background-color: rgb(0 0 0 / 56%);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
   [data-slot="story"] {
     flex-direction: row; align-items: center; justify-content: flex-start; gap: clamp(.65rem, 1.5cqi, 1.5rem);
     --rb-heading: var(--board-story-heading);

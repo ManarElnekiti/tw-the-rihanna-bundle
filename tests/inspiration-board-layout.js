@@ -41,6 +41,20 @@ export async function checkInspirationBoard() {
         throw new Error('Expected the two inspiration mosaics with the configured story link');
       }
       checkMosaics(board, rtl);
+      // Paint the backing on white, the brightest possible uploaded photo.
+      const caption = editorial.querySelector('.caption span');
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, 1, 1);
+      context.fillStyle = getComputedStyle(caption).backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+      const lin = channel => channel <= 10 ? channel / 3294.6 : ((channel / 255 + .055) / 1.055) ** 2.4;
+      const contrast = 1.05 / (.2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b) + .05);
+      if (getComputedStyle(caption).color !== 'rgb(255, 255, 255)' || contrast < 4.5) {
+        throw new Error('The feature caption must stay readable over bright photographs');
+      }
       if (host.clientWidth < 768) {
         const bounds = board.getBoundingClientRect();
         if (board.scrollWidth <= board.clientWidth || bounds.width > host.clientWidth + 1 ||
