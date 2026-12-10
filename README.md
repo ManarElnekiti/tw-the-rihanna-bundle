@@ -62,7 +62,7 @@ label column when at least one displayed row has a title. With no row titles, th
 for each product. On mobile it shows one full card and a quarter of the next. To highlight a card, choose a product already in the comparison under
 **تمييز بطاقة منتج — اختياري**. The highlight follows that product when reordered.
 
-Under **عنوان المقارنة**, choose how many rows to edit (0–10). Enter a value for each product.
+Use **عدد عناصر المقارنة** to choose how many rows to edit (0–10). Enter a value for each product.
 The label for each row is optional. Reducing the count hides the extra rows and keeps their saved values.
 You can also center the section title or clear it. All layouts share these settings and omit rows
 with no values for the available products.

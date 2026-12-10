@@ -103,17 +103,22 @@ test('the editor saves and reopens reordered product pickers with their own comp
   assert.equal(list.type, 'collection');
   assert.equal(list.minLength, 2);
   assert.equal(list.maxLength, 4);
-  assert.equal(field('attribute_fields').value, 'عنوان المقارنة');
+  assert.equal(field('attribute_fields'), undefined);
   assert.equal(definition.fields[definition.fields.indexOf(field('title')) + 1].id, 'center_title');
   assert.equal(field('center_title').value, false);
   const count = field('attribute_count');
+  assert.equal(count.label, 'عدد عناصر المقارنة');
   assert.equal(count.format, 'dropdown-list');
   assert.equal(count.value, '0');
   assert.deepEqual(count.options.map(option => option.value), Array.from({ length: 11 }, (_, i) => String(i)));
   assert.deepEqual(count.selected, [count.options[0]]);
-  for (let n = 1; n <= 10; n++) {
+  const ordinals = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+  for (const [index, ordinal] of ordinals.entries()) {
+    const n = index + 1;
     const label = field('attribute_' + n);
     const value = list.fields.find(input => input.id === 'products.value_' + n);
+    assert.equal(label.label, `العنصر ${ordinal} — اختياري`);
+    assert.equal(value.label, `قيمة العنصر ${ordinal}`);
     assert.equal(label.multilanguage, true);
     assert.equal(label.required, false);
     assert.equal(value.multilanguage, true);
