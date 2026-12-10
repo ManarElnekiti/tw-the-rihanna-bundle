@@ -53,6 +53,26 @@ including the Page Start and Page End frames and the divider above the footer li
 | حكايتنا في أرقام · `rihanna-story-metrics` | A store story, an image with a story, or a statistics grid. Each of the four available figures has a label and an optional suffix such as + or %. |
 | اكتشف المجموعة · `rihanna-collection-hotspots` | A landscape photo with up to six product hotspots beside the complete set’s catalogue details and purchase button. |
 | شبكة الصور · `rihanna-inspiration-board` | A seven-tile desktop mosaic. On phones, swipe between two sections. A small edge of the adjacent section shows where to swipe. |
+| مقارنة المنتجات · `rihanna-product-comparison` | Compare two to four store products using a simple table, a photo-led table, or individual cards. All three layouts support up to ten specifications and horizontal scrolling on phones. |
+
+In **مقارنة المنتجات**, select distinct store products under **منتجات المقارنة**. Choose a layout under
+**نمط المقارنة**. **جدول بسيط** is the default for new and existing comparisons. **جدول مميز** places a
+larger product photo, name, price and rating on the section background. The table has no outer border. Its rows alternate between
+neutral greys in light and dark mode, with a distinct shade behind row labels. Both tables pin the
+label column when at least one displayed row has a title. With no row titles, the products use the full table width. **بطاقات** groups the photo, details and specifications in a card
+for each product. On mobile it shows one full card and a quarter of the next. To highlight a card, choose a product already in the comparison under
+**تمييز بطاقة منتج — اختياري**. The highlight follows that product when reordered. Enable
+**توسيط عناوين العناصر وقيمها** to center each item’s title above its value.
+
+Use **عدد عناصر المقارنة** to choose how many rows to edit (0–10). Enter a value for each product.
+The label for each row is optional. Reducing the count hides the extra rows and keeps their saved values.
+You can also center the section title or clear it. All layouts share these settings and omit rows
+with no values for the available products.
+
+Names, images, prices and ratings come from the catalog. The comparison appears when at least two
+selected products are available. Each **عرض المنتج** button opens its product’s page. Choose a filled
+or outlined button. In custom color mode, the button uses the saved product link color until you
+choose a button color.
 
 In **شبكة الصور**, use **الصورة الأولى** for the wider photo below the headline, **الصورة الثانية**
 for the narrower photo beside it, and **الصورة الثالثة** for the tall photo below the offer.

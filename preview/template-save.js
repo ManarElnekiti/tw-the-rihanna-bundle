@@ -6,6 +6,10 @@ function synchronizeSelection(field, submitted) {
   if (field.format === 'switch' && typeof field.selected === 'boolean') {
     return { ...field, value: field.selected };
   }
+  if (field.format === 'dropdown-list' && field.source === 'products' && !field.multichoice && submitted !== undefined) {
+    const value = submitted ?? [];
+    return { ...field, value, selected: Array.isArray(value) ? value : field.selected };
+  }
 
   const option = manualOption(field, submitted ?? field.selected ?? field.value);
   return option ? { ...field, value: option.value, selected: [option] } : field;

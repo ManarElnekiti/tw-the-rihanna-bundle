@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 import { restoreEditorFields } from '../preview/editor-fields.js';
 import { installTemplateSaveCompatibility } from '../preview/template-save.js';
 
-let definition, readCollectionPoints, readCollectionGroup, loadHotspotProduct, splitRiyalPrice, server;
+let definition, readCollectionPoints, readCollectionGroup, loadCatalogProduct, splitRiyalPrice, server;
 
 before(async () => {
   const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
@@ -13,7 +13,7 @@ before(async () => {
   server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, ws: false, hmr: false, watch: null } });
   ({ readCollectionPoints, readCollectionGroup } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/settings.ts'));
-  ({ loadHotspotProduct, splitRiyalPrice } = await server.ssrLoadModule('/src/components/rihanna-collection-hotspots/product.ts'));
+  ({ loadCatalogProduct, splitRiyalPrice } = await server.ssrLoadModule('/src/shared/catalog-product.ts'));
 });
 after(() => server?.close());
 
@@ -171,8 +171,14 @@ test('the card uses the selected catalogue product, current price and canonical 
     assert.equal(id, 52);
     return { data: { data } };
   }, ({ amount, currency }) => amount + ' ' + currency);
-  const load = () => loadHotspotProduct(52, 'en', base);
+  const load = () => loadCatalogProduct(52, 'en', base);
   assert.deepEqual(await load(), { name: 'Rose serum', price: '90 SAR', url: base + 'rose/p52' });
+  data = { ...info, image: { url: '/rose.jpg' }, thumbnail: '/thumbnail.webp' };
+  assert.equal((await load()).image, base + 'rose.jpg');
+  data.image = { url: '#placeholder' };
+  assert.equal((await load()).image, base + 'thumbnail.webp');
+  data.thumbnail = 'data:image/png;base64,invalid';
+  assert.equal((await load()).image, undefined);
   data = { ...info, is_on_sale: true, sale_price: 65 };
   assert.equal((await load()).price, '65 SAR');
   data = { ...info, price: 0 };
@@ -193,7 +199,7 @@ test('the collection riyal symbol preserves SDK digits and appears only on Saudi
   }
   installStorefront(t, async () => ({ id: 52, name: 'Set', url: '/collection/p52', price: 93.5 }),
     () => '93.5&nbsp;<i class="sicon-sar"></i>');
-  const product = await loadHotspotProduct(52, 'ar', 'https://shop.example/');
+  const product = await loadCatalogProduct(52, 'ar', 'https://shop.example/');
   assert.deepEqual(splitRiyalPrice(product.price), { prefix: '', number: '93.5' });
   assert.ok(!product.price.includes('<'));
 });
@@ -206,7 +212,7 @@ test('collection pricing and review counts follow the catalogue, including varia
   };
   let data = sale;
   installStorefront(t, async () => ({ data }), ({ amount, currency }) => amount + ' ' + currency);
-  const load = () => loadHotspotProduct(52, 'en', base);
+  const load = () => loadCatalogProduct(52, 'en', base);
   assert.deepEqual(await load(), {
     name: 'Full set', url: base + 'set/p52', price: '93.5 SAR', regularPrice: '110 SAR',
     discountPercent: 15, rating: { value: 4.5, count: 2 },
@@ -243,10 +249,10 @@ test('hidden or mismatched products, unusable destinations and failed lookups su
   });
   for (const invalid of [{ id: 12 }, { status: 'hidden' }, { url: '#' }, { url: 'javascript:void(0)' }, { name: '' }]) {
     data = { ...info, ...invalid };
-    assert.equal(await loadHotspotProduct(52, 'ar', 'https://shop.example/'), undefined);
+    assert.equal(await loadCatalogProduct(52, 'ar', 'https://shop.example/'), undefined);
   }
   data = undefined;
-  assert.equal(await loadHotspotProduct(52, 'ar', 'https://shop.example/'), undefined);
+  assert.equal(await loadCatalogProduct(52, 'ar', 'https://shop.example/'), undefined);
 });
 
 function photoElement(values = {}) {
