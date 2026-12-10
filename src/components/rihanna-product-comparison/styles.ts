@@ -99,14 +99,14 @@ export const comparisonStyles = css`
   [data-layout='editorial'] .photo {
     aspect-ratio: 1; border-radius: .875rem; background: var(--comparison-odd-label); --rb-copy: var(--comparison-row-copy);
   }
-  [data-layout='editorial'] tbody td { background: var(--comparison-odd-row); color: var(--comparison-row-copy); }
-  [data-layout='editorial'] tbody th { background: var(--comparison-odd-label); color: var(--comparison-label-ink); }
+  [data-layout='editorial'] :is(tbody, tfoot) td { background: var(--comparison-odd-row); color: var(--comparison-row-copy); }
+  [data-layout='editorial'] :is(tbody, tfoot) th { background: var(--comparison-odd-label); color: var(--comparison-label-ink); }
   [data-layout='editorial'] tbody tr:nth-child(even) td { background: var(--comparison-even-row); }
   [data-layout='editorial'] tbody tr:nth-child(even) th { background: var(--comparison-even-label); }
-  [data-layout='editorial'] tbody tr:first-child > :first-child { border-start-start-radius: .65rem; }
-  [data-layout='editorial'] tbody tr:first-child td:last-child { border-start-end-radius: .65rem; }
-  [data-layout='editorial'] tbody tr:last-child > :first-child { border-end-start-radius: .65rem; }
-  [data-layout='editorial'] tbody tr:last-child td:last-child { border-end-end-radius: .65rem; }
+  [data-layout='editorial'] :is(tbody tr:first-child, tbody:not(:has(tr)) + tfoot tr) > :first-child { border-start-start-radius: .65rem; }
+  [data-layout='editorial'] :is(tbody tr:first-child, tbody:not(:has(tr)) + tfoot tr) > :last-child { border-start-end-radius: .65rem; }
+  [data-layout='editorial'] tfoot tr > :first-child { border-end-start-radius: .65rem; }
+  [data-layout='editorial'] tfoot tr > :last-child { border-end-end-radius: .65rem; }
 
   .cards-scroll {
     --card-gap: clamp(.625rem, 1.35cqi, 1.25rem);

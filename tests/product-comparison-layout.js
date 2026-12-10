@@ -294,11 +294,40 @@ function checkEditorialBackgrounds(section, referenceSection) {
       throw new Error(`The editorial background for ${selector} should match ${expected}`);
     }
   };
-  check('thead th, tfoot th, tfoot td', paintAt(referenceSection).join());
+  check('thead th', paintAt(referenceSection).join());
+  check('tfoot td', grey(colors.row[0]));
+  check('tfoot th', grey(colors.label[0]));
   check('.photo', grey(colors.label[0]));
   for (const [index, parity] of ['odd', 'even'].entries()) {
     check(`tbody tr:nth-child(${parity}) td`, grey(colors.row[index]));
     check(`tbody tr:nth-child(${parity}) th`, grey(colors.label[index]));
+  }
+}
+
+function checkEditorialActions(table) {
+  const footer = table.tFoot.rows[0];
+  const lastSpec = Array.from(table.tBodies[0].rows).at(-1);
+  const start = getComputedStyle(footer.cells[0]);
+  const end = getComputedStyle(footer.cells[footer.cells.length - 1]);
+  if (parseFloat(start.borderEndStartRadius) <= 0 || parseFloat(end.borderEndEndRadius) <= 0 ||
+      (!lastSpec && (parseFloat(start.borderStartStartRadius) <= 0 || parseFloat(end.borderStartEndRadius) <= 0)) ||
+      (lastSpec && (parseFloat(getComputedStyle(lastSpec.cells[0]).borderEndStartRadius) > 0 ||
+        parseFloat(getComputedStyle(lastSpec.cells[lastSpec.cells.length - 1]).borderEndEndRadius) > 0 ||
+        Math.abs(lastSpec.getBoundingClientRect().bottom - footer.getBoundingClientRect().top) > 1))) {
+    throw new Error('The shaded comparison block should end at the button row');
+  }
+  for (const cell of footer.querySelectorAll('td')) {
+    const action = cell.querySelector('.action');
+    const header = table.tHead.rows[0].cells[cell.cellIndex];
+    const column = header.getBoundingClientRect();
+    const bounds = cell.getBoundingClientRect();
+    const button = action?.getBoundingClientRect();
+    if (!button || action.href !== header.querySelector('a')?.href ||
+        Math.abs(bounds.left - column.left) > 1 || Math.abs(bounds.right - column.right) > 1 ||
+        button.left < bounds.left - 1 || button.right > bounds.right + 1 ||
+        button.top < bounds.top - 1 || button.bottom > bounds.bottom + 1) {
+      throw new Error('Each footer button should fit inside its matching product column');
+    }
   }
 }
 
@@ -405,6 +434,7 @@ async function checkPresentationSettings(host, settings, frame, reference) {
       host.config = { ...custom, layout, title: '', attribute_count: String(count) };
       await host.updateComplete;
       if (layout !== 'cards') checkTableColumns(region, settings.products.length, count === 10, host.lang);
+      if (layout === 'editorial') checkEditorialActions(region.querySelector('table'));
       const heading = section.querySelector('h2');
       const hasValue = region.textContent.includes('250 ml');
       if ((heading && heading.getBoundingClientRect().height > 1) || !accessibleName(region) ||
