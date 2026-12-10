@@ -7,7 +7,7 @@ import { loadCatalogProduct, type CatalogProduct } from '../../shared/catalog-pr
 import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
 import type { Language } from '../../shared/settings';
-import { comparisonTitle, readComparison, type ComparisonSettings } from './settings';
+import { comparisonPalette, comparisonTitle, readComparison, type ComparisonSettings } from './settings';
 import { comparisonStyles } from './styles';
 
 const labels = {
@@ -192,6 +192,6 @@ export default class ProductComparison extends RihannaSection<ComparisonSettings
       ${title ? html`<h2 id="comparison-title" ?data-centered=${centerTitle}>${title}</h2>`
         : html`<span id="comparison-title" class="sr-only">${accessibleTitle}</span>`}
       ${layout === 'cards' ? this.renderCards(visible, specs) : this.renderTable(visible, specs, layout === 'classic')}
-    </div>`, accessibleTitle, { design, fullWidth: true, colorDefaults: { iconColor: '#8b4156' } });
+    </div>`, accessibleTitle, { design, fullWidth: true, palette: comparisonPalette(this, this.dark, design, layout) });
   }
 }

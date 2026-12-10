@@ -94,10 +94,15 @@ export const comparisonStyles = css`
   }
   .action-arrow { margin-inline-start: .45em; }
 
+  section:has(> [data-layout='editorial']) { background-color: var(--comparison-section); }
+  [data-layout='editorial'] h2 { color: var(--comparison-title-ink); }
   [data-layout='editorial'] thead th { vertical-align: top; padding-inline: clamp(.3rem, .7cqi, .75rem); }
   [data-layout='editorial'] .photo { aspect-ratio: 1; max-block-size: 22rem; border-radius: .875rem; }
   [data-layout='editorial'] .product-meta { margin-block-start: .35rem; }
-  [data-layout='editorial'] tbody tr:nth-child(even) { --band: color-mix(in srgb, var(--rb-accent) 4%, var(--rb-surface)); }
+  [data-layout='editorial'] tbody tr:nth-child(even) {
+    --band: var(--comparison-band); --rb-heading: var(--comparison-band-heading);
+    color: var(--comparison-band-copy);
+  }
   [data-layout='editorial'] tbody :is(td, th) { background: var(--band, var(--rb-surface)); }
   [data-layout='editorial'] tbody tr:first-child > :first-child { border-start-start-radius: .65rem; }
   [data-layout='editorial'] tbody tr:first-child td:last-child { border-start-end-radius: .65rem; }
@@ -132,7 +137,7 @@ export const comparisonStyles = css`
   .spec-pair dd { margin: 0; text-align: end; color: var(--rb-heading); font-weight: 650; }
   .spec-pair[data-unlabeled] dd { grid-column: 1 / -1; text-align: start; }
   .card-specs[data-centered] .spec-pair { grid-template-columns: minmax(0, 1fr); row-gap: .25rem; }
-  .card-specs[data-centered] dd { text-align: center; }
+  .card-specs[data-centered] :is(dt, dd) { text-align: center; }
   .card-footer { margin-block-start: auto; padding: .65rem var(--card-pad) var(--card-pad); }
   .card-footer .action { inline-size: 100%; }
 

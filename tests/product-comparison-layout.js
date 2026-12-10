@@ -320,20 +320,26 @@ async function checkPresentationSettings(host, settings, frame, reference) {
         await host.updateComplete;
         const card = region.querySelector('article');
         const [plain, labeled] = card.querySelectorAll('dd');
+        const label = labeled.previousElementSibling;
+        const hiddenLabel = plain.previousElementSibling;
+        if (hiddenLabel.getBoundingClientRect().width > 1 || !hiddenLabel.textContent.trim()) {
+          throw new Error('An untitled item should keep its accessible label visually hidden');
+        }
         if (center) {
           const cardBounds = card.getBoundingClientRect();
-          for (const value of [plain, labeled]) {
+          for (const part of [plain, label, labeled]) {
             const range = document.createRange();
-            range.selectNodeContents(value);
+            range.selectNodeContents(part);
             const text = range.getBoundingClientRect();
             if (Math.abs(text.left + text.width / 2 - cardBounds.left - cardBounds.width / 2) > 1) {
-              throw new Error('Both labeled and unlabeled comparison values should sit at the card center');
+              throw new Error('Comparison item titles and values should sit at the card center');
             }
           }
-          if (labeled.previousElementSibling.getBoundingClientRect().bottom > labeled.getBoundingClientRect().top + 1) {
+          if (label.getBoundingClientRect().bottom > labeled.getBoundingClientRect().top + 1) {
             throw new Error('A centered value should sit below its label');
           }
-        } else if (getComputedStyle(plain).textAlign !== 'start' || getComputedStyle(labeled).textAlign !== 'end') {
+        } else if (getComputedStyle(label).textAlign === 'center' ||
+            getComputedStyle(plain).textAlign !== 'start' || getComputedStyle(labeled).textAlign !== 'end') {
           throw new Error('Default and disabled value alignment should follow the storefront direction');
         }
       }
@@ -371,11 +377,20 @@ async function checkPresentationSettings(host, settings, frame, reference) {
         host.config = { ...custom, ...design, layout };
         reference.config = { ...design, testimonials: [{ name: 'Sara', quote: 'Easy to use' }] };
         await Promise.all([host.updateComplete, reference.updateComplete]);
-        const sharedSection = getComputedStyle(reference.shadowRoot.querySelector('section'));
+        const referenceSection = reference.shadowRoot.querySelector('section');
         const referenceCard = reference.shadowRoot.querySelector('.card');
         const sharedPanel = getComputedStyle(referenceCard);
-        if (getComputedStyle(section).backgroundColor !== sharedSection.backgroundColor) {
-          throw new Error(`${layout} must preserve the native section background in ${mode} mode (${background ?? 'store'})`);
+        const editorial = layout === 'editorial';
+        const editorialColors = mode === 'dark' ? ['#23242a', '#35363c', '#303137'] : {
+          store: ['#efefef', '#ffffff', '#fafafa'],
+          '#675452': ['#675452', '#796664', '#74615f'],
+          '#666666': ['#666666', '#787878', '#737373'],
+        }[background ?? 'store'];
+        const paintHex = element => '#' + paintAt(element).map(channel => channel.toString(16).padStart(2, '0')).join('');
+        const sectionColor = editorial ? editorialColors[0] : paintHex(referenceSection);
+        const panelColor = editorial ? editorialColors[1] : paintHex(referenceCard);
+        if (paintHex(section) !== sectionColor) {
+          throw new Error(`${layout} must use its section background in ${mode} mode (${background ?? 'store'})`);
         }
         const panels = section.querySelectorAll(layout === 'cards' ? '.compare-card' : '.table-panel');
         if (panels.length !== (layout === 'cards' ? settings.products.length : 1)) {
@@ -383,14 +398,24 @@ async function checkPresentationSettings(host, settings, frame, reference) {
         }
         for (const panel of panels) {
           const style = getComputedStyle(panel);
-          if (style.backgroundColor !== sharedPanel.backgroundColor ||
-              paintAt(panel.querySelector('.product-name')).join() !== paintAt(referenceCard).join() ||
-              (!panel.hasAttribute('data-featured') && style.borderTop !== sharedPanel.borderTop) ||
-              getComputedStyle(panel, '::after').boxShadow !== sharedPanel.boxShadow) {
-            throw new Error(`${layout} must match the shared panel surface, border and shadow in ${mode} mode`);
+          const shadow = getComputedStyle(panel, '::after').boxShadow;
+          if (paintHex(panel) !== panelColor || paintHex(panel.querySelector('.product-name')) !== panelColor ||
+              style.borderTopStyle !== sharedPanel.borderTopStyle || style.borderTopWidth !== sharedPanel.borderTopWidth ||
+              style.borderTopLeftRadius !== sharedPanel.borderTopLeftRadius ||
+              (!editorial && !panel.hasAttribute('data-featured') && style.borderTopColor !== sharedPanel.borderTopColor) ||
+              (editorial ? !shadow.includes('0px 0px 0px 2px') || !shadow.includes('inset') : shadow !== sharedPanel.boxShadow)) {
+            throw new Error(`${layout} must keep its panel color, rounded border and inset shadow in ${mode} mode`);
           }
         }
-        const elements = layout === 'cards' ? 'article .product-name, article dd' : 'thead .product-name, tbody td';
+        if (editorial) {
+          const rows = section.querySelector('tbody').rows;
+          if (Array.from(rows).some((row, index) => Array.from(row.cells).some(cell =>
+            paintHex(cell) !== (index % 2 ? editorialColors[2] : panelColor)))) {
+            throw new Error(`The editorial table should alternate its original row colors in ${mode} mode`);
+          }
+        }
+        const elements = layout === 'cards' ? 'h2, article .product-name, article dt, article dd'
+          : 'h2, thead .product-name, tbody th, tbody td';
         for (const value of section.querySelectorAll(elements)) {
           if (contrastAt(value) < 4.5) {
             throw new Error(`${layout} text should remain readable in ${mode} mode (${background ?? 'store'})`);

@@ -4638,7 +4638,7 @@
           "id": "center_card_values",
           "type": "boolean",
           "format": "switch",
-          "label": "توسيط قيم المقارنة",
+          "label": "توسيط عناوين العناصر وقيمها",
           "required": false,
           "value": false,
           "selected": false,

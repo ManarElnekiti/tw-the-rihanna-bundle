@@ -1,3 +1,4 @@
+import { designTokens, hex, parseColor, readable, type RGB, type SectionDesign } from '../../shared/section-design';
 import { productSelection } from '../../shared/catalog-product';
 import {
   collectionRowFields, enabled, selected, translated, type ActionSettings, type Choice,
@@ -18,6 +19,27 @@ export type ComparisonSettings = ActionSettings & Partial<Record<`attribute_${At
   products?: unknown;
   featured_product?: unknown;
 };
+
+export function comparisonPalette(host: HTMLElement, dark: boolean, design: SectionDesign, layout: ComparisonLayout) {
+  const theme = designTokens(host, dark, design, { iconColor: '#8b4156' });
+  if (layout !== 'editorial') return theme;
+  const surface = parseColor(theme['--rb-surface'])!;
+  // Only near-white backgrounds need room below white for a visible panel.
+  const tint = Math.max(0, Math.min(...surface) - 239);
+  const section = surface.map(channel => channel - tint) as RGB;
+  const panel = surface.map(channel => Math.min(255, channel + 18)) as RGB;
+  const titleInk = readable(parseColor(theme['--rb-heading'])!, section);
+  for (const role of ['--rb-heading', '--rb-copy', '--rb-link', '--rb-icon', '--rb-outline'] as const) {
+    theme[role] = hex(readable(parseColor(theme[role])!, panel));
+  }
+  const band = panel.map((channel, i) => Math.round(channel * .7 + section[i] * .3)) as RGB;
+  return {
+    ...theme, '--rb-surface': hex(panel), '--comparison-section': hex(section), '--comparison-title-ink': hex(titleInk),
+    '--comparison-band': hex(band),
+    '--comparison-band-heading': hex(readable(parseColor(theme['--rb-heading'])!, band)),
+    '--comparison-band-copy': hex(readable(parseColor(theme['--rb-copy'])!, band)),
+  };
+}
 
 // Keep an explicitly blank translation blank, while allowing a missing locale to fall back.
 function optionalLabel(text: Translation | null | undefined, lang: Language) {
