@@ -24,7 +24,7 @@ export default class InspirationBoard extends RihannaSection<BoardSettings> {
           ${tile.title ? html`<h2>${tile.title}</h2>` : nothing}`;
         break;
       case 'feature':
-        content = html`${photo}${tile.title ? html`<h3 class="caption">${tile.title}</h3>` : nothing}`;
+        content = html`${photo}${tile.title ? html`<h3 class="caption"><span>${tile.title}</span></h3>` : nothing}`;
         break;
       case 'story':
         content = html`${photo}${tile.title || tile.linkLabel ? html`<div class="story-copy">

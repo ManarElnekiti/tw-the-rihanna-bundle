@@ -44,7 +44,8 @@ interface Selection {
 interface GroupRequest {
   id: number;
   language: Language;
-  product?: CatalogProduct;
+  // Undefined while loading, null if the lookup failed.
+  product?: CatalogProduct | null;
 }
 
 export default class CollectionHotspots extends RihannaSection<CollectionSettings> {
@@ -60,7 +61,8 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
   protected willUpdate(changes: PropertyValues) {
     super.willUpdate(changes);
     this.group = readCollectionGroup(this.config, this.language, this.ownerDocument.baseURI);
-    if (this.groupRequest?.id !== this.group?.productId || this.groupRequest?.language !== this.language) {
+    if (this.groupRequest?.id !== this.group?.productId || this.groupRequest?.language !== this.language ||
+        (this.groupRequest?.product === null && changes.has('config'))) {
       this.groupRequest = undefined;
     }
     const previous = changes.get('config');
@@ -95,10 +97,9 @@ export default class CollectionHotspots extends RihannaSection<CollectionSetting
       const request: GroupRequest = { id, language: this.language };
       this.groupRequest = request;
       void loadCatalogProduct(id, request.language, this.ownerDocument.baseURI).then(product => {
-        if (this.groupRequest === request && product) {
-          request.product = product;
-          this.requestUpdate();
-        }
+        if (this.groupRequest !== request) return;
+        request.product = product ?? null;
+        if (product) this.requestUpdate();
       });
     }
   }

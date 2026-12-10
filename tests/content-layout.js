@@ -66,10 +66,16 @@ async function checkCollectionHotspots() {
   const serum = { id: 32, name: 'Rose serum', price: 29, currency: 'SAR', url: '/serum/p32' };
   const longSetName = 'Regular set with matching accessories '.repeat(40).trim();
   let serumData = serum;
+  let retryCount = 0, releaseGroup;
+  const pendingGroup = new Promise(resolve => { releaseGroup = resolve; });
   sdk.product = { async getDetails(id) {
     if (Number(id) === 100) return { data: { id: 100, name: 'Gift set', price: 59, currency: 'SAR',
       is_on_sale: true, sale_price: 59, regular_price: 80, url: '/collection/p100' } };
     if (Number(id) === 101) return { data: { id: 101, name: longSetName, price: 80, currency: 'SAR', url: '/collection/p101' } };
+    if (Number(id) === 102) {
+      if (++retryCount === 1) throw new Error('Catalogue temporarily unavailable');
+      return pendingGroup;
+    }
     if (Number(id) === 32) return { data: serumData };
     creamRequested = true;
     return cream;
@@ -243,6 +249,18 @@ async function checkCollectionHotspots() {
         throw new Error('Long collection details should grow the row and the photo together');
       }
     }
+    en.config = { ...config, action_url: '/set/p102' };
+    await waitFor(() => retryCount === 1, 'The new group should request its own details');
+    en.requestUpdate();
+    await en.updateComplete;
+    if (retryCount !== 1 || enRoot.querySelector('.current-price')) throw new Error('An unrelated update must not retry a failed group');
+    en.config = { ...en.config, action_label: 'View set' };
+    await waitFor(() => retryCount === 2, 'Editing settings should retry a failed group');
+    en.config = { ...en.config, action_label: 'Shop set' };
+    await en.updateComplete;
+    releaseGroup({ data: { id: 102, name: 'Recovered set', price: 59, currency: 'SAR', url: '/set/p102' } });
+    await waitFor(() => enRoot.querySelector('.collection-title')?.textContent === 'Recovered set', 'The retried group should render');
+    if (retryCount !== 2 || !enRoot.querySelector('.current-price')) throw new Error('The in-flight retry should supply the price once');
     en.config = { image: config.image, points: config.points };
     await en.updateComplete;
     const standalonePhoto = enRoot.querySelector('img').getBoundingClientRect();

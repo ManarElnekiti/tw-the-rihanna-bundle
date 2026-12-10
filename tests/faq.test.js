@@ -24,6 +24,17 @@ test('saved template rows and flattened editor rows resolve to ordered, complete
   assert.deepEqual(readQuestions([{ question: '  ', answer: 'a' }], 'en'), []);
 });
 
+test('nested template rows and fields cleared in the editor use the saved question and answer', () => {
+  const pair = { question: { ar: 'متى يصل؟', en: 'When will it arrive?' }, answer: { ar: 'راجع طلبك.', en: 'Check your order.' } };
+  for (const rows of [[{ questions: pair }], { questions: [{ questions: [pair] }] }]) {
+    assert.deepEqual(readQuestions(rows, 'en'), [{ question: pair.question.en, answer: pair.answer.en }]);
+    assert.deepEqual(readQuestions(rows, 'ar'), [{ question: pair.question.ar, answer: pair.answer.ar }]);
+  }
+  for (const key of ['questions.question', 'questions.answer']) {
+    assert.deepEqual(readQuestions([{ ...pair, [key]: '' }], 'en'), []);
+  }
+});
+
 test('the renderer caps complete rows at twelve without manufacturing missing answers', () => {
   const row = n => ({ question: String(n), answer: String(n) });
   const rows = [null, ...Array.from({ length: 15 }, (_, i) => row(i))];
