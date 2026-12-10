@@ -24,21 +24,24 @@ export function comparisonPalette(host: HTMLElement, dark: boolean, design: Sect
   const theme = designTokens(host, dark, design, { iconColor: '#8b4156' });
   if (layout !== 'editorial') return theme;
   const surface = parseColor(theme['--rb-surface'])!;
-  // Only near-white backgrounds need room below white for a visible panel.
-  const tint = Math.max(0, Math.min(...surface) - 239);
-  const section = surface.map(channel => channel - tint) as RGB;
-  const panel = surface.map(channel => Math.min(255, channel + 18)) as RGB;
-  const titleInk = readable(parseColor(theme['--rb-heading'])!, section);
-  for (const role of ['--rb-heading', '--rb-copy', '--rb-link', '--rb-icon', '--rb-outline'] as const) {
-    theme[role] = hex(readable(parseColor(theme[role])!, panel));
+  const accent = parseColor(theme['--rb-accent'])!;
+  const heading = parseColor(theme['--rb-heading'])!;
+  const copy = parseColor(theme['--rb-copy'])!;
+  const tint = (base: RGB, weight: number) =>
+    base.map((channel, i) => channel + (accent[i] - channel) * weight) as RGB;
+
+  const textOn = (ink: RGB, background: RGB) => hex(readable(ink, background.map(Math.round) as RGB));
+  const bands: Record<string, string> = {};
+  for (const [parity, weight] of [['odd', .04], ['even', .08]] as const) {
+    const row = tint(surface, weight);
+    const label = tint(row, .05);
+    // Mix before rounding so the row label picks up the correct tint.
+    bands[`--comparison-${parity}-row`] = `rgb(${row.join(' ')})`;
+    bands[`--comparison-${parity}-label`] = `rgb(${label.join(' ')})`;
+    bands[`--comparison-${parity}-copy`] = textOn(copy, row);
+    bands[`--comparison-${parity}-heading`] = textOn(heading, label);
   }
-  const band = panel.map((channel, i) => Math.round(channel * .7 + section[i] * .3)) as RGB;
-  return {
-    ...theme, '--rb-surface': hex(panel), '--comparison-section': hex(section), '--comparison-title-ink': hex(titleInk),
-    '--comparison-band': hex(band),
-    '--comparison-band-heading': hex(readable(parseColor(theme['--rb-heading'])!, band)),
-    '--comparison-band-copy': hex(readable(parseColor(theme['--rb-copy'])!, band)),
-  };
+  return { ...theme, ...bands };
 }
 
 // Keep an explicitly blank translation blank, while allowing a missing locale to fall back.

@@ -10,8 +10,9 @@ export const comparisonStyles = css`
   }
   .table-panel, .compare-card {
     position: relative; isolation: isolate; min-inline-size: 0;
-    border: 1px solid var(--rb-panel-border); border-radius: 1.25rem; background: var(--rb-surface);
+    border: 1px solid var(--rb-panel-border); border-radius: 1.25rem;
   }
+  [data-layout='classic'] .table-panel, .compare-card { background: var(--rb-surface); }
   /* Paint the frame above edge-to-edge photos and sticky cells, including while scrolling. */
   .table-panel::after, .compare-card::after {
     content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
@@ -93,17 +94,14 @@ export const comparisonStyles = css`
   }
   .action-arrow { margin-inline-start: .45em; }
 
-  section:has(> [data-layout='editorial']) { background-color: var(--comparison-section); }
-  [data-layout='editorial'] h2 { color: var(--comparison-title-ink); }
   [data-layout='editorial'] thead th { vertical-align: top; padding-inline: clamp(.3rem, .7cqi, .75rem); }
   [data-layout='editorial'] .photo {
     aspect-ratio: 1; border-radius: .875rem; background: color-mix(in srgb, var(--rb-accent) 7%, var(--rb-surface));
   }
-  [data-layout='editorial'] tbody tr:nth-child(even) {
-    --band: var(--comparison-band); --rb-heading: var(--comparison-band-heading);
-    color: var(--comparison-band-copy);
-  }
-  [data-layout='editorial'] tbody :is(td, th) { background: var(--band, var(--rb-surface)); }
+  [data-layout='editorial'] tbody td { background: var(--comparison-odd-row); color: var(--comparison-odd-copy); }
+  [data-layout='editorial'] tbody th { background: var(--comparison-odd-label); color: var(--comparison-odd-heading); }
+  [data-layout='editorial'] tbody tr:nth-child(even) td { background: var(--comparison-even-row); color: var(--comparison-even-copy); }
+  [data-layout='editorial'] tbody tr:nth-child(even) th { background: var(--comparison-even-label); color: var(--comparison-even-heading); }
   [data-layout='editorial'] tbody tr:first-child > :first-child { border-start-start-radius: .65rem; }
   [data-layout='editorial'] tbody tr:first-child td:last-child { border-start-end-radius: .65rem; }
   [data-layout='editorial'] tbody tr:last-child > :first-child { border-end-start-radius: .65rem; }

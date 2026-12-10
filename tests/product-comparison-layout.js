@@ -273,6 +273,37 @@ function contrastAt(element) {
   return Math.max(ink, background) / Math.min(ink, background);
 }
 
+// Keep the reference paints independent of the comparison's own color calculations.
+function checkEditorialBackgrounds(section, referenceSection) {
+  const table = section.querySelector('table');
+  if ([table.parentElement, table.closest('.table-panel')].some(element =>
+    getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')) {
+    throw new Error('The editorial table should let the section background show through');
+  }
+  const swatch = document.createElement('span');
+  referenceSection.append(swatch);
+  const tint = (percent, base = 'var(--rb-surface)') => `color-mix(in srgb, var(--rb-accent) ${percent}%, ${base})`;
+  const check = (selector, color) => {
+    swatch.style.backgroundColor = color;
+    const expected = paintAt(swatch).join();
+    const cells = table.querySelectorAll(selector);
+    if (!cells.length || Array.from(cells).some(cell => paintAt(cell).join() !== expected)) {
+      throw new Error(`The editorial background for ${selector} should match the first-release color ${expected}`);
+    }
+  };
+  try {
+    check('thead th, tfoot th, tfoot td', 'var(--rb-surface)');
+    check('.photo', tint(7));
+    for (const [parity, percent] of [['odd', 4], ['even', 8]]) {
+      const band = tint(percent);
+      check(`tbody tr:nth-child(${parity}) td`, band);
+      check(`tbody tr:nth-child(${parity}) th`, tint(5, band));
+    }
+  } finally {
+    swatch.remove();
+  }
+}
+
 function checkTableColumns(region, productCount, hasLabels, lang) {
   const table = region.querySelector('table');
   const firstHeader = table.tHead.rows[0].cells[0];
@@ -396,16 +427,9 @@ async function checkPresentationSettings(host, settings, frame, reference) {
         const referenceSection = reference.shadowRoot.querySelector('section');
         const referenceCard = reference.shadowRoot.querySelector('.card');
         const sharedPanel = getComputedStyle(referenceCard);
-        const editorial = layout === 'editorial';
-        const editorialColors = mode === 'dark' ? ['#23242a', '#35363c', '#303137'] : {
-          store: ['#efefef', '#ffffff', '#fafafa'],
-          '#675452': ['#675452', '#796664', '#74615f'],
-          '#666666': ['#666666', '#787878', '#737373'],
-        }[background ?? 'store'];
-        const paintHex = element => '#' + paintAt(element).map(channel => channel.toString(16).padStart(2, '0')).join('');
-        const sectionColor = editorial ? editorialColors[0] : paintHex(referenceSection);
-        const panelColor = editorial ? editorialColors[1] : paintHex(referenceCard);
-        if (paintHex(section) !== sectionColor) {
+        const sectionColor = paintAt(referenceSection).join();
+        const panelColor = paintAt(referenceCard).join();
+        if (paintAt(section).join() !== sectionColor) {
           throw new Error(`${layout} must use its section background in ${mode} mode (${background ?? 'store'})`);
         }
         const panels = section.querySelectorAll(layout === 'cards' ? '.compare-card' : '.table-panel');
@@ -415,26 +439,21 @@ async function checkPresentationSettings(host, settings, frame, reference) {
         for (const panel of panels) {
           const style = getComputedStyle(panel);
           const shadow = getComputedStyle(panel, '::after').boxShadow;
-          if (paintHex(panel) !== panelColor || paintHex(panel.querySelector('.product-name')) !== panelColor ||
+          if (paintAt(panel).join() !== panelColor || paintAt(panel.querySelector('.product-name')).join() !== panelColor ||
               style.borderTopStyle !== sharedPanel.borderTopStyle || style.borderTopWidth !== sharedPanel.borderTopWidth ||
               style.borderTopLeftRadius !== sharedPanel.borderTopLeftRadius ||
-              (!editorial && !panel.hasAttribute('data-featured') && style.borderTopColor !== sharedPanel.borderTopColor) ||
-              (editorial ? !shadow.includes('0px 0px 0px 2px') || !shadow.includes('inset') : shadow !== sharedPanel.boxShadow)) {
+              (!panel.hasAttribute('data-featured') && style.borderTopColor !== sharedPanel.borderTopColor) ||
+              shadow !== sharedPanel.boxShadow) {
             throw new Error(`${layout} must keep its panel color, rounded border and inset shadow in ${mode} mode`);
           }
         }
-        if (editorial) {
-          const rows = section.querySelector('tbody').rows;
-          if (Array.from(rows).some((row, index) => Array.from(row.cells).some(cell =>
-            paintHex(cell) !== (index % 2 ? editorialColors[2] : panelColor)))) {
-            throw new Error(`The editorial table should alternate its original row colors in ${mode} mode`);
-          }
-        }
+        if (layout === 'editorial') checkEditorialBackgrounds(section, referenceSection);
         const elements = layout === 'cards' ? 'h2, article .product-name, article dt, article dd'
           : 'h2, thead .product-name, tbody th, tbody td';
         for (const value of section.querySelectorAll(elements)) {
-          if (contrastAt(value) < 4.5) {
-            throw new Error(`${layout} text should remain readable in ${mode} mode (${background ?? 'store'})`);
+          const ratio = contrastAt(value);
+          if (ratio < 4.5) {
+            throw new Error(`${layout} ${value.tagName} contrast was ${ratio.toFixed(3)}:1 in ${mode} mode (${background ?? 'store'})`);
           }
         }
       }
@@ -444,8 +463,8 @@ async function checkPresentationSettings(host, settings, frame, reference) {
         for (const button of section.querySelectorAll('.action')) {
           const paint = getComputedStyle(button);
           const panel = button.closest('article, .table-scroll');
-          const expected = style === 'filled' ? 'rgb(40, 102, 91)' : getComputedStyle(panel).backgroundColor;
-          if (paint.backgroundColor !== expected || contrastAt(button) < 4.5 ||
+          const expected = style === 'filled' ? '40,102,91' : paintAt(panel).join();
+          if (paintAt(button).join() !== expected || contrastAt(button) < 4.5 ||
               (style === 'outlined' && paint.borderTopColor !== paint.color) ||
               parseFloat(paint.borderTopLeftRadius) < button.getBoundingClientRect().height / 2) {
             throw new Error(`${layout} must use pill-shaped ${style} buttons with the selected colors in ${mode} mode`);
