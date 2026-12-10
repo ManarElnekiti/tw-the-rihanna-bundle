@@ -5129,5 +5129,31 @@
   ],
   "features": [
     "landing-page-templates"
+  ],
+  "templates": [
+    {
+      "id": "86bdf3de-bf64-461c-8ab1-4bc9f3cd75e0",
+      "path": "templates.fragrance-discovery",
+      "category_id": "665151403",
+      "primary_color": "",
+      "thumbnail": "templates-thumbs/fragrance-discovery.webp",
+      "is_default": true
+    },
+    {
+      "id": "22e86c38-47c8-4623-9c33-f56c9a913533",
+      "path": "templates.ceramic-collection",
+      "category_id": "989286562",
+      "primary_color": "",
+      "thumbnail": "templates-thumbs/ceramic-collection.webp",
+      "is_default": false
+    },
+    {
+      "id": "44cba0f5-b0d6-490d-a028-7a064c0c7935",
+      "path": "templates.design-studio",
+      "category_id": "570785420",
+      "primary_color": "",
+      "thumbnail": "templates-thumbs/design-studio.webp",
+      "is_default": false
+    }
   ]
 }
