@@ -273,34 +273,32 @@ function contrastAt(element) {
   return Math.max(ink, background) / Math.min(ink, background);
 }
 
-// Keep the reference paints independent of the comparison's own color calculations.
 function checkEditorialBackgrounds(section, referenceSection) {
   const table = section.querySelector('table');
-  if ([table.parentElement, table.closest('.table-panel')].some(element =>
-    getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')) {
-    throw new Error('The editorial table should let the section background show through');
+  const frames = [table, table.parentElement, table.closest('.table-panel')].filter(Boolean);
+  for (const element of frames) {
+    const style = getComputedStyle(element);
+    if (style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.boxShadow !== 'none' ||
+        getComputedStyle(element, '::after').boxShadow !== 'none' ||
+        ['Top', 'Bottom', 'Left', 'Right'].some(side => parseFloat(style['border' + side + 'Width']) > 0)) {
+      throw new Error('The editorial table must have a transparent, frameless viewport');
+    }
   }
-  const swatch = document.createElement('span');
-  referenceSection.append(swatch);
-  const tint = (percent, base = 'var(--rb-surface)') => `color-mix(in srgb, var(--rb-accent) ${percent}%, ${base})`;
-  const check = (selector, color) => {
-    swatch.style.backgroundColor = color;
-    const expected = paintAt(swatch).join();
+  const colors = section.dataset.mode === 'dark'
+    ? { row: [43, 51], label: [50, 58] }
+    : { row: [248, 241], label: [242, 235] };
+  const grey = channel => [channel, channel, channel].join();
+  const check = (selector, expected) => {
     const cells = table.querySelectorAll(selector);
     if (!cells.length || Array.from(cells).some(cell => paintAt(cell).join() !== expected)) {
-      throw new Error(`The editorial background for ${selector} should match the first-release color ${expected}`);
+      throw new Error(`The editorial background for ${selector} should match ${expected}`);
     }
   };
-  try {
-    check('thead th, tfoot th, tfoot td', 'var(--rb-surface)');
-    check('.photo', tint(7));
-    for (const [parity, percent] of [['odd', 4], ['even', 8]]) {
-      const band = tint(percent);
-      check(`tbody tr:nth-child(${parity}) td`, band);
-      check(`tbody tr:nth-child(${parity}) th`, tint(5, band));
-    }
-  } finally {
-    swatch.remove();
+  check('thead th, tfoot th, tfoot td', paintAt(referenceSection).join());
+  check('.photo', grey(colors.label[0]));
+  for (const [index, parity] of ['odd', 'even'].entries()) {
+    check(`tbody tr:nth-child(${parity}) td`, grey(colors.row[index]));
+    check(`tbody tr:nth-child(${parity}) th`, grey(colors.label[index]));
   }
 }
 
@@ -432,22 +430,42 @@ async function checkPresentationSettings(host, settings, frame, reference) {
         if (paintAt(section).join() !== sectionColor) {
           throw new Error(`${layout} must use its section background in ${mode} mode (${background ?? 'store'})`);
         }
-        const panels = section.querySelectorAll(layout === 'cards' ? '.compare-card' : '.table-panel');
-        if (panels.length !== (layout === 'cards' ? settings.products.length : 1)) {
-          throw new Error(layout + ' should frame each independent comparison panel');
-        }
-        for (const panel of panels) {
-          const style = getComputedStyle(panel);
-          const shadow = getComputedStyle(panel, '::after').boxShadow;
-          if (paintAt(panel).join() !== panelColor || paintAt(panel.querySelector('.product-name')).join() !== panelColor ||
-              style.borderTopStyle !== sharedPanel.borderTopStyle || style.borderTopWidth !== sharedPanel.borderTopWidth ||
-              style.borderTopLeftRadius !== sharedPanel.borderTopLeftRadius ||
-              (!panel.hasAttribute('data-featured') && style.borderTopColor !== sharedPanel.borderTopColor) ||
-              shadow !== sharedPanel.boxShadow) {
-            throw new Error(`${layout} must keep its panel color, rounded border and inset shadow in ${mode} mode`);
+        if (layout === 'editorial') {
+          checkEditorialBackgrounds(section, referenceSection);
+          if (!background) {
+            const store = document.documentElement.style;
+            const previous = store.getPropertyValue('--color-primary');
+            const before = section.style.getPropertyValue('--rb-accent');
+            try {
+              store.setProperty('--color-primary', '#7946b6');
+              await frame();
+              if (section.style.getPropertyValue('--rb-accent') === before) {
+                throw new Error('The editorial comparison must receive the changed store accent');
+              }
+              checkEditorialBackgrounds(section, referenceSection);
+            } finally {
+              if (previous) store.setProperty('--color-primary', previous);
+              else store.removeProperty('--color-primary');
+              await frame();
+            }
+          }
+        } else {
+          const panels = section.querySelectorAll(layout === 'cards' ? '.compare-card' : '.table-panel');
+          if (panels.length !== (layout === 'cards' ? settings.products.length : 1)) {
+            throw new Error(layout + ' should frame each independent comparison panel');
+          }
+          for (const panel of panels) {
+            const style = getComputedStyle(panel);
+            const shadow = getComputedStyle(panel, '::after').boxShadow;
+            if (paintAt(panel).join() !== panelColor || paintAt(panel.querySelector('.product-name')).join() !== panelColor ||
+                style.borderTopStyle !== sharedPanel.borderTopStyle || style.borderTopWidth !== sharedPanel.borderTopWidth ||
+                style.borderTopLeftRadius !== sharedPanel.borderTopLeftRadius ||
+                (!panel.hasAttribute('data-featured') && style.borderTopColor !== sharedPanel.borderTopColor) ||
+                shadow !== sharedPanel.boxShadow) {
+              throw new Error(`${layout} must keep its panel color, rounded border and inset shadow in ${mode} mode`);
+            }
           }
         }
-        if (layout === 'editorial') checkEditorialBackgrounds(section, referenceSection);
         const elements = layout === 'cards' ? 'h2, article .product-name, article dt, article dd'
           : 'h2, thead .product-name, tbody th, tbody td';
         for (const value of section.querySelectorAll(elements)) {

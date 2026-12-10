@@ -1,4 +1,4 @@
-import { designTokens, hex, parseColor, readable, type RGB, type SectionDesign } from '../../shared/section-design';
+import { designTokens, hex, parseColor, readable, type SectionDesign } from '../../shared/section-design';
 import { productSelection } from '../../shared/catalog-product';
 import {
   collectionRowFields, enabled, selected, translated, type ActionSettings, type Choice,
@@ -23,25 +23,17 @@ export type ComparisonSettings = ActionSettings & Partial<Record<`attribute_${At
 export function comparisonPalette(host: HTMLElement, dark: boolean, design: SectionDesign, layout: ComparisonLayout) {
   const theme = designTokens(host, dark, design, { iconColor: '#8b4156' });
   if (layout !== 'editorial') return theme;
-  const surface = parseColor(theme['--rb-surface'])!;
-  const accent = parseColor(theme['--rb-accent'])!;
-  const heading = parseColor(theme['--rb-heading'])!;
-  const copy = parseColor(theme['--rb-copy'])!;
-  const tint = (base: RGB, weight: number) =>
-    base.map((channel, i) => channel + (accent[i] - channel) * weight) as RGB;
-
-  const textOn = (ink: RGB, background: RGB) => hex(readable(ink, background.map(Math.round) as RGB));
-  const bands: Record<string, string> = {};
-  for (const [parity, weight] of [['odd', .04], ['even', .08]] as const) {
-    const row = tint(surface, weight);
-    const label = tint(row, .05);
-    // Mix before rounding so the row label picks up the correct tint.
-    bands[`--comparison-${parity}-row`] = `rgb(${row.join(' ')})`;
-    bands[`--comparison-${parity}-label`] = `rgb(${label.join(' ')})`;
-    bands[`--comparison-${parity}-copy`] = textOn(copy, row);
-    bands[`--comparison-${parity}-heading`] = textOn(heading, label);
-  }
-  return { ...theme, ...bands };
+  const shades = dark
+    ? { oddRow: '#2b2b2b', evenRow: '#333333', oddLabel: '#323232', evenLabel: '#3a3a3a' }
+    : { oddRow: '#f8f8f8', evenRow: '#f1f1f1', oddLabel: '#f2f2f2', evenLabel: '#ebebeb' };
+  // The even shades are the lower-contrast backgrounds for readable text in both modes.
+  return {
+    ...theme,
+    '--comparison-odd-row': shades.oddRow, '--comparison-even-row': shades.evenRow,
+    '--comparison-odd-label': shades.oddLabel, '--comparison-even-label': shades.evenLabel,
+    '--comparison-row-copy': hex(readable(parseColor(theme['--rb-copy'])!, parseColor(shades.evenRow)!)),
+    '--comparison-label-ink': hex(readable(parseColor(theme['--rb-heading'])!, parseColor(shades.evenLabel)!)),
+  };
 }
 
 // Keep an explicitly blank translation blank, while allowing a missing locale to fall back.
