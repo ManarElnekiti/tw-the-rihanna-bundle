@@ -124,7 +124,7 @@
           "id": "show_button",
           "type": "boolean",
           "format": "switch",
-          "label": "إظهار الزر",
+          "label": "إظهار زر إضافي",
           "required": false,
           "value": true,
           "selected": true
@@ -157,7 +157,6 @@
           "label": "رابط الزر",
           "required": false,
           "value": null,
-          "description": "اختر وجهة من المتجر أو رابطًا مخصصًا. يظهر الزر عند إضافة نصه ووجهته.",
           "source": "custom",
           "searchable": true,
           "sources": [
