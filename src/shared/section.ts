@@ -143,12 +143,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
     }
     [data-glass][data-mode="light"] .inner {
       background-color: var(--rb-surface);
-    }
-    @supports (backdrop-filter: blur(16px)) {
-      [data-glass][data-mode="light"] .inner {
-        background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-accent) 4%, transparent), transparent);
-        backdrop-filter: blur(16px);
-      }
+      background-image: linear-gradient(110deg, color-mix(in srgb, var(--rb-accent) 4%, transparent), transparent);
     }
     [data-glass][data-mode="dark"] .inner {
       background: #1b1c21;
