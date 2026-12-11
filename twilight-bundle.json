@@ -114,8 +114,8 @@
           "id": "show_mode_toggle",
           "type": "boolean",
           "format": "switch",
-          "label": "إظهار زر تبديل الوضع",
-          "description": "يتيح للزائر تبديل مظهر أقسام ريحانة في هذه الصفحة.",
+          "label": "إظهار زر مظهر المتجر",
+          "description": "يتيح للزائر تبديل مظهر الصفحة",
           "required": false,
           "value": true,
           "selected": true
