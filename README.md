@@ -120,7 +120,7 @@ In **قالوا عنا → آراء العملاء**, enter **اسم العمي�
 Cards stay in the order you enter them. Shoppers can swipe or use the keyboard when the cards overflow.
 Autoplay is off by default. To link to more reviews, set both **نص الزر** and **رابط الزر**.
 
-In **مزايا المنتج → المزايا**, fill the first feature to show the section. The product image fits in full.
+In **مزايا المنتج → المزايا**, fill the first feature to show the section. The product photo fills its rounded frame. Use **موضع تركيز الصورة** to choose which side stays visible when the photo is cropped.
 For a feature that consists only of an image, describe the benefit in the upload’s alt text so screen readers can announce it.
 Leaving it empty lets the features use the available width. The centered layout places up to two features on
 either side of the image on desktop. On mobile the image appears first, followed by the features in the order you saved.
