@@ -34,11 +34,11 @@ export const productFeatureStyles = css`
     box-shadow: var(--rb-panel-inset-shadow);
   }
   .feature-image {
-    display: grid; place-items: center; overflow: hidden; flex: none;
+    display: block; overflow: hidden; flex: none;
     inline-size: 3.625rem; block-size: 3.625rem; border-radius: .75rem;
     background-color: color-mix(in srgb, var(--rb-accent) 9%, var(--rb-surface));
   }
-  .feature-image img { inline-size: 68%; block-size: 68%; object-fit: contain; }
+  .feature-image img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
   .feature-copy { min-inline-size: 0; overflow-wrap: anywhere; }
   .feature h3 {
     margin: 0; color: var(--rb-heading); font-size: clamp(1rem, 1.25cqi, 1.18rem);
