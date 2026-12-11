@@ -2264,20 +2264,6 @@
           }
         },
         {
-          "id": "secondary_image",
-          "type": "string",
-          "format": "image",
-          "icon": "sicon-image",
-          "label": "صورة إضافية — اختيارية",
-          "required": false,
-          "value": null,
-          "class": "rb-story-metrics-image",
-          "settings": {
-            "width": 400,
-            "height": 400
-          }
-        },
-        {
           "id": "metrics",
           "type": "collection",
           "format": "collection",

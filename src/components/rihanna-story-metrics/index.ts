@@ -12,15 +12,10 @@ const sectionLabel = { ar: 'حكايتنا في أرقام', en: 'Our Story in N
 export default class StoryMetrics extends RihannaSection<StoryMetricsSettings> {
   static styles = [RihannaSection.styles, contentSectionStyles, storyMetricsStyles];
 
-  private renderImage(image: { src: string; alt: string }, name: string, width: number, height: number) {
-    return keyed(image.src, html`<img class=${name} src=${image.src} alt=${image.alt} width=${width} height=${height}
-      loading="lazy" decoding="async" @error=${this.handleImageError}>`);
-  }
-
   protected render() {
     const config = this.config;
     const lang = this.language;
-    const { layout, eyebrow, title, description, image, secondaryImage, metrics } =
+    const { layout, eyebrow, title, description, image, metrics } =
       readStoryMetrics(config, lang, this.ownerDocument.baseURI, this.failedImages);
     const metricsOnly = layout === 'metrics';
     const action = metricsOnly ? undefined : this.primaryLink;
@@ -37,9 +32,9 @@ export default class StoryMetrics extends RihannaSection<StoryMetricsSettings> {
         ${description ? html`<p class="description">${description}</p>` : nothing}
         ${action ? this.renderAction(action) : nothing}
       </div>` : nothing}
-      ${image ? html`<figure class="media" ?data-paired=${!!secondaryImage}>
-        ${this.renderImage(image, 'main-image', 960, 720)}
-        ${secondaryImage ? this.renderImage(secondaryImage, 'secondary-image', 400, 400) : nothing}
+      ${image ? html`<figure class="media">
+        ${keyed(image.src, html`<img src=${image.src} alt=${image.alt} width="960" height="720"
+          loading="lazy" decoding="async" @error=${this.handleImageError}>`)}
       </figure>` : nothing}
       ${metrics.length ? html`<dl class="metrics" data-count=${metrics.length}>
         ${metrics.map(({ label, value, suffix }) => html`<div class="metric">

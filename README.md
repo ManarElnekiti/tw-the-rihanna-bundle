@@ -103,7 +103,7 @@ The default light background is white, and the section colors
 include a background setting for the collection information panel.
 
 In **حكايتنا في أرقام**, enter your own figures under **الأرقام والمؤشرات**. The two story layouts can
-include a button. The image layout accepts a main photo and an optional overlapping photo.
+include a button. The image layout accepts one optional photo.
 Choose **إحصائيات** for a full-width grid, and enable centering to align both its heading and its figures.
 Count-up is optional. With reduced motion enabled, shoppers see the saved figures immediately.
 
