@@ -13,17 +13,16 @@ export const productFeatureStyles = css`
   }
   .product-image {
     position: relative; inline-size: 100%; aspect-ratio: 4 / 3; margin: 0;
-    overflow: hidden; border-radius: 1.25rem;
   }
   .product-image img {
-    position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain;
+    position: absolute; inset: 0; inline-size: 100%; block-size: 100%;
+    object-fit: cover; border-radius: 1.25rem;
   }
   [data-focus="left"] .product-image img { object-position: left center; }
   [data-focus="right"] .product-image img { object-position: right center; }
   [data-layout="centered-features"] .product-image {
     aspect-ratio: 1; max-inline-size: 35rem; justify-self: center;
   }
-  [data-layout="centered-features"] .product-image img { padding: clamp(.875rem, 2cqi, 2rem); }
 
   .features {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
@@ -35,11 +34,11 @@ export const productFeatureStyles = css`
     box-shadow: var(--rb-panel-inset-shadow);
   }
   .feature-image {
-    display: grid; place-items: center; overflow: hidden; flex: none;
+    display: block; overflow: hidden; flex: none;
     inline-size: 3.625rem; block-size: 3.625rem; border-radius: .75rem;
     background-color: color-mix(in srgb, var(--rb-accent) 9%, var(--rb-surface));
   }
-  .feature-image img { inline-size: 68%; block-size: 68%; object-fit: contain; }
+  .feature-image img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
   .feature-copy { min-inline-size: 0; overflow-wrap: anywhere; }
   .feature h3 {
     margin: 0; color: var(--rb-heading); font-size: clamp(1rem, 1.25cqi, 1.18rem);
@@ -57,6 +56,7 @@ export const productFeatureStyles = css`
     }
   }
   @container (width > 1024px) {
+    .product-features { row-gap: clamp(2rem, 3cqi, 3rem); }
     [data-layout^="media-start-"] .layout:has(> .product-image) {
       grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: center;
     }
@@ -67,7 +67,7 @@ export const productFeatureStyles = css`
     }
 
     /* One ordered list shares the grid's outer tracks around the central photograph. */
-    .layout[data-flanked] { grid-template-columns: minmax(0, .78fr) minmax(0, 1.28fr) minmax(0, .78fr); align-items: start; }
+    .layout[data-flanked] { grid-template-columns: minmax(0, .78fr) minmax(0, 1.28fr) minmax(0, .78fr); align-items: center; }
     [data-flanked] .product-image { grid-area: 1 / 2; z-index: 1; aspect-ratio: 4 / 5; min-block-size: 0; }
     .layout[data-flanked] .features {
       grid-area: 1 / 1 / 2 / -1; grid-template-columns: subgrid; column-gap: var(--feature-layout-gap);
@@ -75,5 +75,6 @@ export const productFeatureStyles = css`
     }
     [data-flanked] .feature { grid-column: 1; }
     [data-flanked] .feature:nth-child(n+3), [data-flanked] .feature:nth-child(2):last-child { grid-column: 3; }
+    [data-flanked] .feature:nth-child(3):last-child { grid-row: 1 / span 2; align-self: center; }
   }
 `;
