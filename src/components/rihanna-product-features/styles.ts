@@ -12,18 +12,18 @@ export const productFeatureStyles = css`
     display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--feature-layout-gap);
   }
   .product-image {
-    position: relative; inline-size: 100%; aspect-ratio: 4 / 3; margin: 0;
-    overflow: hidden; border-radius: 1.25rem;
+    display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    inline-size: 100%; aspect-ratio: 4 / 3; margin: 0;
   }
   .product-image img {
-    position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain;
+    inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 100%;
+    object-fit: contain; border-radius: 1.25rem;
   }
-  [data-focus="left"] .product-image img { object-position: left center; }
-  [data-focus="right"] .product-image img { object-position: right center; }
+  [data-focus="left"] .product-image img { justify-self: left; }
+  [data-focus="right"] .product-image img { justify-self: right; }
   [data-layout="centered-features"] .product-image {
-    aspect-ratio: 1; max-inline-size: 35rem; justify-self: center;
+    aspect-ratio: 1; max-inline-size: 35rem; justify-self: center; padding: clamp(.875rem, 2cqi, 2rem);
   }
-  [data-layout="centered-features"] .product-image img { padding: clamp(.875rem, 2cqi, 2rem); }
 
   .features {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
