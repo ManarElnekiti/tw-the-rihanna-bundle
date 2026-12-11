@@ -337,628 +337,6 @@
       "image": "https://raw.githubusercontent.com/ManarElnekiti/tw-the-rihanna-bundle/6804392df9e96d869b10ceb4e9cc6b705dd2a374/assets/previews/rihanna-page-start.webp"
     },
     {
-      "title": "نهاية الصفحة",
-      "name": "rihanna-page-end",
-      "icon": "sicon-text",
-      "key": "abceca10-4ed8-4042-8291-376e63e6885e",
-      "fields": [
-        {
-          "id": "end_settings_title",
-          "type": "static",
-          "format": "title",
-          "variant": "h3",
-          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>نهايــة الصفحة</span></strong></span>"
-        },
-        {
-          "id": "show_logo",
-          "type": "boolean",
-          "format": "switch",
-          "label": "إظهار شعار المتجر",
-          "required": false,
-          "value": true,
-          "selected": true
-        },
-        {
-          "id": "dark_logo",
-          "type": "string",
-          "format": "image",
-          "icon": "sicon-image-landscape",
-          "label": "شعار الوضع الداكن (اختياري)",
-          "required": false,
-          "value": null,
-          "description": "يظهر في الوضع الداكن فقط. اترك الحقل فارغًا لاستخدام الشعار المعتاد.",
-          "conditions": [
-            {
-              "id": "show_logo",
-              "operation": "=",
-              "value": true
-            }
-          ]
-        },
-        {
-          "id": "message",
-          "type": "string",
-          "format": "text",
-          "multilanguage": true,
-          "label": "نبذة قصيرة عن المتجر",
-          "required": false,
-          "value": {
-            "ar": "",
-            "en": ""
-          },
-          "maxLength": 120
-        },
-        {
-          "id": "action_label",
-          "type": "string",
-          "format": "text",
-          "multilanguage": true,
-          "label": "نص الزر",
-          "required": false,
-          "value": {
-            "ar": "",
-            "en": ""
-          },
-          "maxLength": 120
-        },
-        {
-          "id": "action_url",
-          "type": "items",
-          "format": "variable-list",
-          "icon": "sicon-link",
-          "label": "رابط الزر",
-          "required": false,
-          "value": null,
-          "description": "اختر وجهة من المتجر أو رابطًا مخصصًا. يظهر الزر عند إضافة نصه ووجهته.",
-          "source": "custom",
-          "searchable": true,
-          "sources": [
-            {
-              "label": "منتج",
-              "key": "products",
-              "value": "products"
-            },
-            {
-              "label": "تصنيف",
-              "key": "categories",
-              "value": "categories"
-            },
-            {
-              "label": "علامة تجارية",
-              "key": "brands",
-              "value": "brands"
-            },
-            {
-              "label": "صفحة تعريفية",
-              "key": "pages",
-              "value": "pages"
-            },
-            {
-              "label": "مقالة",
-              "key": "blog_articles",
-              "value": "blog_articles"
-            },
-            {
-              "label": "تصنيف في المدونة",
-              "key": "blog_categories",
-              "value": "blog_categories"
-            },
-            {
-              "label": "التخفيضات",
-              "key": "offers_link",
-              "value": "offers_link"
-            },
-            {
-              "label": "جميع العلامات التجارية",
-              "key": "brands_link",
-              "value": "brands_link"
-            },
-            {
-              "label": "المدونة",
-              "key": "blog_link",
-              "value": "blog_link"
-            },
-            {
-              "label": "رابط مخصص",
-              "key": "custom",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "contact_channel",
-          "type": "items",
-          "format": "dropdown-list",
-          "source": "Manual",
-          "label": "وسيلة التواصل",
-          "description": "تُستخدم بيانات التواصل المسجلة في المتجر.",
-          "required": false,
-          "options": [
-            {
-              "label": "إخفاء",
-              "value": "none",
-              "key": "rihanna-page-end-contact-none"
-            },
-            {
-              "label": "واتساب",
-              "value": "whatsapp",
-              "key": "rihanna-page-end-contact-whatsapp"
-            },
-            {
-              "label": "البريد الإلكتروني",
-              "value": "email",
-              "key": "rihanna-page-end-contact-email"
-            },
-            {
-              "label": "الهاتف",
-              "value": "phone",
-              "key": "rihanna-page-end-contact-phone"
-            }
-          ],
-          "selected": [
-            {
-              "label": "إخفاء",
-              "value": "none",
-              "key": "rihanna-page-end-contact-none"
-            }
-          ],
-          "value": "none"
-        },
-        {
-          "id": "links_count",
-          "type": "number",
-          "format": "integer",
-          "inputType": "number",
-          "label": "عدد الروابط المهمة (٠–٣)",
-          "required": false,
-          "minimum": 0,
-          "maximum": 3,
-          "value": 0
-        },
-        {
-          "id": "link_1_label",
-          "type": "string",
-          "format": "text",
-          "multilanguage": true,
-          "label": "نص الرابط الأول",
-          "required": false,
-          "value": {
-            "ar": "",
-            "en": ""
-          },
-          "maxLength": 120,
-          "conditions": [
-            {
-              "id": "links_count",
-              "operation": ">=",
-              "value": 1
-            }
-          ]
-        },
-        {
-          "id": "link_1_url",
-          "type": "items",
-          "format": "variable-list",
-          "icon": "sicon-link",
-          "label": "وجهة الرابط الأول",
-          "required": false,
-          "value": null,
-          "source": "custom",
-          "searchable": true,
-          "sources": [
-            {
-              "label": "منتج",
-              "key": "products",
-              "value": "products"
-            },
-            {
-              "label": "تصنيف",
-              "key": "categories",
-              "value": "categories"
-            },
-            {
-              "label": "علامة تجارية",
-              "key": "brands",
-              "value": "brands"
-            },
-            {
-              "label": "صفحة تعريفية",
-              "key": "pages",
-              "value": "pages"
-            },
-            {
-              "label": "مقالة",
-              "key": "blog_articles",
-              "value": "blog_articles"
-            },
-            {
-              "label": "تصنيف في المدونة",
-              "key": "blog_categories",
-              "value": "blog_categories"
-            },
-            {
-              "label": "التخفيضات",
-              "key": "offers_link",
-              "value": "offers_link"
-            },
-            {
-              "label": "جميع العلامات التجارية",
-              "key": "brands_link",
-              "value": "brands_link"
-            },
-            {
-              "label": "المدونة",
-              "key": "blog_link",
-              "value": "blog_link"
-            },
-            {
-              "label": "رابط مخصص",
-              "key": "custom",
-              "value": "custom"
-            }
-          ],
-          "conditions": [
-            {
-              "id": "links_count",
-              "operation": ">=",
-              "value": 1
-            }
-          ]
-        },
-        {
-          "id": "link_2_label",
-          "type": "string",
-          "format": "text",
-          "multilanguage": true,
-          "label": "نص الرابط الثاني",
-          "required": false,
-          "value": {
-            "ar": "",
-            "en": ""
-          },
-          "maxLength": 120,
-          "conditions": [
-            {
-              "id": "links_count",
-              "operation": ">=",
-              "value": 2
-            }
-          ]
-        },
-        {
-          "id": "link_2_url",
-          "type": "items",
-          "format": "variable-list",
-          "icon": "sicon-link",
-          "label": "وجهة الرابط الثاني",
-          "required": false,
-          "value": null,
-          "source": "custom",
-          "searchable": true,
-          "sources": [
-            {
-              "label": "منتج",
-              "key": "products",
-              "value": "products"
-            },
-            {
-              "label": "تصنيف",
-              "key": "categories",
-              "value": "categories"
-            },
-            {
-              "label": "علامة تجارية",
-              "key": "brands",
-              "value": "brands"
-            },
-            {
-              "label": "صفحة تعريفية",
-              "key": "pages",
-              "value": "pages"
-            },
-            {
-              "label": "مقالة",
-              "key": "blog_articles",
-              "value": "blog_articles"
-            },
-            {
-              "label": "تصنيف في المدونة",
-              "key": "blog_categories",
-              "value": "blog_categories"
-            },
-            {
-              "label": "التخفيضات",
-              "key": "offers_link",
-              "value": "offers_link"
-            },
-            {
-              "label": "جميع العلامات التجارية",
-              "key": "brands_link",
-              "value": "brands_link"
-            },
-            {
-              "label": "المدونة",
-              "key": "blog_link",
-              "value": "blog_link"
-            },
-            {
-              "label": "رابط مخصص",
-              "key": "custom",
-              "value": "custom"
-            }
-          ],
-          "conditions": [
-            {
-              "id": "links_count",
-              "operation": ">=",
-              "value": 2
-            }
-          ]
-        },
-        {
-          "id": "link_3_label",
-          "type": "string",
-          "format": "text",
-          "multilanguage": true,
-          "label": "نص الرابط الثالث",
-          "required": false,
-          "value": {
-            "ar": "",
-            "en": ""
-          },
-          "maxLength": 120,
-          "conditions": [
-            {
-              "id": "links_count",
-              "operation": ">=",
-              "value": 3
-            }
-          ]
-        },
-        {
-          "id": "link_3_url",
-          "type": "items",
-          "format": "variable-list",
-          "icon": "sicon-link",
-          "label": "وجهة الرابط الثالث",
-          "required": false,
-          "value": null,
-          "source": "custom",
-          "searchable": true,
-          "sources": [
-            {
-              "label": "منتج",
-              "key": "products",
-              "value": "products"
-            },
-            {
-              "label": "تصنيف",
-              "key": "categories",
-              "value": "categories"
-            },
-            {
-              "label": "علامة تجارية",
-              "key": "brands",
-              "value": "brands"
-            },
-            {
-              "label": "صفحة تعريفية",
-              "key": "pages",
-              "value": "pages"
-            },
-            {
-              "label": "مقالة",
-              "key": "blog_articles",
-              "value": "blog_articles"
-            },
-            {
-              "label": "تصنيف في المدونة",
-              "key": "blog_categories",
-              "value": "blog_categories"
-            },
-            {
-              "label": "التخفيضات",
-              "key": "offers_link",
-              "value": "offers_link"
-            },
-            {
-              "label": "جميع العلامات التجارية",
-              "key": "brands_link",
-              "value": "brands_link"
-            },
-            {
-              "label": "المدونة",
-              "key": "blog_link",
-              "value": "blog_link"
-            },
-            {
-              "label": "رابط مخصص",
-              "key": "custom",
-              "value": "custom"
-            }
-          ],
-          "conditions": [
-            {
-              "id": "links_count",
-              "operation": ">=",
-              "value": 3
-            }
-          ]
-        },
-        {
-          "id": "surface",
-          "icon": "sicon-list",
-          "type": "items",
-          "source": "Manual",
-          "format": "dropdown-list",
-          "label": "المظهر",
-          "required": true,
-          "options": [
-            {
-              "label": "كامل الصفحة",
-              "value": "solid",
-              "key": "solid"
-            },
-            {
-              "label": "حاوية زجاجية",
-              "value": "glass",
-              "key": "glass"
-            }
-          ],
-          "selected": [
-            {
-              "label": "كامل الصفحة",
-              "value": "solid",
-              "key": "solid"
-            }
-          ],
-          "value": "solid"
-        },
-        {
-          "id": "section_button_style",
-          "type": "items",
-          "format": "dropdown-list",
-          "source": "Manual",
-          "label": "نمط الزر",
-          "required": false,
-          "options": [
-            {
-              "label": "ممتلئ",
-              "value": "filled",
-              "key": "rihanna-page-end-button-filled"
-            },
-            {
-              "label": "بإطار",
-              "value": "outlined",
-              "key": "rihanna-page-end-button-outlined"
-            }
-          ],
-          "selected": [
-            {
-              "label": "ممتلئ",
-              "value": "filled",
-              "key": "rihanna-page-end-button-filled"
-            }
-          ],
-          "value": "filled"
-        },
-        {
-          "id": "section_color_mode",
-          "type": "items",
-          "format": "dropdown-list",
-          "source": "Manual",
-          "label": "ألوان القسم",
-          "required": false,
-          "options": [
-            {
-              "label": "ألوان المتجر",
-              "value": "auto",
-              "key": "rihanna-page-end-palette-auto"
-            },
-            {
-              "label": "ألوان مخصصة",
-              "value": "custom",
-              "key": "rihanna-page-end-palette-custom"
-            }
-          ],
-          "selected": [
-            {
-              "label": "ألوان المتجر",
-              "value": "auto",
-              "key": "rihanna-page-end-palette-auto"
-            }
-          ],
-          "value": "auto"
-        },
-        {
-          "id": "section_text_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون الفقرات",
-          "required": false,
-          "value": "#585961",
-          "conditions": [
-            {
-              "id": "section_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "section_link_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون الروابط",
-          "required": false,
-          "value": "#385377",
-          "conditions": [
-            {
-              "id": "section_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "section_icon_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون الأيقونات",
-          "required": false,
-          "value": "#776174",
-          "conditions": [
-            {
-              "id": "section_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "section_button_color",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "لون الزر",
-          "required": false,
-          "value": "#73334b",
-          "conditions": [
-            {
-              "id": "section_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        },
-        {
-          "id": "section_light_background",
-          "type": "string",
-          "format": "color",
-          "inputType": "color",
-          "icon": "sicon-color-palette",
-          "label": "خلفية القسم",
-          "required": false,
-          "value": "#ffffff",
-          "conditions": [
-            {
-              "id": "section_color_mode",
-              "operation": "=",
-              "value": "custom"
-            }
-          ]
-        }
-      ],
-      "image": "https://raw.githubusercontent.com/ManarElnekiti/tw-the-rihanna-bundle/5d4108b5db9107006fe1642e0027354bcfdeb13a/assets/previews/rihanna-page-end.webp"
-    },
-    {
       "title": "الأسئلة الشائعة",
       "icon": "sicon-format-fill",
       "name": "rihanna-faq",
@@ -5124,6 +4502,628 @@
           "class": "rb-product-comparison-custom-color"
         }
       ]
+    },
+    {
+      "title": "نهاية الصفحة",
+      "name": "rihanna-page-end",
+      "icon": "sicon-text",
+      "key": "abceca10-4ed8-4042-8291-376e63e6885e",
+      "fields": [
+        {
+          "id": "end_settings_title",
+          "type": "static",
+          "format": "title",
+          "variant": "h3",
+          "value": "<span dir='rtl' style='display:block;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#FA55E8 0%,#D500ED 52%,#8017E8 100%);color:#fff;text-align:center'><strong style='display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff;font-size:18px;font-weight:800;line-height:1.4'><i class='selected-icon sicon-format-fill' aria-hidden='true'></i><span>نهايــة الصفحة</span></strong></span>"
+        },
+        {
+          "id": "show_logo",
+          "type": "boolean",
+          "format": "switch",
+          "label": "إظهار شعار المتجر",
+          "required": false,
+          "value": true,
+          "selected": true
+        },
+        {
+          "id": "dark_logo",
+          "type": "string",
+          "format": "image",
+          "icon": "sicon-image-landscape",
+          "label": "شعار الوضع الداكن (اختياري)",
+          "required": false,
+          "value": null,
+          "description": "يظهر في الوضع الداكن فقط. اترك الحقل فارغًا لاستخدام الشعار المعتاد.",
+          "conditions": [
+            {
+              "id": "show_logo",
+              "operation": "=",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نبذة قصيرة عن المتجر",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120
+        },
+        {
+          "id": "action_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الزر",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120
+        },
+        {
+          "id": "action_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "رابط الزر",
+          "required": false,
+          "value": null,
+          "description": "اختر وجهة من المتجر أو رابطًا مخصصًا. يظهر الزر عند إضافة نصه ووجهته.",
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "contact_channel",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "وسيلة التواصل",
+          "description": "تُستخدم بيانات التواصل المسجلة في المتجر.",
+          "required": false,
+          "options": [
+            {
+              "label": "إخفاء",
+              "value": "none",
+              "key": "rihanna-page-end-contact-none"
+            },
+            {
+              "label": "واتساب",
+              "value": "whatsapp",
+              "key": "rihanna-page-end-contact-whatsapp"
+            },
+            {
+              "label": "البريد الإلكتروني",
+              "value": "email",
+              "key": "rihanna-page-end-contact-email"
+            },
+            {
+              "label": "الهاتف",
+              "value": "phone",
+              "key": "rihanna-page-end-contact-phone"
+            }
+          ],
+          "selected": [
+            {
+              "label": "إخفاء",
+              "value": "none",
+              "key": "rihanna-page-end-contact-none"
+            }
+          ],
+          "value": "none"
+        },
+        {
+          "id": "links_count",
+          "type": "number",
+          "format": "integer",
+          "inputType": "number",
+          "label": "عدد الروابط المهمة (٠–٣)",
+          "required": false,
+          "minimum": 0,
+          "maximum": 3,
+          "value": 0
+        },
+        {
+          "id": "link_1_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الرابط الأول",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120,
+          "conditions": [
+            {
+              "id": "links_count",
+              "operation": ">=",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "link_1_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "وجهة الرابط الأول",
+          "required": false,
+          "value": null,
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ],
+          "conditions": [
+            {
+              "id": "links_count",
+              "operation": ">=",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "link_2_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الرابط الثاني",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120,
+          "conditions": [
+            {
+              "id": "links_count",
+              "operation": ">=",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "link_2_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "وجهة الرابط الثاني",
+          "required": false,
+          "value": null,
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ],
+          "conditions": [
+            {
+              "id": "links_count",
+              "operation": ">=",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "link_3_label",
+          "type": "string",
+          "format": "text",
+          "multilanguage": true,
+          "label": "نص الرابط الثالث",
+          "required": false,
+          "value": {
+            "ar": "",
+            "en": ""
+          },
+          "maxLength": 120,
+          "conditions": [
+            {
+              "id": "links_count",
+              "operation": ">=",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "link_3_url",
+          "type": "items",
+          "format": "variable-list",
+          "icon": "sicon-link",
+          "label": "وجهة الرابط الثالث",
+          "required": false,
+          "value": null,
+          "source": "custom",
+          "searchable": true,
+          "sources": [
+            {
+              "label": "منتج",
+              "key": "products",
+              "value": "products"
+            },
+            {
+              "label": "تصنيف",
+              "key": "categories",
+              "value": "categories"
+            },
+            {
+              "label": "علامة تجارية",
+              "key": "brands",
+              "value": "brands"
+            },
+            {
+              "label": "صفحة تعريفية",
+              "key": "pages",
+              "value": "pages"
+            },
+            {
+              "label": "مقالة",
+              "key": "blog_articles",
+              "value": "blog_articles"
+            },
+            {
+              "label": "تصنيف في المدونة",
+              "key": "blog_categories",
+              "value": "blog_categories"
+            },
+            {
+              "label": "التخفيضات",
+              "key": "offers_link",
+              "value": "offers_link"
+            },
+            {
+              "label": "جميع العلامات التجارية",
+              "key": "brands_link",
+              "value": "brands_link"
+            },
+            {
+              "label": "المدونة",
+              "key": "blog_link",
+              "value": "blog_link"
+            },
+            {
+              "label": "رابط مخصص",
+              "key": "custom",
+              "value": "custom"
+            }
+          ],
+          "conditions": [
+            {
+              "id": "links_count",
+              "operation": ">=",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "surface",
+          "icon": "sicon-list",
+          "type": "items",
+          "source": "Manual",
+          "format": "dropdown-list",
+          "label": "المظهر",
+          "required": true,
+          "options": [
+            {
+              "label": "كامل الصفحة",
+              "value": "solid",
+              "key": "solid"
+            },
+            {
+              "label": "حاوية زجاجية",
+              "value": "glass",
+              "key": "glass"
+            }
+          ],
+          "selected": [
+            {
+              "label": "كامل الصفحة",
+              "value": "solid",
+              "key": "solid"
+            }
+          ],
+          "value": "solid"
+        },
+        {
+          "id": "section_button_style",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "نمط الزر",
+          "required": false,
+          "options": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-end-button-filled"
+            },
+            {
+              "label": "بإطار",
+              "value": "outlined",
+              "key": "rihanna-page-end-button-outlined"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ممتلئ",
+              "value": "filled",
+              "key": "rihanna-page-end-button-filled"
+            }
+          ],
+          "value": "filled"
+        },
+        {
+          "id": "section_color_mode",
+          "type": "items",
+          "format": "dropdown-list",
+          "source": "Manual",
+          "label": "ألوان القسم",
+          "required": false,
+          "options": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-end-palette-auto"
+            },
+            {
+              "label": "ألوان مخصصة",
+              "value": "custom",
+              "key": "rihanna-page-end-palette-custom"
+            }
+          ],
+          "selected": [
+            {
+              "label": "ألوان المتجر",
+              "value": "auto",
+              "key": "rihanna-page-end-palette-auto"
+            }
+          ],
+          "value": "auto"
+        },
+        {
+          "id": "section_text_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الفقرات",
+          "required": false,
+          "value": "#585961",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_link_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الروابط",
+          "required": false,
+          "value": "#385377",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_icon_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الأيقونات",
+          "required": false,
+          "value": "#776174",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_button_color",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "لون الزر",
+          "required": false,
+          "value": "#73334b",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "id": "section_light_background",
+          "type": "string",
+          "format": "color",
+          "inputType": "color",
+          "icon": "sicon-color-palette",
+          "label": "خلفية القسم",
+          "required": false,
+          "value": "#ffffff",
+          "conditions": [
+            {
+              "id": "section_color_mode",
+              "operation": "=",
+              "value": "custom"
+            }
+          ]
+        }
+      ],
+      "image": "https://raw.githubusercontent.com/ManarElnekiti/tw-the-rihanna-bundle/5d4108b5db9107006fe1642e0027354bcfdeb13a/assets/previews/rihanna-page-end.webp"
     }
   ],
   "features": [
