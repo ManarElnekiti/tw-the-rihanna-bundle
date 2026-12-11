@@ -297,8 +297,8 @@ async function checkProductFeatures() {
     await Promise.all([withImage.updateComplete, textOnly.updateComplete]);
     const root = withImage.shadowRoot;
     const image = root.querySelector('figure img');
-    if (image?.alt !== photo.alt || getComputedStyle(image).objectFit !== 'contain') {
-      throw new Error('Expected an uncropped product photograph with the merchant’s description');
+    if (image?.alt !== photo.alt || getComputedStyle(image).objectFit !== 'cover') {
+      throw new Error('Expected a frame-filling product photograph with the merchant’s description');
     }
     if (textOnly.shadowRoot.querySelector('figure') || textOnly.shadowRoot.querySelectorAll('li').length !== 1) {
       throw new Error('Features must render independently without a product photograph');

@@ -12,17 +12,16 @@ export const productFeatureStyles = css`
     display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--feature-layout-gap);
   }
   .product-image {
-    display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    inline-size: 100%; aspect-ratio: 4 / 3; margin: 0;
+    position: relative; inline-size: 100%; aspect-ratio: 4 / 3; margin: 0;
   }
   .product-image img {
-    inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 100%;
-    object-fit: contain; border-radius: 1.25rem;
+    position: absolute; inset: 0; inline-size: 100%; block-size: 100%;
+    object-fit: cover; border-radius: 1.25rem;
   }
-  [data-focus="left"] .product-image img { justify-self: left; }
-  [data-focus="right"] .product-image img { justify-self: right; }
+  [data-focus="left"] .product-image img { object-position: left center; }
+  [data-focus="right"] .product-image img { object-position: right center; }
   [data-layout="centered-features"] .product-image {
-    aspect-ratio: 1; max-inline-size: 35rem; justify-self: center; padding: clamp(.875rem, 2cqi, 2rem);
+    aspect-ratio: 1; max-inline-size: 35rem; justify-self: center;
   }
 
   .features {
