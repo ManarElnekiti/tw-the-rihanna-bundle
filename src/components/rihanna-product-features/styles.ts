@@ -56,6 +56,7 @@ export const productFeatureStyles = css`
     }
   }
   @container (width > 1024px) {
+    .product-features { row-gap: clamp(2rem, 3cqi, 3rem); }
     [data-layout^="media-start-"] .layout:has(> .product-image) {
       grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: center;
     }
@@ -66,7 +67,7 @@ export const productFeatureStyles = css`
     }
 
     /* One ordered list shares the grid's outer tracks around the central photograph. */
-    .layout[data-flanked] { grid-template-columns: minmax(0, .78fr) minmax(0, 1.28fr) minmax(0, .78fr); align-items: start; }
+    .layout[data-flanked] { grid-template-columns: minmax(0, .78fr) minmax(0, 1.28fr) minmax(0, .78fr); align-items: center; }
     [data-flanked] .product-image { grid-area: 1 / 2; z-index: 1; aspect-ratio: 4 / 5; min-block-size: 0; }
     .layout[data-flanked] .features {
       grid-area: 1 / 1 / 2 / -1; grid-template-columns: subgrid; column-gap: var(--feature-layout-gap);
@@ -74,5 +75,6 @@ export const productFeatureStyles = css`
     }
     [data-flanked] .feature { grid-column: 1; }
     [data-flanked] .feature:nth-child(n+3), [data-flanked] .feature:nth-child(2):last-child { grid-column: 3; }
+    [data-flanked] .feature:nth-child(3):last-child { grid-row: 1 / span 2; align-self: center; }
   }
 `;
