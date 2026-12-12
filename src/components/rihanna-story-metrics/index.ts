@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import { html, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { contentSectionStyles } from '../../shared/content-section-styles';
@@ -14,16 +13,8 @@ export default class StoryMetrics extends RihannaSection<StoryMetricsSettings> {
   static styles = [RihannaSection.styles, contentSectionStyles, storyMetricsStyles];
 
   protected render() {
-    let config = this.config;
+    const config = this.config;
     const lang = this.language;
-    // The local editor flattens a blank translation to the other language before rendering.
-    if (import.meta.env.DEV && typeof config?.title === 'string' && config.title &&
-        this.ownerDocument.documentElement.hasAttribute('data-rihanna-language-preview')) {
-      try {
-        const saved = JSON.parse(localStorage.getItem('form-builder::data_rihanna-story-metrics') || 'null')?.title;
-        if (saved?.[lang === 'ar' ? 'en' : 'ar'] === config.title) config = { ...config, title: saved };
-      } catch { /* Keep the supplied title if editor storage is unavailable. */ }
-    }
     const { layout, eyebrow, title, description, image, metrics } =
       readStoryMetrics(config, lang, this.ownerDocument.baseURI, this.failedImages);
     const metricsOnly = layout === 'metrics';

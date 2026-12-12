@@ -2,12 +2,12 @@ import { css, html, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
-import { enabled, selected, translated, type ActionSettings, type Choice, type Switch, type Translation } from '../../shared/settings';
+import { enabled, optionalText, selected, translated, type ActionSettings, type Choice, type Switch, type Translation } from '../../shared/settings';
 import { readQuestions } from './questions';
 
 interface FaqSettings extends ActionSettings {
   title?: Translation;
-  description?: Translation;
+  description?: Translation | null;
   questions?: unknown;
   preset?: Choice;
   center_header?: Switch;
@@ -61,7 +61,7 @@ export default class RihannaFaq extends RihannaSection<FaqSettings> {
     if (!items.length) return nothing;
 
     const title = translated(config.title, this.language);
-    const description = translated(config.description, this.language);
+    const description = optionalText(config.description, this.language, 'rihanna-faq', 'description');
     const action = enabled(config.show_button ?? false) ? this.renderAction() : nothing;
     const layout = selected(config.preset) || 'split';
     const openFirst = enabled(config.open_first);

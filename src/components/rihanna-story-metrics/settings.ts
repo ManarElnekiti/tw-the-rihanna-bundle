@@ -1,5 +1,5 @@
 import {
-  collectionImage, collectionRowFields, selected, translated,
+  collectionImage, collectionRowFields, optionalText, selected, translated,
   type ActionSettings, type Choice, type Language, type Switch, type Translation,
 } from '../../shared/settings';
 
@@ -19,8 +19,6 @@ export function readStoryMetrics(
   config: StoryMetricsSettings | undefined, lang: Language, base: string, failedImages?: ReadonlySet<string>,
 ) {
   const preset = selected(config?.preset);
-  // A cleared heading must not pick up a saved title from another language.
-  const title = typeof config?.title === 'string' ? config.title : config?.title?.[lang];
   const upload = preset === 'composition' ? collectionImage(config?.image, lang, base) : undefined;
   const image = upload?.src && !failedImages?.has(upload.src) ? upload : undefined;
   const metrics: { label: string; value: string; suffix: string }[] = [];
@@ -36,7 +34,7 @@ export function readStoryMetrics(
     layout: image ? 'composition' : preset === 'metrics' ? 'metrics' : 'story',
     image,
     eyebrow: translated(config?.eyebrow, lang),
-    title: typeof title === 'string' ? title.trim() : '',
+    title: optionalText(config?.title, lang, 'rihanna-story-metrics', 'title'),
     description: translated(config?.description, lang),
     metrics,
   } as const;

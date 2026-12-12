@@ -4128,10 +4128,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 180,
-          "value": {
-            "ar": "إجابات تساعدك على التسوق بسهولة.",
-            "en": "Find answers to help you choose."
-          }
+          "value": null
         },
         {
           "id": "questions",

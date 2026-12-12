@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 export type Language = 'ar' | 'en';
 export type Translation = string | Partial<Record<Language, string>>;
 export type Choice = string | { value: string } | Array<string | { value: string }>;
@@ -25,6 +26,20 @@ export function translated(input: Translation | undefined, lang: Language) {
     if (typeof value === 'string' && value.trim()) return value.trim();
   }
   return '';
+}
+
+// Optional copy can be deliberately omitted in just one language.
+export function optionalText(input: Translation | null | undefined, lang: Language, component: string, field: string) {
+  let value = typeof input === 'string' ? input : input?.[lang];
+  // The preview SDK may already have replaced a blank translation with the other language.
+  if (import.meta.env.DEV && typeof input === 'string' && input &&
+      globalThis.document?.documentElement.hasAttribute('data-rihanna-language-preview')) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('form-builder::data_' + component) || 'null')?.[field];
+      if (saved?.[lang === 'ar' ? 'en' : 'ar'] === input) value = saved[lang];
+    } catch { /* Keep the supplied text if editor storage is unavailable. */ }
+  }
+  return typeof value === 'string' ? value.trim() : '';
 }
 
 export interface ActionSettings {
