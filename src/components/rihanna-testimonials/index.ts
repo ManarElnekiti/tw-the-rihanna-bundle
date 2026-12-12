@@ -5,7 +5,7 @@ import { contentSectionStyles } from '../../shared/content-section-styles';
 import { BundleRail, renderRail } from '../../shared/rail';
 import { sliderStyles } from '../../shared/rail-styles';
 import { RihannaSection } from '../../shared/section';
-import { enabled, translated } from '../../shared/settings';
+import { enabled, sectionCopy } from '../../shared/settings';
 import { readTestimonials, type TestimonialSettings } from './settings';
 import { testimonialStyles } from './styles';
 
@@ -28,8 +28,7 @@ export default class Testimonials extends RihannaSection<TestimonialSettings> {
     const items = readTestimonials(config.testimonials, lang, this.ownerDocument.baseURI);
     if (!items.length) return nothing;
 
-    const title = translated(config.title, lang);
-    const description = translated(config.description, lang);
+    const { title, description } = sectionCopy(config, lang, 'rihanna-testimonials');
     const action = this.primaryLink;
     const words = labels[lang];
     const cards = items.map(({ name, quote, context, avatar }) => html`<li><figure class="card">

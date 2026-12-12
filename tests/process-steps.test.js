@@ -16,7 +16,7 @@ before(async () => {
 });
 after(() => server?.close());
 
-test('new instances offer two layouts and three editable bilingual steps', () => {
+test('both step layouts start without a heading or sample steps', () => {
   const field = id => definition.fields.find(item => item.id === id);
   const collection = field('steps');
   assert.equal(collection.minLength, 3);
@@ -25,16 +25,13 @@ test('new instances offer two layouts and three editable bilingual steps', () =>
   assert.equal(field('preset').value, 'sequence');
   assert.deepEqual(field('preset').options.map(option => option.value), ['sequence', 'image']);
   const defaults = Object.fromEntries(definition.fields.map(item => [item.id, item.value]));
-  const ar = readProcessSteps(defaults, 'ar', base);
-  const en = readProcessSteps(defaults, 'en', base);
-  assert.equal(ar.title, 'خطوات');
-  assert.equal(en.title, 'Steps');
-  assert.equal(ar.image, undefined);
-  assert.equal(ar.steps.length, 3);
-  assert.equal(en.steps.length, 3);
-  for (const [index, row] of ar.steps.entries()) {
-    assert.match(row.title, /\p{Script=Arabic}/u);
-    assert.match(en.steps[index].title, /[a-z]/i);
+  for (const lang of ['ar', 'en']) {
+    for (const preset of ['sequence', 'image']) {
+      const result = readProcessSteps({ ...defaults, preset }, lang, base);
+      assert.equal(result.title, '');
+      assert.deepEqual(result.steps, []);
+      assert.equal(result.image, undefined);
+    }
   }
 });
 

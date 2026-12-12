@@ -16,7 +16,7 @@ before(async () => {
 });
 after(() => server?.close());
 
-test('four bilingual benefits are editable across four layouts in each new section', () => {
+test('all four benefit layouts start without sample text', () => {
   const fields = Object.fromEntries(definition.fields.map(field => [field.id, field]));
   assert.equal(definition.title, 'مزايـــا المتجر');
   assert.equal(fields.benefits.minLength, 3);
@@ -28,12 +28,8 @@ test('four bilingual benefits are editable across four layouts in each new secti
   for (const lang of ['ar', 'en']) {
     const { title, layout, benefits } = readStoreBenefits(defaults, lang, base);
     assert.equal(layout, 'row');
-    assert.equal(title, fields.title.value[lang]);
-    assert.equal(benefits.length, 4);
-    for (const item of benefits) {
-      assert.match(item.title, lang === 'ar' ? /\p{Script=Arabic}/u : /[a-z]/i);
-      assert.equal(item.href, '');
-    }
+    assert.equal(title, '');
+    assert.deepEqual(benefits, []);
   }
 });
 

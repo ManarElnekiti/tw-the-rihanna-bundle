@@ -5,7 +5,7 @@ import { BundleRail, renderRail } from '../../shared/rail';
 import { sliderChevron, sliderStyles } from '../../shared/rail-styles';
 import { contentSectionStyles } from '../../shared/content-section-styles';
 import { RihannaSection } from '../../shared/section';
-import { enabled, selected, translated } from '../../shared/settings';
+import { enabled, sectionCopy, selected } from '../../shared/settings';
 import { cardLayout, readCards, type CardSettings } from './settings';
 import { visualLinkStyles } from './styles';
 
@@ -42,8 +42,7 @@ export default class FeaturedCards extends RihannaSection<CardSettings> {
     const items = readCards(config.links, lang, this.ownerDocument.baseURI);
     if (!items.length) return nothing;
     const { preset, rail } = cardLayout(config, items.length);
-    const title = translated(config.title, lang);
-    const description = translated(config.description, lang);
+    const { title, description } = sectionCopy(config, lang, 'rihanna-visual-links');
     const words = labels[lang];
     const cards = items.map((card, i) => cardItem(card, words.open + ' ' + (i + 1)));
     const { section_color_mode, section_heading_color, section_text_color, section_light_background } = config;

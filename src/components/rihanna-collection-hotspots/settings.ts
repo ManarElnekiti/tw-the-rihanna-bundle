@@ -1,5 +1,5 @@
 import { positiveProductId, productSelection } from '../../shared/catalog-product';
-import { collectionDestination, collectionRowFields, selected, translated, webUrl, type ActionSettings, type Choice, type Language, type Translation } from '../../shared/settings';
+import { collectionDestination, collectionRowFields, optionalText, selected, translated, webUrl, type ActionSettings, type Choice, type Language, type Translation } from '../../shared/settings';
 
 export interface CollectionSettings extends ActionSettings {
   image?: unknown;
@@ -42,7 +42,7 @@ export function readCollectionGroup(config: CollectionSettings | undefined, lang
   const href = collectionDestination(selection.productId ?? raw, source, base);
   if (!href) return;
   const productId = selection.productId ?? linkedProductId(href, base);
-  const label = translated(config?.action_label, lang);
+  const label = optionalText(config?.action_label, lang, 'rihanna-collection-hotspots', 'action_label');
   if (productId || label) return { productId, title: selection.title, href, label };
 }
 

@@ -750,10 +750,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 80,
-          "value": {
-            "ar": "استكشف المزيد",
-            "en": "Explore more"
-          }
+          "value": null
         },
         {
           "id": "description",
@@ -1516,10 +1513,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 80,
-          "value": {
-            "ar": "خطوات",
-            "en": "Steps"
-          }
+          "value": null
         },
         {
           "id": "description",
@@ -1581,38 +1575,7 @@
           "required": true,
           "minLength": 3,
           "maxLength": 6,
-          "value": [
-            {
-              "steps.title": {
-                "ar": "اختر ما يناسبك",
-                "en": "Choose your items"
-              },
-              "steps.description": {
-                "ar": "تصفّح المجموعة واختر منتجاتك المفضلة.",
-                "en": "Browse the collection and choose your favourites."
-              }
-            },
-            {
-              "steps.title": {
-                "ar": "أكمل طلبك",
-                "en": "Place your order"
-              },
-              "steps.description": {
-                "ar": "أضف بياناتك وحدّد طريقة الدفع والتوصيل.",
-                "en": "Enter your details and choose your payment and delivery options."
-              }
-            },
-            {
-              "steps.title": {
-                "ar": "استلم طلبك",
-                "en": "Receive your order"
-              },
-              "steps.description": {
-                "ar": "استقبل منتجاتك واستمتع بتجربتك.",
-                "en": "Receive your items and enjoy your purchase."
-              }
-            }
-          ],
+          "value": [],
           "fields": [
             {
               "id": "steps.title",
@@ -1840,10 +1803,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 80,
-          "value": {
-            "ar": "مزايـــا المتجر",
-            "en": "Store Benefits"
-          }
+          "value": null
         },
         {
           "id": "description",
@@ -1921,47 +1881,15 @@
           "maxLength": 6,
           "value": [
             {
-              "benefits.title": {
-                "ar": "تفاصيل المنتجات",
-                "en": "Product details"
-              },
-              "benefits.description": {
-                "ar": "تعرّف على مواصفات المنتج قبل اختيارك.",
-                "en": "Explore product information before making your choice."
-              },
               "benefits.icon": "sicon-box-bankers"
             },
             {
-              "benefits.title": {
-                "ar": "الدفع والتوصيل",
-                "en": "Payment and delivery"
-              },
-              "benefits.description": {
-                "ar": "اطّلع على خيارات الدفع والتوصيل المتاحة.",
-                "en": "Explore the available payment and delivery options."
-              },
               "benefits.icon": "sicon-shipping-fast"
             },
             {
-              "benefits.title": {
-                "ar": "سياسات المتجر",
-                "en": "Store policies"
-              },
-              "benefits.description": {
-                "ar": "تعرّف على سياسة الاستبدال والاسترجاع.",
-                "en": "Read our exchange and return policy."
-              },
               "benefits.icon": "sicon-check-circle"
             },
             {
-              "benefits.title": {
-                "ar": "تواصل معنا",
-                "en": "Contact us"
-              },
-              "benefits.description": {
-                "ar": "يمكنك التواصل معنا عبر قنوات المتجر.",
-                "en": "Find out how to get in touch."
-              },
               "benefits.icon": "sicon-chat"
             }
           ],
@@ -2269,22 +2197,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 4,
-          "value": [
-            {
-              "metrics.value": "—",
-              "metrics.label": {
-                "ar": "عنوان المؤشر الأول",
-                "en": "First metric label"
-              }
-            },
-            {
-              "metrics.value": "—",
-              "metrics.label": {
-                "ar": "عنوان المؤشر الثاني",
-                "en": "Second metric label"
-              }
-            }
-          ],
+          "value": [],
           "fields": [
             {
               "id": "metrics.value",
@@ -2654,10 +2567,7 @@
           "multilanguage": true,
           "label": "نص زر شراء المجموعة",
           "required": false,
-          "value": {
-            "ar": "شراء المجموعة كاملة",
-            "en": "Shop the full set"
-          },
+          "value": null,
           "maxLength": 40
         },
         {
@@ -3257,10 +3167,7 @@
           "multilanguage": true,
           "required": false,
           "maxLength": 100,
-          "value": {
-            "ar": "مقارنة المنتجات",
-            "en": "Product comparison"
-          }
+          "value": null
         },
         {
           "id": "center_title",
@@ -3821,10 +3728,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 80,
-          "value": {
-            "ar": "قالوا عنا",
-            "en": "What customers say"
-          }
+          "value": null
         },
         {
           "id": "description",
@@ -4113,10 +4017,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 80,
-          "value": {
-            "ar": "أسئلتك، نجيب عنها",
-            "en": "Your questions, answered"
-          }
+          "value": null
         },
         {
           "id": "description",
@@ -4128,10 +4029,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 180,
-          "value": {
-            "ar": "إجابات تساعدك على التسوق بسهولة.",
-            "en": "Find answers to help you choose."
-          }
+          "value": null
         },
         {
           "id": "questions",
@@ -4236,10 +4134,7 @@
           "multilanguage": true,
           "label": "نص الزر",
           "required": true,
-          "value": {
-            "ar": "تواصل معنا",
-            "en": "Contact us"
-          },
+          "value": null,
           "maxLength": 40,
           "conditions": [
             {

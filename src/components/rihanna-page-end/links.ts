@@ -1,4 +1,4 @@
-import { actionUrl, translated, type Language, type Store, type Translation } from '../../shared/settings';
+import { actionUrl, optionalText, type Language, type Store, type Translation } from '../../shared/settings';
 
 type Slot = 1 | 2 | 3;
 export type LinkSettings = {
@@ -10,7 +10,7 @@ export function importantLinks(config: LinkSettings | undefined, lang: Language,
   const links: { label: string; href: string }[] = [];
   for (const slot of [1, 2, 3] as const) {
     if (!Number.isInteger(count) || slot > count) break;
-    const label = translated(config?.[`link_${slot}_label`], lang);
+    const label = optionalText(config?.[`link_${slot}_label`], lang, 'rihanna-page-end', `link_${slot}_label`);
     const href = actionUrl(config?.[`link_${slot}_url`], base);
     if (label && href) links.push({ label, href });
   }

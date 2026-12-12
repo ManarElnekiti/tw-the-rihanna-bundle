@@ -6,8 +6,8 @@ import { boardPalette, readBoardTiles, type BoardSettings, type BoardTile } from
 import { inspirationBoardStyles } from './styles';
 
 const labels = {
-  ar: { section: 'شبكة الصور', tiles: 'بطاقات شبكة الصور', gallery: 'العنوان والصور', editorial: 'التفاصيل والعرض' },
-  en: { section: 'Photo Grid', tiles: 'Photo grid cards', gallery: 'Headline and photos', editorial: 'Feature, details and offer' },
+  ar: { section: 'شبكة الصور', tiles: 'بطاقات شبكة الصور', gallery: 'العنوان والصور', editorial: 'التفاصيل والعرض', details: 'عرض التفاصيل' },
+  en: { section: 'Photo Grid', tiles: 'Photo grid cards', gallery: 'Headline and photos', editorial: 'Feature, details and offer', details: 'View details' },
 };
 
 export default class InspirationBoard extends RihannaSection<BoardSettings> {
@@ -41,7 +41,9 @@ export default class InspirationBoard extends RihannaSection<BoardSettings> {
         content = photo;
     }
     return tile.href
-      ? html`<a class="tile" data-slot=${slot} ?data-media=${!!image} href=${tile.href}>${content}</a>`
+      ? html`<a class="tile" data-slot=${slot} ?data-media=${!!image} href=${tile.href}
+          aria-label=${slot === 'story' && !tile.title && !tile.linkLabel && !image?.alt ? labels[this.language].details : nothing}
+        >${content}</a>`
       : html`<div class="tile" data-slot=${slot} ?data-media=${!!image}>${content}</div>`;
   }
 

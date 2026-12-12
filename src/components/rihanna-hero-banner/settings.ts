@@ -33,7 +33,7 @@ export interface HeroSlide {
 
 export function readSlides(collection: unknown, lang: Language, base: string, failedImages?: ReadonlySet<string>): HeroSlide[] {
   const slides: HeroSlide[] = [];
-  for (const get of collectionRowFields(collection, 'slides')) {
+  for (const get of collectionRowFields(collection, 'slides', 'rihanna-hero-banner')) {
     const text = (key: string) => translated(get(key) as Translation | undefined, lang);
     const desktop = collectionImage(get('image'), lang, base);
     const mobile = collectionImage(get('mobile_image'), lang, base);

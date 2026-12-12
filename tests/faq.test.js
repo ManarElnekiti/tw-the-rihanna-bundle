@@ -1,14 +1,33 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 
-let server, readQuestions;
+let server, readQuestions, definition;
 before(async () => {
+  const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
+  definition = manifest.components.find(component => component.name === 'rihanna-faq');
   server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, ws: false, hmr: false, watch: null } });
   ({ readQuestions } = await server.ssrLoadModule('/src/components/rihanna-faq/questions.ts'));
 });
 after(() => server?.close());
+
+test('FAQ descriptions start empty and respect the current language when cleared', async () => {
+  const field = definition.fields.find(item => item.id === 'description');
+  assert.equal(field.required, false);
+  assert.equal(field.value, null);
+  const { optionalText } = await server.ssrLoadModule('/src/shared/settings.ts');
+  const description = (value, lang) => optionalText(value, lang, definition.name, field.id);
+  const previous = { ar: '', en: 'Find answers to help you choose.' };
+  assert.equal(description(previous, 'ar'), '');
+  assert.equal(description(previous, 'en'), previous.en);
+  assert.equal(description({ ar: 'نص', en: '  ' }, 'en'), '');
+  assert.equal(description({ en: 'Details' }, 'ar'), '');
+  assert.equal(description({ ar: ' نص ' }, 'ar'), 'نص');
+  assert.equal(description(' Details ', 'en'), 'Details');
+  for (const empty of [null, undefined, '  ']) assert.equal(description(empty, 'ar'), '');
+});
 
 test('saved template rows and flattened editor rows resolve to ordered, complete pairs', () => {
   const rows = [
@@ -42,11 +61,9 @@ test('the renderer caps complete rows at twelve without manufacturing missing an
 });
 
 test('a named FAQ template preserves both translations, its layout and explicit false across reopening', async () => {
-  const { readFile } = await import('node:fs/promises');
   const { installTemplateSaveCompatibility } = await import('../preview/template-save.js');
   const { restoreEditorFields } = await import('../preview/editor-fields.js');
-  const manifest = JSON.parse(await readFile(new URL('../twilight-bundle.json', import.meta.url)));
-  const { fields, name } = manifest.components.find(component => component.name === 'rihanna-faq');
+  const { fields, name } = definition;
   const rows = [{ 'questions.question': { ar: 'كيف أتواصل؟', en: 'How can I get in touch?' },
     'questions.answer': { ar: 'عبر صفحة التواصل.', en: 'Use the contact page.' } }];
   const values = { questions: rows, section_heading_color: '#374d41', section_question_color: '#743a65',
