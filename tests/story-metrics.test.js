@@ -31,7 +31,7 @@ test('the three presets start with editable placeholders and no fabricated figur
   for (const lang of ['ar', 'en']) {
     const result = readStoryMetrics(defaults, lang, base);
     assert.equal(result.layout, 'story');
-    assert.equal(result.title, fields.title.value[lang]);
+    assert.equal(result.title, '');
     assert.deepEqual(result.metrics.map(row => row.value), ['—', '—']);
     for (const row of result.metrics) assert.match(row.label, lang === 'ar' ? /\p{Script=Arabic}/u : /[a-z]/i);
     const blankRow = { 'metrics.value': '', 'metrics.label': { ar: '', en: '' }, 'metrics.suffix': '%' };
@@ -40,6 +40,23 @@ test('the three presets start with editable placeholders and no fabricated figur
     assert.equal(textOnly.title, result.title);
     assert.equal(textOnly.description, result.description);
   }
+});
+
+test('an optional story title stays blank until supplied in the current language', () => {
+  const field = definition.fields.find(item => item.id === 'title');
+  assert.equal(field.required, false);
+  assert.equal(field.value, null);
+  const titleFor = (title, lang) => readStoryMetrics({ title }, lang, base).title;
+  for (const lang of ['ar', 'en']) {
+    for (const title of [undefined, null, '', '   ', {}]) assert.equal(titleFor(title, lang), '');
+    assert.equal(titleFor('  Studio  ', lang), 'Studio');
+  }
+  const saved = { ar: '', en: 'Our story in numbers' };
+  assert.equal(titleFor(saved, 'ar'), '');
+  assert.equal(titleFor(saved, 'en'), saved.en);
+  assert.equal(titleFor({ en: saved.en }, 'ar'), '');
+  assert.equal(titleFor({ ar: ' قصتنا ', en: '  ' }, 'en'), '');
+  assert.equal(titleFor({ ar: ' قصتنا ' }, 'ar'), 'قصتنا');
 });
 
 test('four complete metrics retain zero, formatting, suffixes and merchant order', () => {
