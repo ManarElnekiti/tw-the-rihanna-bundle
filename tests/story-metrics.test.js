@@ -31,7 +31,7 @@ test('the three presets start with editable placeholders and no fabricated figur
   for (const lang of ['ar', 'en']) {
     const result = readStoryMetrics(defaults, lang, base);
     assert.equal(result.layout, 'story');
-    assert.equal(result.title, fields.title.value[lang]);
+    assert.equal(result.title, '');
     assert.deepEqual(result.metrics.map(row => row.value), ['—', '—']);
     for (const row of result.metrics) assert.match(row.label, lang === 'ar' ? /\p{Script=Arabic}/u : /[a-z]/i);
     const blankRow = { 'metrics.value': '', 'metrics.label': { ar: '', en: '' }, 'metrics.suffix': '%' };
@@ -40,6 +40,23 @@ test('the three presets start with editable placeholders and no fabricated figur
     assert.equal(textOnly.title, result.title);
     assert.equal(textOnly.description, result.description);
   }
+});
+
+test('an optional story title stays blank until supplied in the current language', () => {
+  const field = definition.fields.find(item => item.id === 'title');
+  assert.equal(field.required, false);
+  assert.equal(field.value, null);
+  const titleFor = (title, lang) => readStoryMetrics({ title }, lang, base).title;
+  for (const lang of ['ar', 'en']) {
+    for (const title of [undefined, null, '', '   ', {}]) assert.equal(titleFor(title, lang), '');
+    assert.equal(titleFor('  Studio  ', lang), 'Studio');
+  }
+  const saved = { ar: '', en: 'Our story in numbers' };
+  assert.equal(titleFor(saved, 'ar'), '');
+  assert.equal(titleFor(saved, 'en'), saved.en);
+  assert.equal(titleFor({ en: saved.en }, 'ar'), '');
+  assert.equal(titleFor({ ar: ' قصتنا ', en: '  ' }, 'en'), '');
+  assert.equal(titleFor({ ar: ' قصتنا ' }, 'ar'), 'قصتنا');
 });
 
 test('four complete metrics retain zero, formatting, suffixes and merchant order', () => {
@@ -55,32 +72,28 @@ test('four complete metrics retain zero, formatting, suffixes and merchant order
   assert.deepEqual(readStoryMetrics({ metrics: rows.slice(0, 3) }, 'en', base).metrics, []);
 });
 
-test('image composition degrades independently when either upload fails', () => {
+test('the image layout uses one photo and ignores a previous template’s extra upload', () => {
+  assert.deepEqual(definition.fields.filter(field => field.format === 'image').map(field => field.id), ['image']);
   const upload = path => [{ url: path, alt: { en: 'Studio', ar: 'الاستوديو' } }];
   const config = { preset: [{ value: 'composition' }], image: upload('/main.webp'),
     secondary_image: upload('/small.webp'), title: 'Our story', metrics: [{ value: '0', label: 'Returns' }] };
   const complete = readStoryMetrics(config, 'ar', base);
   assert.equal(complete.layout, 'composition');
   assert.deepEqual(complete.image, { src: base + 'main.webp', alt: 'الاستوديو' });
-  assert.equal(complete.secondaryImage.src, base + 'small.webp');
-  const singleImage = readStoryMetrics(config, 'en', base, new Set([complete.secondaryImage.src]));
-  assert.equal(singleImage.layout, 'composition');
-  assert.equal(singleImage.image.alt, 'Studio');
-  assert.equal(singleImage.secondaryImage, undefined);
+  assert.equal('secondaryImage' in complete, false);
+  assert.equal(readStoryMetrics(config, 'en', base).image.alt, 'Studio');
   for (const overrides of [{ preset: 'story' }, { preset: 'obsolete' }, { image: null }, { image: '#' }]) {
     const result = readStoryMetrics({ ...config, ...overrides }, 'en', base);
     assert.equal(result.layout, 'story');
     assert.equal(result.image, undefined);
-    assert.equal(result.secondaryImage, undefined);
   }
   const failed = readStoryMetrics(config, 'en', base, new Set([complete.image.src]));
   assert.equal(failed.layout, 'story');
-  assert.equal(failed.secondaryImage, undefined);
+  assert.equal(failed.image, undefined);
   assert.equal(failed.metrics[0].value, '0');
   const statsOnly = readStoryMetrics({ ...config, preset: 'metrics' }, 'en', base);
   assert.equal(statsOnly.layout, 'metrics');
   assert.equal(statsOnly.image, undefined);
-  assert.equal(statsOnly.secondaryImage, undefined);
 });
 
 test('saving and reopening a named template preserves the layout, uploaded image, and edited rows', async () => {

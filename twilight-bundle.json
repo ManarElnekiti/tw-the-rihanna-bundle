@@ -2232,10 +2232,7 @@
           "required": false,
           "minLength": 0,
           "maxLength": 80,
-          "value": {
-            "ar": "حكايتنا في أرقام",
-            "en": "Our story in numbers"
-          }
+          "value": null
         },
         {
           "id": "description",
@@ -2261,20 +2258,6 @@
           "settings": {
             "width": 960,
             "height": 720
-          }
-        },
-        {
-          "id": "secondary_image",
-          "type": "string",
-          "format": "image",
-          "icon": "sicon-image",
-          "label": "صورة إضافية — اختيارية",
-          "required": false,
-          "value": null,
-          "class": "rb-story-metrics-image",
-          "settings": {
-            "width": 400,
-            "height": 400
           }
         },
         {

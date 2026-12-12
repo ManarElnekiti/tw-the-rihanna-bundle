@@ -31,13 +31,10 @@ export const storyMetricsStyles = css`
     position: absolute; inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap;
   }
-  .media { position: relative; margin: 0; }
-  .media[data-paired] { margin-inline-end: .5rem; margin-block-end: .875rem; }
-  .media img { display: block; block-size: auto; object-fit: cover; border-radius: 1.25rem; }
-  .main-image { inline-size: 100%; aspect-ratio: 4 / 3; max-block-size: 32.5rem; }
-  .secondary-image {
-    position: absolute; inset-inline-end: -.5rem; inset-block-end: -.875rem;
-    inline-size: 37%; aspect-ratio: 1; border: .25rem solid var(--rb-surface);
+  .media { margin: 0; }
+  .media img {
+    display: block; inline-size: 100%; block-size: auto; max-block-size: 32.5rem;
+    aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1.25rem;
   }
   @container (width < 768px) {
     [data-mobile-centered] .copy { justify-items: center; text-align: center; }

@@ -6,10 +6,9 @@ import {
 export interface StoryMetricsSettings extends ActionSettings {
   preset?: Choice;
   eyebrow?: Translation;
-  title?: Translation;
+  title?: Translation | null;
   description?: Translation;
   image?: unknown;
-  secondary_image?: unknown;
   metrics?: unknown;
   center_mobile?: Switch;
   center_header?: Switch;
@@ -19,12 +18,11 @@ export interface StoryMetricsSettings extends ActionSettings {
 export function readStoryMetrics(
   config: StoryMetricsSettings | undefined, lang: Language, base: string, failedImages?: ReadonlySet<string>,
 ) {
-  const readImage = (value: unknown) => {
-    const image = collectionImage(value, lang, base);
-    return image.src && !failedImages?.has(image.src) ? image : undefined;
-  };
   const preset = selected(config?.preset);
-  const image = preset === 'composition' ? readImage(config?.image) : undefined;
+  // A cleared heading must not pick up a saved title from another language.
+  const title = typeof config?.title === 'string' ? config.title : config?.title?.[lang];
+  const upload = preset === 'composition' ? collectionImage(config?.image, lang, base) : undefined;
+  const image = upload?.src && !failedImages?.has(upload.src) ? upload : undefined;
   const metrics: { label: string; value: string; suffix: string }[] = [];
   for (const get of collectionRowFields(config?.metrics, 'metrics')) {
     const raw = get('value');
@@ -37,9 +35,8 @@ export function readStoryMetrics(
   return {
     layout: image ? 'composition' : preset === 'metrics' ? 'metrics' : 'story',
     image,
-    secondaryImage: image ? readImage(config?.secondary_image) : undefined,
     eyebrow: translated(config?.eyebrow, lang),
-    title: translated(config?.title, lang),
+    title: typeof title === 'string' ? title.trim() : '',
     description: translated(config?.description, lang),
     metrics,
   } as const;
