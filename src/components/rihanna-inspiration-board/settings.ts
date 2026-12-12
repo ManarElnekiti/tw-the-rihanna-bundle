@@ -1,6 +1,6 @@
 import { designTokens, hex, onColor, parseColor, readable, type RGB, type SectionDesign } from '../../shared/section-design';
 import {
-  collectionDestination, collectionImage, selected, translated, type ActionSettings, type Language, type Translation,
+  collectionDestination, collectionImage, optionalText, selected, type ActionSettings, type Language, type Translation,
 } from '../../shared/settings';
 
 type GallerySlot = 'photo-1' | 'photo-2' | 'photo-3';
@@ -60,7 +60,7 @@ export function boardPalette(host: HTMLElement, dark: boolean, config?: BoardSet
 export function readBoardTiles(config: BoardSettings | undefined, lang: Language, base: string, failedImages?: ReadonlySet<string>) {
   const tiles: BoardTile[] = [];
   if (!config) return tiles;
-  const text = (key: TextField) => translated(config[key], lang);
+  const text = (key: TextField) => optionalText(config[key], lang, 'rihanna-inspiration-board', key);
   const link = (key: LinkField) => collectionDestination(config[key], config[`${key}__type`], base);
   const image = (key: ImageField) => {
     const upload = collectionImage(config[key], lang, base);
@@ -83,8 +83,9 @@ export function readBoardTiles(config: BoardSettings | undefined, lang: Language
   const storyTitle = text('story_title'), storyImage = image('story_image');
   const storyHref = link('story_url'), linkLabel = text('story_link_label');
   if (storyTitle || storyImage || (storyHref && linkLabel)) {
-    tiles.push({ slot: 'story', title: storyTitle, image: storyImage, href: storyHref,
-      linkLabel: storyHref ? linkLabel || (lang === 'ar' ? 'عرض التفاصيل' : 'View details') : undefined });
+    tiles.push({ slot: 'story', title: storyTitle, image: storyImage,
+      href: storyHref,
+      linkLabel: storyHref && linkLabel ? linkLabel : undefined });
   }
 
   addPhoto('photo-1', 'photo_1');

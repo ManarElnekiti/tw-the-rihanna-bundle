@@ -20,7 +20,7 @@ interface Testimonial {
 
 export function readTestimonials(collection: unknown, lang: Language, base: string) {
   const items: Testimonial[] = [];
-  for (const get of collectionRowFields(collection, 'testimonials')) {
+  for (const get of collectionRowFields(collection, 'testimonials', 'rihanna-testimonials')) {
     const text = (key: string) => translated(get(key) as Translation | undefined, lang);
     const name = text('name');
     const quote = text('quote');

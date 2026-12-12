@@ -1,5 +1,5 @@
 import {
-  collectionDestination, collectionImage, collectionRowFields, selected, translated,
+  collectionDestination, collectionImage, collectionRowFields, sectionCopy, selected, translated,
   type ActionSettings, type Choice, type Language, type Switch, type Translation,
 } from '../../shared/settings';
 
@@ -28,7 +28,7 @@ export function readStoreBenefits(
     return media.src && !failedImages?.has(media.src) ? media : undefined;
   };
   const benefits: Benefit[] = [];
-  for (const get of collectionRowFields(config?.benefits, 'benefits')) {
+  for (const get of collectionRowFields(config?.benefits, 'benefits', 'rihanna-benefits')) {
     const title = translated(get('title') as Translation | undefined, lang);
     if (!title) continue;
     const icon = selected(get('icon') as Choice | undefined);
@@ -46,5 +46,5 @@ export function readStoreBenefits(
   let layout = 'row';
   if (preset === 'image') layout = image ? 'image' : 'grid';
   else if (preset === 'editorial' || preset === 'grid') layout = preset;
-  return { title: translated(config?.title, lang), description: translated(config?.description, lang), layout, image, benefits };
+  return { ...sectionCopy(config, lang, 'rihanna-benefits'), layout, image, benefits };
 }

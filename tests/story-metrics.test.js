@@ -17,7 +17,7 @@ before(async () => {
 });
 after(() => server?.close());
 
-test('the three presets start with editable placeholders and no fabricated figures', () => {
+test('the three presets start without metric labels or values', () => {
   const fields = Object.fromEntries(definition.fields.map(field => [field.id, field]));
   const defaults = Object.fromEntries(definition.fields.map(field => [field.id, field.value]));
   assert.deepEqual(new Set(fields.preset.options.map(option => option.value)), new Set(['story', 'metrics', 'composition']));
@@ -32,8 +32,7 @@ test('the three presets start with editable placeholders and no fabricated figur
     const result = readStoryMetrics(defaults, lang, base);
     assert.equal(result.layout, 'story');
     assert.equal(result.title, '');
-    assert.deepEqual(result.metrics.map(row => row.value), ['—', '—']);
-    for (const row of result.metrics) assert.match(row.label, lang === 'ar' ? /\p{Script=Arabic}/u : /[a-z]/i);
+    assert.deepEqual(result.metrics, []);
     const blankRow = { 'metrics.value': '', 'metrics.label': { ar: '', en: '' }, 'metrics.suffix': '%' };
     const textOnly = readStoryMetrics({ ...defaults, metrics: [blankRow] }, lang, base);
     assert.deepEqual(textOnly.metrics, []);

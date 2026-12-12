@@ -24,7 +24,7 @@ export function cardLayout(settings: CardSettings, count: number) {
 }
 
 export function readCards(collection: unknown, lang: Language, base: string) {
-  return collectionRowFields(collection, 'links').flatMap(get => {
+  return collectionRowFields(collection, 'links', 'rihanna-visual-links').flatMap(get => {
     const text = (value: unknown) => translated(value as Translation | undefined, lang);
     const { src: image, alt } = collectionImage(get('image'), lang, base);
     const title = text(get('title'));

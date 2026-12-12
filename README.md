@@ -2,6 +2,10 @@
 
 Independent Salla landing-page sections for product and service campaigns.
 
+New components start with empty Arabic and English text fields. Add your own headings, descriptions,
+button text and list items. To remove earlier example text from a saved template, clear the relevant
+fields in each language and save. Existing template content is preserved.
+
 ## Local preview
 
 Use pnpm 9.15.9, as pinned in `package.json`. From a checkout of the development branch, run:
@@ -91,8 +95,8 @@ for each point that previously had a manually entered title.
 Hover over a dot with a mouse or select it with touch or a keyboard to open the product card inside
 the photo. The card shows the product’s name, available price, and link. Idle dots pulse gently
 when motion is enabled. Under **منتج المجموعة**, choose **منتج** and select the product that represents
-the complete set. Its name, rating and review count (when available), price, and purchase button appear
-beside the photo. For a sale, the current price appears on its own line, with the original price and
+the complete set. Its name, rating and review count (when available), and price appear
+beside the photo. Enter **نص زر شراء المجموعة** to display the purchase button. For a sale, the current price appears on its own line, with the original price and
 savings together beneath it when the catalogue provides a comparable regular price.
 An existing custom purchase URL still works. The collection uses the same side spacing as the other bundle sections.
 The same upload uses a square frame below 600px and a 16:9 frame on tablets.
@@ -107,12 +111,12 @@ include a button. The image layout accepts one optional photo.
 Choose **إحصائيات** for a full-width grid, and enable centering to align both its heading and its figures.
 Count-up is optional. With reduced motion enabled, shoppers see the saved figures immediately.
 
-In **مزايـــا المتجر**, edit the four starter benefits or add your own. Choose the icon row, image with benefits,
+In **مزايـــا المتجر**, enter three to six benefits. Choose the icon row, image with benefits,
 editorial cards or balanced grid. The image layout uses the grid when its main photo is unavailable.
 An uploaded thumbnail takes priority over its card’s icon. A detail link makes the whole card clickable.
 The cards use the bundle’s shared colors, adaptive border and inset shadow.
 
-In **خطوات**, edit the heading to suit a product, booking or service. The connected layout runs horizontally
+In **خطوات**, add three to six steps and an optional heading. The connected layout runs horizontally
 on tablet and desktop and vertically on mobile. The image layout keeps the steps in a list and places the photo
 beside them on desktop. Clearing the image restores the connected layout. Blank step titles are skipped.
 

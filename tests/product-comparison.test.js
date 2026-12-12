@@ -62,7 +62,10 @@ test('native product selections keep their order and localized attributes, cappe
 });
 
 test('section and row titles can be cleared independently in each language', () => {
-  assert.equal(readComparison(undefined, 'ar').title, 'مقارنة المنتجات');
+  for (const lang of ['ar', 'en']) {
+    assert.equal(readComparison(undefined, lang).title, '');
+    assert.equal(readComparison({ products: [{ product: 15 }, { product: 18 }] }, lang).title, '');
+  }
   assert.equal(readComparison(undefined, 'en').centerTitle, false);
   for (const title of [null, '', '   ', {}]) {
     assert.equal(readComparison({ title }, 'en').title, '');
@@ -79,7 +82,7 @@ test('section and row titles can be cleared independently in each language', () 
   assert.equal(english.title, 'Compare');
   assert.equal(english.centerTitle, false);
   assert.deepEqual(english.attributes, [{ index: 0, label: 'Size' }]);
-  assert.equal(readComparison({ title: { en: 'Compare' } }, 'ar').title, 'Compare');
+  assert.equal(readComparison({ title: { en: 'Compare' } }, 'ar').title, '');
 });
 
 test('the selected count limits numbered rows and keeps populated values with or without labels', () => {

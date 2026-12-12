@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { RihannaSection } from '../../shared/section';
-import { enabled, selected, storeConfig, translated, type ActionSettings, type Choice, type LogoImage, type Switch, type Translation } from '../../shared/settings';
+import { enabled, selected, storeConfig, optionalText, type ActionSettings, type Choice, type LogoImage, type Switch, type Translation } from '../../shared/settings';
 import { closingLabels } from '../../shared/translations';
 import { contactLink, importantLinks, type LinkSettings } from './links';
 
@@ -56,7 +56,7 @@ export default class PageEnd extends RihannaSection<EndSettings> {
     const labels = closingLabels[lang];
     const logo = enabled(config?.show_logo)
       ? this.renderStoreLogo(store, 'lazy', this.dark ? [config?.dark_logo] : []) : nothing;
-    const message = translated(config?.message, lang);
+    const message = optionalText(config?.message, lang, 'rihanna-page-end', 'message');
     const primary = this.primaryLink;
     const links = importantLinks(config, lang, base);
     const contact = contactLink(selected(config?.contact_channel), store, primary?.href);

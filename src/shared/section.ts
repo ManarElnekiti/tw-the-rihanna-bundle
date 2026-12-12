@@ -4,7 +4,7 @@ import { storeHomeLabel, storeLogoLabel } from './translations';
 import { styleMap } from 'lit/directives/style-map.js';
 import { designTokens, type SectionColorDefaults, type SectionDesign } from './section-design';
 import { DarkLandingCanvas } from './landing-canvas';
-import { selected, translated, actionUrl, logoUrl, webUrl, type ActionSettings, type Language, type LogoImage, type Store } from './settings';
+import { optionalText, selected, translated, actionUrl, logoUrl, webUrl, type ActionSettings, type Language, type LogoImage, type Store } from './settings';
 
 // The visitor switch is shared across separately loaded sections in this document.
 type Mode = 'light' | 'dark';
@@ -103,7 +103,7 @@ export abstract class RihannaSection<T extends ActionSettings> extends LitElemen
   }
 
   protected get primaryLink() {
-    const label = translated(this.config?.action_label, this.language);
+    const label = optionalText(this.config?.action_label, this.language, this.getAttribute('component-name') ?? this.localName, 'action_label');
     const href = actionUrl(this.config?.action_url, this.ownerDocument.baseURI);
     return label && href ? { label, href } : undefined;
   }

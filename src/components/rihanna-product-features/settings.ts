@@ -1,5 +1,5 @@
 import {
-  collectionImage, collectionRowFields, imageFocus, selected, translated,
+  collectionImage, collectionRowFields, imageFocus, sectionCopy, selected, translated,
   type ActionSettings, type Choice, type Language, type Translation,
 } from '../../shared/settings';
 
@@ -26,7 +26,7 @@ export function readProductFeatures(
     return image.src && !failedImages?.has(image.src) ? image : undefined;
   };
   const features: Feature[] = [];
-  for (const get of collectionRowFields(settings?.features, 'features')) {
+  for (const get of collectionRowFields(settings?.features, 'features', 'rihanna-product-features')) {
     const image = readImage(get('image'));
     const title = translated(get('title') as Translation | undefined, lang);
     const description = translated(get('description') as Translation | undefined, lang);
@@ -39,8 +39,7 @@ export function readProductFeatures(
   return {
     layout,
     focus: imageFocus(settings?.image_focus),
-    title: translated(settings?.title, lang),
-    description: translated(settings?.description, lang),
+    ...sectionCopy(settings, lang, 'rihanna-product-features'),
     image: readImage(settings?.image),
     features,
   } as const;

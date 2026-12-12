@@ -19,27 +19,38 @@ export function imageFocus(input?: Choice) {
   return position === 'left' || position === 'right' ? position : 'center';
 }
 
-export function translated(input: Translation | undefined, lang: Language) {
-  if (typeof input === 'string') return input.trim();
-  for (const locale of [lang, lang === 'ar' ? 'en' : 'ar'] as const) {
-    const value = input?.[locale];
-    if (typeof value === 'string' && value.trim()) return value.trim();
-  }
-  return '';
+// A missing locale can use a single-language record. A deliberately empty string stays empty.
+export function translated(input: Translation | null | undefined, lang: Language) {
+  const value = typeof input === 'string' ? input : input?.[lang] ?? input?.[lang === 'ar' ? 'en' : 'ar'];
+  return typeof value === 'string' ? value.trim() : '';
 }
 
-// Optional copy can be deliberately omitted in just one language.
+// The local editor replaces blank translations with the other language before rendering.
+function previewFields(component: string) {
+  if (!globalThis.document?.documentElement.hasAttribute('data-rihanna-language-preview')) return;
+  try {
+    const name = component.substring(component.indexOf('rihanna-'));
+    return JSON.parse(localStorage.getItem('form-builder::data_' + name) || 'null');
+  } catch { /* Keep the supplied text if editor storage is unavailable. */ }
+}
+
 export function optionalText(input: Translation | null | undefined, lang: Language, component: string, field: string) {
   let value = typeof input === 'string' ? input : input?.[lang];
-  // The preview SDK may already have replaced a blank translation with the other language.
-  if (import.meta.env.DEV && typeof input === 'string' && input &&
-      globalThis.document?.documentElement.hasAttribute('data-rihanna-language-preview')) {
-    try {
-      const saved = JSON.parse(localStorage.getItem('form-builder::data_' + component) || 'null')?.[field];
-      if (saved?.[lang === 'ar' ? 'en' : 'ar'] === input) value = saved[lang];
-    } catch { /* Keep the supplied text if editor storage is unavailable. */ }
+  if (import.meta.env.DEV && typeof input === 'string' && input) {
+    const saved = previewFields(component)?.[field];
+    if (saved?.[lang === 'ar' ? 'en' : 'ar'] === input) value = saved[lang];
   }
   return typeof value === 'string' ? value.trim() : '';
+}
+
+export function sectionCopy(
+  config: { title?: Translation | null; description?: Translation | null } | undefined,
+  lang: Language, component: string,
+) {
+  return {
+    title: optionalText(config?.title, lang, component, 'title'),
+    description: optionalText(config?.description, lang, component, 'description'),
+  };
 }
 
 export interface ActionSettings {
@@ -75,18 +86,23 @@ const record = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 
 // Live, saved-template and nested rows all expose the same merchant fields.
-export function collectionRowFields(collection: unknown, name: string) {
+export function collectionRowFields(collection: unknown, name: string, component?: string) {
   const rows = Array.isArray(collection) ? collection : record(collection)[name];
   if (!Array.isArray(rows)) return [];
-  return rows.map(raw => {
+  const saved = import.meta.env.DEV && component ? previewFields(component)?.[name] : undefined;
+  return rows.map((raw, index) => {
     const row = record(raw);
     const payload = row[name];
     const nested = record(Array.isArray(payload) ? payload[0] : payload);
     return (key: string) => {
       const field = name + '.' + key;
       // An explicitly cleared editor field takes precedence over an older unscoped value.
-      if (Object.hasOwn(row, field)) return row[field];
-      return Object.hasOwn(row, key) ? row[key] : nested[key];
+      const value = Object.hasOwn(row, field) ? row[field] : Object.hasOwn(row, key) ? row[key] : nested[key];
+      if (import.meta.env.DEV && saved && typeof value === 'string' && value) {
+        const original = saved[index]?.[field] ?? saved[index]?.[key];
+        if (original?.ar === value || original?.en === value) return original;
+      }
+      return value;
     };
   });
 }

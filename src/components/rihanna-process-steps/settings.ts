@@ -1,5 +1,5 @@
 import {
-  collectionImage, collectionRowFields, selected, translated,
+  collectionImage, collectionRowFields, sectionCopy, selected, translated,
   type ActionSettings, type Choice, type Language, type Translation,
 } from '../../shared/settings';
 
@@ -15,7 +15,7 @@ export function readProcessSteps(
   config: ProcessStepsSettings | undefined, lang: Language, base: string, failedImages?: ReadonlySet<string>,
 ) {
   const steps: { title: string; description: string }[] = [];
-  for (const get of collectionRowFields(config?.steps, 'steps')) {
+  for (const get of collectionRowFields(config?.steps, 'steps', 'rihanna-process-steps')) {
     const title = translated(get('title') as Translation | undefined, lang);
     if (!title) continue;
     steps.push({ title, description: translated(get('description') as Translation | undefined, lang) });
@@ -23,8 +23,7 @@ export function readProcessSteps(
   }
   const media = selected(config?.preset) === 'image' ? collectionImage(config?.image, lang, base) : undefined;
   return {
-    title: translated(config?.title, lang),
-    description: translated(config?.description, lang),
+    ...sectionCopy(config, lang, 'rihanna-process-steps'),
     steps,
     image: media?.src && !failedImages?.has(media.src) ? media : undefined,
   };

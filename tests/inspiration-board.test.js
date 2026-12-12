@@ -52,7 +52,11 @@ test('the seven board tiles localize their content and keep the same reading ord
     assert.equal(tiles[2].linkLabel, config.story_link_label[lang]);
     assert.equal(tiles[2].href, base + 'story');
     const [details] = readBoardTiles({ story_title: 'Ingredients', story_url: '/story' }, lang, base);
-    assert.equal(details.linkLabel, lang === 'ar' ? 'عرض التفاصيل' : 'View details');
+    assert.equal(details.linkLabel, undefined);
+    assert.equal(details.href, base + 'story');
+    const [photo] = readBoardTiles({ story_image: '/detail.webp', story_url: '/story' }, lang, base);
+    assert.equal(photo.href, base + 'story');
+    assert.equal(photo.linkLabel, undefined);
     assert.equal(tiles[5].value, '15%');
     assert.equal(tiles[5].href, base + 'rewards');
   }

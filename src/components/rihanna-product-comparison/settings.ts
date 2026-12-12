@@ -1,7 +1,7 @@
 import { designTokens, hex, parseColor, readable, type SectionDesign } from '../../shared/section-design';
 import { productSelection } from '../../shared/catalog-product';
 import {
-  collectionRowFields, enabled, selected, translated, type ActionSettings, type Choice,
+  collectionRowFields, enabled, optionalText, selected, translated, type ActionSettings, type Choice,
   type Language, type Switch, type Translation,
 } from '../../shared/settings';
 
@@ -36,14 +36,8 @@ export function comparisonPalette(host: HTMLElement, dark: boolean, design: Sect
   };
 }
 
-// Keep an explicitly blank translation blank, while allowing a missing locale to fall back.
-function optionalLabel(text: Translation | null | undefined, lang: Language) {
-  const local = text && typeof text === 'object' ? text[lang] : undefined;
-  return translated(local ?? text ?? undefined, lang);
-}
-
 export function readComparison(settings: ComparisonSettings | undefined, lang: Language) {
-  const title = settings?.title === undefined ? comparisonTitle[lang] : optionalLabel(settings.title, lang);
+  const title = optionalText(settings?.title, lang, 'rihanna-product-comparison', 'title');
   const centerTitle = enabled(settings?.center_title ?? false);
   const count = settings?.attribute_count;
   const limit = typeof count === 'number' ? count : selected(count);
@@ -52,7 +46,7 @@ export function readComparison(settings: ComparisonSettings | undefined, lang: L
   const layout: ComparisonLayout = choice === 'editorial' || choice === 'cards' ? choice : 'classic';
   const centerCardValues = layout === 'cards' && enabled(settings?.center_card_values ?? false);
   const columns: { id: number; values: string[] }[] = [];
-  for (const get of collectionRowFields(settings?.products, 'products')) {
+  for (const get of collectionRowFields(settings?.products, 'products', 'rihanna-product-comparison')) {
     const { productId } = productSelection(get('product'), lang);
     if (!productId || columns.some(column => column.id === productId)) continue;
     const values = activeNumbers.map(n => translated(get(`value_${n}`) as Translation | undefined, lang));
@@ -61,7 +55,7 @@ export function readComparison(settings: ComparisonSettings | undefined, lang: L
   }
 
   const attributes = activeNumbers.map((n, index) => ({
-    index, label: optionalLabel(settings?.[`attribute_${n}`], lang),
+    index, label: optionalText(settings?.[`attribute_${n}`], lang, 'rihanna-product-comparison', `attribute_${n}`),
   })).filter(({ index }) => columns.some(column => column.values[index]));
   const requestedId = layout === 'cards' ? productSelection(settings?.featured_product, lang).productId : undefined;
   const featuredProductId = columns.find(column => column.id === requestedId)?.id;
